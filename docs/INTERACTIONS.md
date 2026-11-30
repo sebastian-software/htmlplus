@@ -1,6 +1,6 @@
 # Toggle, Accordion, and Tabs
 
-These three elements use Zag 1.46.0 through its official vanilla adapter. Their public surface is ordinary custom elements and DOM events. Import the built `dist/src/index.js` to register them, or import each class from its individual module and register it explicitly. Keep the complete built `dist/` tree available: the browser modules share bundled chunks.
+These three elements use the Vercel UI SDK. Their public surface is ordinary custom elements and DOM events. Import `htmlplus` to register the catalog or load one entry, such as `htmlplus/tabs`.
 
 ## Toggle: a form field with a pressed state
 
@@ -85,4 +85,4 @@ All three elements include a neutral base, inherited `--hp-*` tokens, and delibe
 
 The [browser checks](../test/interactions.spec.mjs) cover keyboard modes, RTL, vertical tabs, actual FormData, defaults/errors/labels, fieldset disabling, nested invalid fields, multiple invalid panels, native undo, dynamic sections, cleanup/reconnection, built-in styles, text scaling, and mobile recipe layout. CI covers Chromium, Firefox, and WebKit. Screen-reader usability, physical touch devices, and real browser history restoration remain separate evidence tasks.
 
-Slider, Range Slider, and Rating use the same Zag/ElementInternals boundary. See [numeric choices](NUMERIC-CHOICES.md) for their value, event, label, and styling contracts.
+Slider, Range Slider, and Rating use the same SDK/ElementInternals boundary. See [numeric choices](NUMERIC-CHOICES.md) for their value, event, label, and styling contracts.

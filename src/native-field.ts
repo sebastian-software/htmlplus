@@ -1,16 +1,11 @@
-import { hostStyles } from "./styles.js";
-import { nativeFieldStyles } from "./native-field-styles.js";
-
-const sheet = new CSSStyleSheet();
-sheet.replaceSync(`${hostStyles}:host { min-width: 0; }:host([hidden]) { display: none; }${nativeFieldStyles(true)}`);
+import Field from "./field.generated.js";
+import { prepareShadow } from "./naos.js";
 
 /** Presentation only: the original light-DOM control owns every native form behavior. */
-export class HPlusField extends HTMLElement {
+export class HPlusField extends Field {
   constructor() {
     super();
-    const root = this.attachShadow({ mode: "open" });
-    root.adoptedStyleSheets = [sheet];
-    root.append(document.createElement("slot"));
+    prepareShadow(this);
   }
   override focus(options?: FocusOptions): void {
     this.querySelector<HTMLElement>("input:not([type=hidden]), textarea, select")?.focus(options);

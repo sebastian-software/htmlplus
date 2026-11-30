@@ -1,102 +1,28 @@
-import type { spreadProps } from "@zag-js/vanilla";
-import type { Props as SelectProps } from "@zag-js/select";
-import {
-  DomBindings,
-  anchoredPopupStyles,
-  anchoredPositioning,
-  direction,
-  interactionId,
-  positionerProps,
-} from "./zag-dom.js";
-import type { InteractionMachine } from "./zag-dom.js";
+import { renderChoiceRows, type ChoiceRow, type InteractiveOption } from "./choice-rows.js";
+import ChoiceView from "./choice.generated.js";
+import { prepareShadow } from "./naos.js";
+import { formHandle, submitValue, saveState, validateField, resetField, restoreField } from "./naos-form.js";
+import { bindLayer, createListbox, createTypeahead, definePrimitive, isTypeaheadKey } from "@ui-sdk/core";
+import { interactionId } from "./interaction.js";
 import { LabelContext, fieldLabel, referencedText } from "./field-label.js";
 import { readOptionChoices, enabledChoice } from "./option-choices.js";
 import { textValue, upgradeProperties } from "./upgrade.js";
 import { trackTouched, visiblyInvalid } from "./touched.js";
 import { createIcon } from "./icons.js";
-import { hostStyles } from "./styles.js";
-import { radius, theme, surfaceShadow } from "./theme.js";
 import { isEditing } from "./editing.js";
 import { enableImplicitSubmission } from "./implicit-submission.js";
 
-export type Choice = ReturnType<typeof readOptionChoices>[number];
-type Attributes = Parameters<typeof spreadProps>[1];
-/** One collection class serves both machines, so the type import loads no machine code. */
-export type ChoiceCollection = SelectProps["collection"];
+type Choice = ReturnType<typeof readOptionChoices>[number];
 
-/** The parts of a connected Zag select or combobox that the shared boundary renders. */
-export interface ChoiceApi {
-  readonly open: boolean;
-  setOpen(open: boolean): void;
-  getRootProps(): Attributes;
-  getControlProps(): Attributes;
-  getTriggerProps(): Attributes;
-  getPositionerProps(): Attributes;
-  getContentProps(): Attributes;
-  getItemProps(props: { item: Choice }): Attributes;
-  getInputProps?(): Attributes;
-}
+const choiceNavigation = definePrimitive({
+  name: "hplus-option-navigation",
+  state: () => ({ highlighted: null as string | null }),
+  api: (context) => createListbox(context, { key: "highlighted", focus: "virtual" }),
+  slots: () => ({}),
+});
 
-/** Props both machines accept; Combobox adds its own when it creates the machine. */
-export interface ChoiceProps {
-  id?: string;
-  getRootNode?: () => ShadowRoot;
-  collection?: ChoiceCollection;
-  value?: string[];
-  disabled?: boolean;
-  readOnly?: boolean;
-  required?: boolean;
-  invalid?: boolean;
-  dir?: "ltr" | "rtl";
-  inputValue?: string;
-  placeholder?: string;
-  positioning?: Record<string, unknown>;
-  onValueChange?: (details: { value: string[] }) => void;
-  onOpenChange?: (details: { open: boolean; reason?: string }) => void;
-}
-
-const template = document.createElement("template");
-template.innerHTML = `<style>
-  ${hostStyles}
-  :host { min-width: 0; }
-  [hidden] { display: none !important; }
-  button, input { font: inherit; color: inherit; }
-  button { cursor: pointer; }
-  [part=control] { display: flex; align-items: center; min-height: var(--hp-control-height, 2.5rem); border: 1px solid ${theme("input")}; border-radius: ${radius("md")}; background: ${theme("background")}; box-shadow: ${surfaceShadow("inset")}; }
-  :host(hplus-select) [part=control] { box-shadow: ${surfaceShadow("raised")}; }
-  [part=control]:focus-within { border-color: ${theme("ring")}; }
-  [part=trigger], [part=input] { min-width: 0; border: 0; border-radius: inherit; background: transparent; outline: none; }
-  [part=trigger] { display: flex; align-items: center; gap: .5rem; justify-content: space-between; flex: 1; min-height: calc(var(--hp-control-height, 2.5rem) - 2px); padding: .5rem .75rem; text-align: start; }
-  [part=value-text] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  [part=trigger][data-placeholder-shown] [part=value-text], input::placeholder { color: ${theme("muted-foreground")}; opacity: 1; }
-  [part=input] { flex: 1; width: 100%; height: calc(var(--hp-control-height, 2.5rem) - 2px); padding: .5rem .75rem; }
-  [part=trigger].input-trigger, [part=clear-button] { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 2rem; height: 2rem; min-height: 0; padding: .375rem; margin-inline-end: .1875rem; border: 1px solid transparent; border-radius: ${radius("sm")}; background: transparent; color: ${theme("muted-foreground")}; }
-  [part=trigger].input-trigger:hover, [part=clear-button]:hover { background: ${theme("accent")}; color: ${theme("accent-foreground")}; }
-  button:focus-visible, input:focus-visible { outline: 2px solid ${theme("ring")}; outline-offset: 2px; }
-  [part=control]:has([part=input]:focus-visible, [part=trigger]:focus-visible) { outline: 2px solid ${theme("ring")}; outline-offset: 2px; }
-  [part=input]:focus-visible, [part=trigger]:focus-visible { outline: none; }
-  svg { display: block; flex: 0 0 auto; width: 1rem; height: 1rem; }
-  [part=indicator] { color: ${theme("muted-foreground")}; }
-  [part=control][data-disabled] { opacity: .5; cursor: not-allowed; }
-  button:disabled { cursor: not-allowed; }
-  :host([data-touched]:invalid) [part=control] { border-color: ${theme("destructive")}; }
-${anchoredPopupStyles}
-  [part=positioner] { width: anchor-size(width); padding: 0; border: 0; overflow: visible; background: transparent; color: inherit; max-width: calc(100vw - 1rem); }
-  [part=content] { width: 100%; min-width: 0; max-height: 18rem; margin: 0; padding: .25rem; overflow: auto; overscroll-behavior: contain; list-style: none; outline: none; border: 1px solid ${theme("border")}; border-radius: ${radius("md")}; background: ${theme("popover")}; color: ${theme("popover-foreground")}; box-shadow: ${surfaceShadow("popover")}; }
-  [part~=option] { display: flex; align-items: center; gap: .5rem; min-height: 2.25rem; padding: .5rem .625rem; border-radius: ${radius("sm")}; cursor: default; overflow-wrap: anywhere; }
-  [part~=option][data-highlighted] { background: ${theme("accent")}; color: ${theme("accent-foreground")}; }
-  [part~=option][data-disabled] { opacity: .5; }
-  [part=option-label] { flex: 1; min-width: 0; }
-  [part=option-indicator] { visibility: hidden; }
-  [part~=selected-option] [part=option-indicator] { visibility: visible; }
-  [part=empty] { padding: .75rem; color: ${theme("muted-foreground")}; }
-  @media (forced-colors: active) { [part~=selected-option] { outline: 1px solid Highlight; outline-offset: -1px; } [part~=option][data-highlighted] { background: Highlight; color: HighlightText; } }
-</style><div part="root"><div part="control"></div></div>
-<div part="positioner" popover="manual" hidden><div part="content"><div part="empty" role="status">No options found.</div></div></div>`;
-
-/** Shared single-selection form boundary. Each subclass brings its own Zag machine, so neither loads the other's. */
-export abstract class HPlusChoice<Service> extends HTMLElement {
-  static formAssociated = true;
+/** Both controls share option navigation and submit one selected identifier. */
+export abstract class HPlusChoice extends ChoiceView {
   static observedAttributes = [
     "value",
     "name",
@@ -109,21 +35,23 @@ export abstract class HPlusChoice<Service> extends HTMLElement {
     "aria-labelledby",
     "aria-describedby",
   ];
-  #internals = this.attachInternals();
+  #internals = formHandle(this).internals;
   #editable: boolean;
-  #root: HTMLElement;
   #control: HTMLElement;
   #trigger: HTMLButtonElement;
   #input?: HTMLInputElement;
   #valueText?: HTMLElement;
   #clear: HTMLButtonElement;
   #positioner: HTMLElement;
+  declare [renderChoiceRows]?: (rows: readonly ChoiceRow[]) => void;
   #content: HTMLElement;
   #empty: HTMLElement;
-  #machine?: InteractionMachine<Service, ChoiceProps>;
-  #bindings = new DomBindings();
-  #options: Choice[] = [];
-  #items = new Map<string, HTMLElement>();
+  #navigation?: ReturnType<typeof choiceNavigation>;
+  #search = createTypeahead();
+  #open = false;
+  #dismiss?: () => void;
+  #announcement?: HTMLElement;
+  #options: InteractiveOption[] = [];
   #selected = "";
   #query = "";
   #filtering = false;
@@ -137,24 +65,28 @@ export abstract class HPlusChoice<Service> extends HTMLElement {
   constructor(editable: boolean) {
     super();
     this.#editable = editable;
-    const shadow = this.attachShadow({ mode: "open", delegatesFocus: true });
-    shadow.append(template.content.cloneNode(true));
-    this.#root = shadow.querySelector("[part=root]")!;
+    const shadow = prepareShadow(this);
     this.#control = shadow.querySelector("[part=control]")!;
     this.#positioner = shadow.querySelector("[part=positioner]")!;
     this.#content = shadow.querySelector("[part=content]")!;
     this.#empty = shadow.querySelector("[part=empty]")!;
-    this.#trigger = document.createElement("button");
-    this.#trigger.type = "button";
-    this.#trigger.part.add("trigger");
+    this.#trigger = shadow.querySelector("[part=trigger]")!;
+    this.#clear = shadow.querySelector("[part=clear-button]")!;
+    const input = shadow.querySelector("input")!;
+    const valueText = shadow.querySelector<HTMLElement>("[part=value-text]")!;
+    const announcement = shadow.querySelector<HTMLElement>("[data-live-announcer]")!;
     const indicator = createIcon("chevron-down");
     indicator.part.add("indicator");
     if (editable) {
-      this.#input = document.createElement("input");
-      this.#input.part.add("input");
-      this.#control.append(this.#input);
+      this.#input = input;
+      this.#announcement = announcement;
+      valueText.remove();
+      this.#input.addEventListener("input", (event) => {
+        this.#edit(event as InputEvent);
+        if (!this.#composing) this.#show(true);
+      });
       this.#trigger.className = "input-trigger";
-      // Zag prevents keydown while Enter picks an option, which suppresses this keypress.
+      // A prevented selection keydown suppresses the implicit submission keypress.
       enableImplicitSubmission(this, [this.#input]);
       this.#input.addEventListener("keydown", (event) => {
         if (this.#composing) event.stopImmediatePropagation();
@@ -167,22 +99,19 @@ export abstract class HPlusChoice<Service> extends HTMLElement {
         this.#composing = false;
         this.#query = this.#input!.value;
         this.#sync();
-        if (this.#machine) this.sendQuery(this.#machine.service, this.#query);
+        this.#show(true);
       });
       // Native blur/change is query editing, not a second selection commit.
       this.#input.addEventListener("change", (event) => event.stopPropagation());
     } else {
-      this.#valueText = document.createElement("span");
-      this.#valueText.part.add("value-text");
-      this.#trigger.append(this.#valueText);
+      this.#valueText = valueText;
+      input.remove();
+      announcement.remove();
     }
+    shadow.addEventListener("keydown", (event) => this.#key(event as KeyboardEvent));
+    this.#trigger.addEventListener("click", () => (this.#open ? this.#close() : this.#show()));
     this.#trigger.append(indicator);
-    this.#control.append(this.#trigger);
-    this.#clear = document.createElement("button");
-    this.#clear.type = "button";
-    this.#clear.part.add("clear-button");
     this.#clear.append(createIcon("close"));
-    this.#control.append(this.#clear);
     this.#clear.addEventListener("click", () => {
       if (this.#disabled || this.readOnly) return;
       const changed = Boolean(this.value),
@@ -200,12 +129,9 @@ export abstract class HPlusChoice<Service> extends HTMLElement {
   protected get upgradedProperties(): readonly string[] {
     return ["value"];
   }
-  protected abstract createMachine(props: ChoiceProps): InteractionMachine<Service, ChoiceProps>;
-  protected abstract connectMachine(service: Service): ChoiceApi;
-  protected abstract createCollection(items: Choice[]): ChoiceCollection;
-  /** Combobox forwards composed text to its machine; Select has no query. */
-  protected sendQuery(_service: Service, _query: string): void {}
-  connectedCallback(): void {
+  override connectedCallback(): void {
+    this.#navigation = choiceNavigation({ id: interactionId("choice") });
+    super.connectedCallback();
     this.#labelContext.connect();
     this.#readOptions();
     upgradeProperties(this, this.upgradedProperties);
@@ -216,42 +142,21 @@ export abstract class HPlusChoice<Service> extends HTMLElement {
       attributes: true,
       attributeFilter: ["value", "label", "disabled"],
     });
-    const props: ChoiceProps = {
-      id: interactionId(this.#editable ? "combobox" : "select"),
-      getRootNode: () => this.shadowRoot!,
-      collection: this.createCollection(this.#options),
-      value: this.value ? [this.value] : [],
-      disabled: this.#disabled,
-      readOnly: this.readOnly,
-      dir: direction(this),
-      positioning: anchoredPositioning,
-      onValueChange: ({ value }) => this.#choose(value[0] ?? ""),
-    };
-    if (this.#editable) {
-      props.inputValue = this.#query;
-      props.onOpenChange = ({ open, reason }) => {
-        if (open && reason !== "input-change") {
-          this.#filtering = false;
-          this.#updateMachine();
-        }
-      };
-    }
-    this.#machine = this.createMachine(props);
-    this.#machine.subscribe(() => this.#render());
-    this.#render();
-    this.#machine.start();
+    this.#content.id = `${this.#navigation.id}-options`;
+    this.#content.setAttribute("role", "listbox");
+    this.#content.tabIndex = -1;
     this.#sync();
     queueMicrotask(() => {
       if (this.isConnected) this.#render();
     });
   }
-  disconnectedCallback(): void {
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
     this.#labelContext.disconnect();
     this.#observer.disconnect();
-    this.#hidePopup();
-    this.#machine?.stop();
-    this.#machine = undefined;
-    this.#bindings.clear();
+    this.#close();
+    this.#navigation?.destroy();
+    this.#navigation = undefined;
   }
   attributeChangedCallback(name: string): void {
     if (name === "value" && !this.#dirty) {
@@ -353,11 +258,11 @@ export abstract class HPlusChoice<Service> extends HTMLElement {
     if (this.#query !== this.#selectedOption?.label) this.#selected = "";
     this.#sync();
   }
-  formDisabledCallback(disabled: boolean): void {
+  override formDisabledCallback(disabled: boolean): void {
     this.#formDisabled = disabled;
     this.#sync();
   }
-  formResetCallback(): void {
+  [resetField](): void {
     this.#dirty = false;
     this.#selected = this.defaultValue;
     this.#query = this.#selectedOption?.label ?? "";
@@ -367,7 +272,7 @@ export abstract class HPlusChoice<Service> extends HTMLElement {
     this.#close();
     this.#sync();
   }
-  formStateRestoreCallback(state: string | File | FormData): void {
+  [restoreField](state: string | File | FormData): void {
     if (typeof state !== "string") return;
     try {
       const parsed: unknown = JSON.parse(state);
@@ -395,17 +300,38 @@ export abstract class HPlusChoice<Service> extends HTMLElement {
   }
   #readOptions(): void {
     const previous = this.#selectedOption;
-    this.#options = readOptionChoices(this);
-    const seen = new Set(this.#options.map((option) => option.value));
+    const byValue = new Map(this.#options.map((option) => [option.value, option]));
+    this.#options = readOptionChoices(this).map((option) => {
+      const current = byValue.get(option.value);
+      if (
+        current &&
+        current.label === option.label &&
+        current.disabled === option.disabled &&
+        current.description === option.description
+      )
+        return current;
+      return this.#interactiveOption(option);
+    });
     // The stored selection stays, so it returns with its option.
     if (previous && !this.#selectedOption && !this.#editable) this.#query = "";
     if (this.#selectedOption && (!previous || this.#query === previous.label)) this.#query = this.#selectedOption.label;
-    for (const [value, node] of this.#items)
-      if (!seen.has(value)) {
-        node.remove();
-        this.#items.delete(value);
-      }
     this.#sync();
+  }
+  #interactiveOption(option: Choice): InteractiveOption {
+    return {
+      ...option,
+      bind: (node) => this.#navigation?.api.bind(node, { key: option.value, props: option }),
+      highlight: () => {
+        if (!this.#open || option.disabled || this.#navigation?.get().highlighted === option.value) return;
+        this.#navigation?.api.highlight(option.value);
+        this.#render();
+      },
+      choose: () => {
+        if (!this.#open || option.disabled) return;
+        this.#choose(option.value);
+        this.#close(true);
+      },
+    };
   }
   #choose(value: string): void {
     if (this.#disabled || this.readOnly) return;
@@ -433,38 +359,93 @@ export abstract class HPlusChoice<Service> extends HTMLElement {
     this.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
     this.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
   }
-  #close(): void {
-    if (this.#machine) this.connectMachine(this.#machine.service).setOpen(false);
+  #close(restoreFocus = false): void {
+    this.#dismiss?.();
+    this.#dismiss = undefined;
+    this.#open = false;
+    this.#navigation?.api.highlight(null);
+    this.#search.reset();
+    this.#hidePopup();
+    this.#render();
+    if (restoreFocus) this.focus();
   }
-  #updateMachine(): void {
-    const props: ChoiceProps = {
-      value: this.value ? [this.value] : [],
-      collection: this.createCollection(this.#visibleOptions),
-      disabled: this.#disabled,
-      readOnly: this.readOnly,
-      required: this.required,
-      invalid: visiblyInvalid(this),
-      dir: direction(this),
-    };
-    if (this.#editable) {
-      if (!this.#composing) props.inputValue = this.#query;
-      props.placeholder = this.placeholder;
+  #show(editing = false): void {
+    if (!this.#navigation || this.#disabled || this.readOnly) return;
+    if (!editing) this.#filtering = false;
+    if (!this.#open) {
+      this.#open = true;
+      this.#navigation.api.highlight(this.value || null);
+      this.#render();
+      this.#dismiss = bindLayer(this.#content, {
+        contains: (node) => node === this || this.shadowRoot!.contains(node),
+        onDismiss: (reason) => this.#close(reason === "escape-key"),
+      });
+      (this.#input ?? this.#content).focus();
+    } else this.#render();
+  }
+  #key(event: KeyboardEvent): void {
+    const nav = this.#navigation;
+    if (!nav || event.defaultPrevented || this.#composing || event.isComposing || this.#disabled || this.readOnly)
+      return;
+    if (event.composedPath().includes(this.#clear)) return;
+    const key = event.key;
+    if (key === "Tab") {
+      if (this.#open) this.#close(!this.#editable);
+      return;
     }
-    this.#machine?.updateProps(props);
+    if (key === "Enter" || (!this.#editable && key === " " && !this.#search.active())) {
+      if (this.#editable && !this.#open) return;
+      event.preventDefault();
+      if (!this.#open) this.#show();
+      else {
+        const value = nav.get().highlighted;
+        if (value && enabledChoice(this.#visibleOptions, value)) this.#choose(value);
+        this.#close(true);
+      }
+    } else if (["ArrowDown", "ArrowUp", "Home", "End", "PageUp", "PageDown"].includes(key)) {
+      if (!this.#open && this.#editable && key !== "ArrowDown" && key !== "ArrowUp") return;
+      event.preventDefault();
+      if (!this.#open) this.#show();
+      if (key === "Home" || key === "End") nav.api.move(key === "Home" ? "first" : "last", event);
+      else if (key === "ArrowDown" || key === "ArrowUp") nav.api.move(key === "ArrowDown" ? 1 : -1, event);
+      else nav.api.keydown(event);
+      this.#render();
+    } else if (!this.#editable && isTypeaheadKey(event)) {
+      const options = this.#visibleOptions.filter((option) => !option.disabled);
+      const index = this.#search(
+        key,
+        options.map((option) => option.label),
+        options.findIndex((option) => option.value === (nav.get().highlighted ?? this.value)),
+      );
+      const option = options[index];
+      if (!option) return;
+      event.preventDefault();
+      if (this.#open) nav.api.highlight(option.value);
+      else this.#choose(option.value);
+      this.#render();
+    }
   }
-  #sync(): void {
+  [submitValue](): string | null {
+    return this.value || null;
+  }
+  [saveState](): string {
+    return JSON.stringify([this.value, this.#query]);
+  }
+  [validateField](internals: ElementInternals): void {
     const value = this.value;
-    this.#internals.setFormValue(value || null, JSON.stringify([value, this.#query]));
     const message = this.#customError || (this.required && !value ? "Choose an option." : "");
-    this.#internals.setValidity(
+    internals.setValidity(
       message ? (this.#customError ? { customError: true } : { valueMissing: true }) : {},
       message,
       this.#input ?? this.#trigger,
     );
-    if (value) this.#internals.states.add("selected");
+  }
+  #sync(): void {
+    formHandle(this).sync();
+    if (this.value) this.#internals.states.add("selected");
     else this.#internals.states.delete("selected");
     if (this.#disabled || this.readOnly) this.#close();
-    this.#updateMachine();
+
     this.#render();
   }
   #hidePopup(): void {
@@ -472,27 +453,23 @@ export abstract class HPlusChoice<Service> extends HTMLElement {
     this.#positioner.hidden = true;
   }
   #render(): void {
-    if (!this.#machine) return;
-    const api = this.connectMachine(this.#machine.service);
-    this.#bindings.apply(this.#root, api.getRootProps());
-    this.#bindings.apply(this.#control, api.getControlProps());
-    this.#bindings.apply(this.#trigger, api.getTriggerProps());
-    this.#bindings.apply(this.#positioner, positionerProps(api.getPositionerProps()));
-    this.#bindings.apply(this.#content, api.getContentProps());
+    const nav = this.#navigation;
+    if (!nav) return;
     const label = fieldLabel(this, this.labels, "Choose an option");
     const target = this.#input ?? this.#trigger;
-    if (this.#input && api.getInputProps) {
-      const props = api.getInputProps();
-      // The native editor owns live text and undo; normalized defaultValue must not rewrite it during renders.
-      delete props.value;
-      delete props.name;
-      delete props.form;
-      const oninput = props.oninput as ((event: InputEvent) => void) | undefined;
-      props.oninput = (event: InputEvent) => {
-        this.#edit(event);
-        if (!this.#composing) oninput?.(event);
-      };
-      this.#bindings.apply(this.#input, props);
+    target.setAttribute("role", "combobox");
+    target.setAttribute("aria-haspopup", "listbox");
+    target.setAttribute("aria-controls", this.#content.id);
+    target.setAttribute("aria-expanded", String(this.#open));
+    this.#trigger.disabled = this.#disabled;
+    this.#trigger.toggleAttribute("data-placeholder-shown", !this.value);
+    this.#control.toggleAttribute("data-disabled", this.#disabled);
+    if (this.#input) {
+      this.#input.disabled = this.#disabled;
+      this.#input.readOnly = this.readOnly;
+      this.#input.placeholder = this.placeholder;
+      this.#input.setAttribute("aria-autocomplete", "list");
+      this.#trigger.tabIndex = -1;
       if (!this.#composing && this.#input.value !== this.#query) this.#input.value = this.#query;
       this.#trigger.setAttribute("aria-label", `Show options for ${label}`);
     }
@@ -508,36 +485,31 @@ export abstract class HPlusChoice<Service> extends HTMLElement {
     this.#clear.hidden = !this.value && !this.#query;
     this.#clear.disabled = this.#disabled || this.readOnly;
     this.#clear.setAttribute("aria-label", `Clear ${label}`);
-    const visible = this.#visibleOptions;
-    for (const option of this.#options) {
-      let node = this.#items.get(option.value);
-      if (!node) {
-        node = document.createElement("div");
-        node.part.add("option");
-        const text = document.createElement("span");
-        text.part.add("option-label");
-        const check = createIcon("check");
-        check.part.add("option-indicator");
-        node.append(text, check);
-        this.#items.set(option.value, node);
-      }
-      node.firstElementChild!.textContent = option.label;
-      this.#bindings.apply(node, api.getItemProps({ item: option }));
-      node.part.toggle("selected-option", this.value === option.value);
-      node.hidden = !visible.includes(option);
-      this.#content.insertBefore(node, this.#empty);
+    const visibleOptions = this.#visibleOptions;
+    const visible = new Set(visibleOptions);
+    const optionId = (value: string) => `${nav.id}-option-${encodeURIComponent(value)}`;
+    const selected = this.value;
+    const highlighted = nav.get().highlighted;
+    this[renderChoiceRows]?.(
+      this.#options.map((option) => ({
+        ...option,
+        id: optionId(option.value),
+        visible: visible.has(option),
+        highlighted: highlighted === option.value,
+        selected: selected === option.value,
+      })),
+    );
+    this.#empty.hidden = visible.size > 0;
+    const active = nav.get().highlighted;
+    if (active && enabledChoice(visibleOptions, active)) target.setAttribute("aria-activedescendant", optionId(active));
+    else target.removeAttribute("aria-activedescendant");
+    if (this.#announcement) {
+      this.#announcement.hidden = !this.#open;
+      const count = this.#open && this.#filtering ? visible.size : 0;
+      const message = count ? count + (count === 1 ? " option" : " options") : "";
+      if (this.#announcement.textContent !== message) this.#announcement.textContent = message;
     }
-    this.#empty.hidden = visible.length > 0;
-    this.#bindings.retain([
-      this.#root,
-      this.#control,
-      this.#trigger,
-      this.#positioner,
-      this.#content,
-      ...(this.#input ? [this.#input] : []),
-      ...this.#items.values(),
-    ]);
-    if (api.open && !this.#disabled && !this.readOnly && this.isConnected) {
+    if (this.#open && !this.#disabled && !this.readOnly && this.isConnected) {
       this.#positioner.hidden = false;
       if (!this.#positioner.matches(":popover-open")) this.#positioner.showPopover();
       this.#internals.states.add("open");

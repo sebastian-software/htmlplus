@@ -1,14 +1,14 @@
+import ChoiceGroupElement from "./choice-group.generated.js";
+import { prepareShadow } from "./naos.js";
+import { formHandle, submitValue, saveState, validateField, resetField, restoreField } from "./naos-form.js";
+import { toggleGroup } from "@ui-sdk/core/toggle";
+import { radioGroup } from "@ui-sdk/core/radio";
+import { SdkParts } from "./sdk-parts.js";
 import { LabelContext, fieldLabel, referencedText } from "./field-label.js";
 import { readOptionChoices } from "./option-choices.js";
 import { textValue, upgradeProperties } from "./upgrade.js";
 import { trackTouched, visiblyInvalid } from "./touched.js";
-import * as radio from "@zag-js/radio-group";
-import * as toggle from "@zag-js/toggle-group";
-import { VanillaMachine, normalizeProps } from "@zag-js/vanilla";
-import { hostStyles } from "./styles.js";
-import { theme, radius, surfaceShadow } from "./theme.js";
-import { DomBindings, direction, interactionId } from "./zag-dom.js";
-import type { InteractionMachine } from "./zag-dom.js";
+import { direction, interactionId } from "./interaction.js";
 
 type Choice = { value: string; label: string; description: string; disabled: boolean };
 type Item = {
@@ -18,30 +18,9 @@ type Item = {
   text: HTMLElement;
   description: HTMLElement;
 };
-const styles = `${hostStyles}
-  [part=root] { display: flex; flex-direction: column; gap: .5rem; }
-  [part=root][data-orientation=horizontal] { flex-direction: row; flex-wrap: wrap; }
-  [part~=option] { position: relative; display: flex; align-items: flex-start; gap: .625rem; padding: .375rem 0; cursor: pointer; }
-  [part=control] { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 1rem; height: 1rem; margin-top: .125rem; border: 1px solid ${theme("input")}; border-radius: 50%; background: ${theme("background")}; box-shadow: ${surfaceShadow("inset")}; }
-  [part=control][data-state=checked] { border-color: ${theme("primary")}; }
-  [part=control][data-state=checked]::after { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: ${theme("primary")}; }
-  [part=control][data-focus-visible], button:focus-visible { outline: 2px solid ${theme("ring")}; outline-offset: 3px; }
-  [part=label] { display: block; font-weight: 500; }
-  [part=description] { display: block; color: ${theme("muted-foreground")}; font-size: .75rem; line-height: 1.125rem; }
-  [part=description]:empty { display: none; }
-  [part~=option][data-disabled] { opacity: .5; cursor: default; }
-  button[part~=option] { align-items: center; justify-content: center; min-height: var(--hp-control-height, 2.5rem); padding: .5rem .75rem; border: 1px solid ${theme("input")}; border-radius: ${radius("md")}; background: ${theme("background")}; color: inherit; font: inherit; box-shadow: ${surfaceShadow("raised")}; }
-  button:hover:not(:disabled) { background: ${theme("accent")}; color: ${theme("accent-foreground")}; }
-  button[data-state=on] { background: ${theme("primary")}; border-color: ${theme("primary")}; color: ${theme("primary-foreground")}; }
-  button:active:not(:disabled) { box-shadow: ${surfaceShadow("pressed")}; }
-  button [part=description] { color: inherit; }
-  :host([data-touched]:invalid) [part=control], :host([data-touched]:invalid) button { border-color: ${theme("destructive")}; }
-  @media (forced-colors: active) { [part=control][data-state=checked]::after { background: Highlight; } button[data-state=on] { outline: 2px solid Highlight; } }
-`;
 
 /** Shared option reconciliation and form ownership for two selection patterns. */
-abstract class ChoiceGroup extends HTMLElement {
-  static formAssociated = true;
+abstract class ChoiceGroup extends ChoiceGroupElement {
   static observedAttributes = [
     "value",
     "name",
@@ -54,14 +33,16 @@ abstract class ChoiceGroup extends HTMLElement {
     "aria-describedby",
   ];
   protected current: string[] = [];
-  #internals = this.attachInternals();
-  #root = this.attachShadow({ mode: "open", delegatesFocus: true });
+  #internals = formHandle(this).internals;
+  #root = prepareShadow(this);
   #control: HTMLElement;
   #id = interactionId("choices");
+  #itemTemplate: HTMLTemplateElement;
   #items = new Map<string, Item>();
-  #bindings = new DomBindings();
-  #radio?: InteractionMachine<radio.Service, radio.Props>;
-  #toggle?: InteractionMachine<toggle.Service, toggle.Props>;
+  #tabStop?: string;
+  #bindings = new SdkParts();
+  #radio?: ReturnType<typeof radioGroup>;
+  #toggle?: ReturnType<typeof toggleGroup>;
   #observer = new MutationObserver(() => this.#sync());
   #dirty = false;
   #formDisabled = false;
@@ -69,12 +50,14 @@ abstract class ChoiceGroup extends HTMLElement {
   #labelContext = new LabelContext(this, () => this.#render());
   protected constructor(private readonly radioMode: boolean) {
     super();
-    this.#root.innerHTML = `<style>${styles}</style><div part="root"></div>`;
-    this.#control = this.#root.querySelector("div")!;
+    this.#itemTemplate = this.#root.querySelector(
+      radioMode ? 'template[data-option="radio"]' : 'template[data-option="toggle"]',
+    )!;
+    this.#control = this.#root.querySelector("[part=root]")!;
     this.#root.addEventListener("input", (event) => {
       event.stopPropagation();
       const input = event.target;
-      if (this.radioMode && input instanceof HTMLInputElement && input.checked) this.#commit([input.value]);
+      if (this.radioMode && input instanceof HTMLInputElement && input.checked) this.#radio?.api.setValue(input.value);
     });
     this.#root.addEventListener("change", (event) => event.stopPropagation());
     this.#root.addEventListener("keydown", (event) => {
@@ -96,7 +79,7 @@ abstract class ChoiceGroup extends HTMLElement {
       const index = choices.findIndex((choice) => choice.value === (event.target as HTMLInputElement).value);
       const next = choices[(index + (forward ? 1 : -1) + choices.length) % choices.length]!;
       event.preventDefault();
-      this.#commit([next.value]);
+      this.#radio?.api.setValue(next.value);
       this.#items.get(next.value)?.input?.focus();
     });
     trackTouched(this, () => this.#sync());
@@ -104,28 +87,13 @@ abstract class ChoiceGroup extends HTMLElement {
       if (event.composedPath()[0] === this) this.focus();
     });
   }
-  connectedCallback(): void {
+  override connectedCallback(): void {
+    super.connectedCallback();
     upgradeProperties(this, ["value"]);
     this.#labelContext.connect();
-    const onChange = (value: string[]): void => this.#commit(value);
-    const shared = { id: this.#id, getRootNode: () => this.#root, disabled: this.#disabled, dir: direction(this) };
-    if (this.radioMode)
-      this.#radio = new VanillaMachine(radio.machine, {
-        ...shared,
-        value: this.selected[0] ?? null,
-        onValueChange: ({ value }) => onChange(value ? [value] : []),
-      });
-    else
-      this.#toggle = new VanillaMachine(toggle.machine, {
-        ...shared,
-        value: this.selected,
-        multiple: this.multiple,
-        onValueChange: ({ value }) => onChange(value),
-      });
-    const machine = this.#radio ?? this.#toggle!;
-    machine.subscribe(() => this.#render());
+    if (this.radioMode) this.#radio = radioGroup(this.#radioOptions());
+    else this.#toggle = toggleGroup(this.#toggleOptions());
     this.#sync();
-    machine.start();
     this.#observer.observe(this, {
       childList: true,
       subtree: true,
@@ -134,14 +102,15 @@ abstract class ChoiceGroup extends HTMLElement {
       attributeFilter: ["value", "label", "disabled", "data-description"],
     });
   }
-  disconnectedCallback(): void {
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
     this.#labelContext.disconnect();
     this.#observer.disconnect();
-    this.#radio?.stop();
-    this.#toggle?.stop();
+    this.#bindings.clear();
+    this.#radio?.destroy();
+    this.#toggle?.destroy();
     this.#radio = undefined;
     this.#toggle = undefined;
-    this.#bindings.clear();
   }
   attributeChangedCallback(name: string): void {
     if (name === "value" && !this.#dirty) this.current = this.defaults;
@@ -234,17 +203,18 @@ abstract class ChoiceGroup extends HTMLElement {
       Array.from(this.#items.values()).find((item) => !(item.input ?? (item.node as HTMLButtonElement)).disabled);
     (item?.input ?? item?.node)?.focus(options);
   }
-  formDisabledCallback(disabled: boolean): void {
+  override formDisabledCallback(disabled: boolean): void {
     this.#formDisabled = disabled;
+    super.formDisabledCallback(disabled);
     this.#sync();
   }
-  formResetCallback(): void {
+  [resetField](): void {
     this.#dirty = false;
     this.current = this.defaults;
     this.removeAttribute("data-touched");
     this.#sync();
   }
-  formStateRestoreCallback(state: string | File | FormData): void {
+  [restoreField](state: string | File | FormData): void {
     if (typeof state !== "string") return;
     try {
       const values: unknown = JSON.parse(state);
@@ -263,63 +233,112 @@ abstract class ChoiceGroup extends HTMLElement {
     this.#sync();
     for (const type of ["input", "change"]) this.dispatchEvent(new Event(type, { bubbles: true, composed: true }));
   }
-  #sync(): void {
+  [submitValue](): string | FormData | null {
     const value = this.selected;
+    if (this.radioMode) return value[0] ?? null;
     const data = new FormData();
     if (this.name) for (const item of value) data.append(this.name, item);
-    this.#internals.setFormValue(this.radioMode ? (value[0] ?? null) : data, JSON.stringify(this.current));
+    return data;
+  }
+  [saveState](): string {
+    return JSON.stringify(this.current);
+  }
+  [validateField](internals: ElementInternals): void {
     const anchor = Array.from(this.#items.values()).find(
       (item) => !(item.input ?? (item.node as HTMLButtonElement)).disabled,
     );
-    const missing = this.required && value.length === 0;
-    this.#internals.setValidity(
+    const missing = this.required && this.selected.length === 0;
+    internals.setValidity(
       this.#error ? { customError: true } : missing ? { valueMissing: true } : {},
       this.#error || (missing ? "Choose an option." : ""),
       anchor?.input ?? anchor?.node,
     );
-    const shared = { disabled: this.#disabled, orientation: this.orientation, dir: direction(this) };
-    this.#radio?.updateProps({
-      ...shared,
-      value: value[0] ?? null,
-      required: this.required,
-      invalid: visiblyInvalid(this),
-    });
-    this.#toggle?.updateProps({ ...shared, value, multiple: this.multiple });
+  }
+  #sync(): void {
+    const value = this.selected;
+    formHandle(this).sync();
+
+    this.#radio?.setOptions(this.#radioOptions());
+    this.#toggle?.setOptions(this.#toggleOptions());
     this.#render();
     for (const [choice, item] of this.#items) if (item.input) item.input.checked = value.includes(choice);
   }
+  #radioOptions() {
+    return {
+      id: this.#id,
+      value: this.selected[0] ?? null,
+      disabled: this.#disabled,
+      onValueChange: (value: string | null) => this.#commit(value ? [value] : []),
+    };
+  }
+  #toggleOptions() {
+    return {
+      id: this.#id,
+      value: this.selected,
+      multiple: this.multiple,
+      disabled: this.#disabled,
+      orientation: this.orientation,
+      onValueChange: (value: string[]) => this.#commit(value),
+    };
+  }
   #render(): void {
-    const radioApi = this.#radio && radio.connect(this.#radio.service, normalizeProps);
-    const toggleApi = this.#toggle && toggle.connect(this.#toggle.service, normalizeProps);
-    if (!radioApi && !toggleApi) return;
-    this.#bindings.apply(this.#control, (radioApi ?? toggleApi)!.getRootProps());
+    if (!this.#radio && !this.#toggle) return;
+    if (this.#toggle) this.#bindings.apply(this.#control, this.#toggle.part("group"));
+    this.#control.setAttribute("role", this.radioMode || !this.multiple ? "radiogroup" : "group");
+    this.#control.dataset.orientation = this.orientation;
     this.#control.removeAttribute("aria-labelledby");
     this.#control.setAttribute("aria-label", fieldLabel(this, this.labels, this.radioMode ? "Options" : "Toggles"));
     this.#control.setAttribute("aria-description", referencedText(this, "aria-describedby"));
     this.#control.setAttribute("aria-invalid", String(visiblyInvalid(this)));
     const keep: Element[] = [this.#control];
     const values = new Set<string>();
+    const enabled = this.#choices.filter((choice) => !choice.disabled);
+    if (!enabled.some((choice) => choice.value === this.#tabStop))
+      this.#tabStop = enabled.find((choice) => this.selected.includes(choice.value))?.value ?? enabled[0]?.value;
     for (const choice of this.#choices) {
       values.add(choice.value);
       let item = this.#items.get(choice.value);
       if (!item) {
-        const node = document.createElement(this.radioMode ? "label" : "button");
-        node.part.add("option");
-        const text = document.createElement("span");
-        text.part.add("label");
-        const description = document.createElement("span");
-        description.part.add("description");
-        const content = document.createElement("span");
-        content.append(text, description);
-        item = { node, text, description };
+        const node = this.#itemTemplate.content.firstElementChild!.cloneNode(true) as HTMLElement;
+        item = {
+          node,
+          text: node.querySelector("[part=label]")!,
+          description: node.querySelector("[part=description]")!,
+        };
         if (this.radioMode) {
-          item.input = document.createElement("input");
-          item.input.part.add("input");
-          item.control = document.createElement("span");
-          item.control.part.add("control");
-          node.append(item.input, item.control);
-        } else (node as HTMLButtonElement).type = "button";
-        node.append(content);
+          item.input = node.querySelector("input")!;
+          item.control = node.querySelector("[part=control]")!;
+        } else {
+          node.addEventListener("focus", () => {
+            if (this.#tabStop === choice.value) return;
+            this.#tabStop = choice.value;
+            this.#render();
+          });
+          node.addEventListener("click", () => this.#toggle?.api.toggle(choice.value));
+          node.addEventListener("keydown", (event) => {
+            if (!(event instanceof KeyboardEvent)) return;
+            const keys =
+              this.orientation === "vertical"
+                ? ["ArrowUp", "ArrowDown"]
+                : direction(this) === "rtl"
+                  ? ["ArrowRight", "ArrowLeft"]
+                  : ["ArrowLeft", "ArrowRight"];
+            const step = keys.indexOf(event.key);
+            if (step < 0 && event.key !== "Home" && event.key !== "End") return;
+            event.preventDefault();
+            const enabled = this.#choices.filter((option) => !option.disabled);
+            const index = enabled.findIndex((option) => option.value === choice.value);
+            const next =
+              enabled[
+                event.key === "Home"
+                  ? 0
+                  : event.key === "End"
+                    ? enabled.length - 1
+                    : (index + (step ? 1 : -1) + enabled.length) % enabled.length
+              ];
+            if (next) this.#items.get(next.value)?.node.focus();
+          });
+        }
         this.#items.set(choice.value, item);
       }
       // Move only when necessary: machine focus updates must keep native nodes in place.
@@ -327,19 +346,29 @@ abstract class ChoiceGroup extends HTMLElement {
       if (item.text.textContent !== choice.label) item.text.textContent = choice.label;
       if (item.description.textContent !== choice.description) item.description.textContent = choice.description;
       item.description.id = `${this.#id}-description-${encodeURIComponent(choice.value)}`;
-      const props = { value: choice.value, disabled: choice.disabled };
-      if (radioApi) {
-        this.#bindings.apply(item.node, radioApi.getItemProps(props));
-        this.#bindings.apply(item.text, radioApi.getItemTextProps(props));
-        this.#bindings.apply(item.control!, radioApi.getItemControlProps(props));
-        const inputProps = radioApi.getItemHiddenInputProps(props);
-        delete inputProps.checked;
-        this.#bindings.apply(item.input!, inputProps);
+
+      if (this.#radio && item.input && item.control) {
+        const input = item.input;
+        input.name = this.#id;
+        input.value = choice.value;
+        input.checked = this.selected.includes(choice.value);
+        input.disabled = this.#disabled || choice.disabled;
+        input.setAttribute("aria-label", choice.label);
+        item.control.dataset.state = input.checked ? "checked" : "unchecked";
+        item.node.toggleAttribute("data-disabled", input.disabled);
         if (choice.description) item.input!.setAttribute("aria-describedby", item.description.id);
         else item.input!.removeAttribute("aria-describedby");
         keep.push(item.input!, item.control!, item.text);
-      } else {
-        this.#bindings.apply(item.node, toggleApi!.getItemProps(props));
+      } else if (this.#toggle) {
+        item.node.setAttribute("role", this.multiple ? "button" : "radio");
+        item.node.removeAttribute(this.multiple ? "aria-checked" : "aria-pressed");
+        item.node.setAttribute(
+          this.multiple ? "aria-pressed" : "aria-checked",
+          String(this.selected.includes(choice.value)),
+        );
+        (item.node as HTMLButtonElement).disabled = this.#disabled || choice.disabled;
+        item.node.tabIndex = !this.#disabled && this.#tabStop === choice.value ? 0 : -1;
+        item.node.dataset.state = this.selected.includes(choice.value) ? "on" : "off";
         if (choice.description) item.node.setAttribute("aria-describedby", item.description.id);
         else item.node.removeAttribute("aria-describedby");
       }

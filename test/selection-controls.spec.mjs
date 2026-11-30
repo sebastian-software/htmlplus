@@ -86,6 +86,58 @@ test("combobox search invalidates the old identifier, filters, selects, and neve
   expect(await entries(page)).toEqual([["select", "DE"]]);
 });
 
+test("a keyed option keeps its node and virtual focus follows the available options", async ({ page }) => {
+  await bare(page);
+  const field = page.locator("#combo");
+  const input = field.locator("input");
+  const row = field.locator('[role="option"][data-value="NL"]');
+  const source = field.locator('option[value="NL"]');
+  const original = await row.elementHandle();
+  const id = await row.getAttribute("id");
+
+  await input.fill("ger");
+  await expect(row).toBeHidden();
+  await input.press("ArrowDown");
+  await expect(input).toHaveAttribute(
+    "aria-activedescendant",
+    await field.locator('[data-value="DE"]').getAttribute("id"),
+  );
+  await input.fill("net");
+  await input.press("ArrowDown");
+  await expect(input).toHaveAttribute("aria-activedescendant", id);
+
+  await source.evaluate((option) => {
+    option.disabled = true;
+  });
+  await expect(row).toHaveAttribute("aria-disabled", "true");
+  await input.press("Home");
+  await expect(input).not.toHaveAttribute("aria-activedescendant", /.+/);
+  await source.evaluate((option) => {
+    option.disabled = false;
+    option.parentElement.prepend(option);
+  });
+  await input.fill("");
+  await input.press("Home");
+  await expect(input).toHaveAttribute("aria-activedescendant", id);
+  expect(await row.evaluate((node, previous) => node === previous, original)).toBe(true);
+
+  await source.evaluate((option) => option.parentElement.append(option));
+  await expect(field.locator('[role="option"]').last()).toHaveAttribute("data-value", "NL");
+  await input.press("End");
+  await expect(input).toHaveAttribute("aria-activedescendant", id);
+  expect(await row.evaluate((node, previous) => node === previous, original)).toBe(true);
+
+  await source.evaluate((option) => option.remove());
+  await expect(row).toHaveCount(0);
+  expect(await original.evaluate((node) => node.isConnected)).toBe(false);
+  await input.press("Home");
+  await expect(input).toHaveAttribute(
+    "aria-activedescendant",
+    await field.locator('[data-value="AT"]').getAttribute("id"),
+  );
+  await expect(input).toBeFocused();
+});
+
 test("programmatic values, dirty defaults, reset, restore, fieldsets, readonly, and reconnect are silent", async ({
   page,
 }) => {
@@ -194,7 +246,7 @@ test("typing announces the option count, while only the empty state announces no
   await expect(announcement).toHaveText("1 option");
   await input.pressSequentially("xyz", { delay: 50 });
   await expect(page.locator("#combo [part=empty]")).toHaveText("No options found.");
-  // Zag announces results a second after typing stops.
+  // Wait for the result count to reach the live region.
   await page.waitForTimeout(1_200);
   await expect(announcement).toHaveText("");
 });

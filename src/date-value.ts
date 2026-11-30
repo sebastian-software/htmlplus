@@ -1,5 +1,9 @@
-import { parseDate } from "@internationalized/date";
-import type { CalendarDate } from "@internationalized/date";
+import { CalendarDate, parseDate } from "@internationalized/date";
+
+export function localToday(): CalendarDate {
+  const now = new Date();
+  return new CalendarDate(now.getFullYear(), now.getMonth() + 1, now.getDate());
+}
 
 /** Canonical calendar dates never pass through timestamp parsing or permissive rollover. */
 export function parseCalendarDate(value: string): CalendarDate | null {

@@ -72,36 +72,102 @@ export function App() {
         {mounted && (
           <>
             <label htmlFor="iban">IBAN</label>
-            <hplus-iban id="iban" name="iban" value={state.iban} {...bind("iban", (field: HTMLElementTagNameMap["hplus-iban"]) => field.value)} />
+            <hplus-iban
+              id="iban"
+              name="iban"
+              value={state.iban}
+              {...bind("iban", (field: HTMLElementTagNameMap["hplus-iban"]) => field.value)}
+            />
             <label htmlFor="amount">Amount</label>
-            <hplus-number-input id="amount" name="amount" step={0.01} value={state.amount} {...bind("amount", (field: HTMLElementTagNameMap["hplus-number-input"]) => field.value)} />
+            <hplus-number-input
+              id="amount"
+              name="amount"
+              step={0.01}
+              value={state.amount}
+              {...bind("amount", (field: HTMLElementTagNameMap["hplus-number-input"]) => field.value)}
+            />
             <label htmlFor="duration">Duration</label>
-            <hplus-duration id="duration" name="duration" value={state.duration} {...bind("duration", (field: HTMLElementTagNameMap["hplus-duration"]) => field.value)} />
+            <hplus-duration
+              id="duration"
+              name="duration"
+              value={state.duration}
+              {...bind("duration", (field: HTMLElementTagNameMap["hplus-duration"]) => field.value)}
+            />
             <label htmlFor="date">Date</label>
-            <hplus-date-picker id="date" name="date" value={state.date} {...bind("date", (field: HTMLElementTagNameMap["hplus-date-picker"]) => field.value)} />
+            <hplus-date-picker
+              id="date"
+              name="date"
+              value={state.date}
+              {...bind("date", (field: HTMLElementTagNameMap["hplus-date-picker"]) => field.value)}
+            />
             <label htmlFor="tags">Tags</label>
-            <hplus-tags id="tags" name="tags" ref={tagsRef} value={state.tags} {...bind("tags", (field: HTMLElementTagNameMap["hplus-tags"]) => [...field.value])} />
+            <hplus-tags
+              id="tags"
+              name="tags"
+              ref={tagsRef}
+              value={state.tags}
+              {...bind("tags", (field: HTMLElementTagNameMap["hplus-tags"]) => [...field.value])}
+            />
             <label htmlFor="budget">Budget</label>
-            <hplus-interval id="budget" name="budget" ref={budgetRef} value={state.budget} {...bind("budget", (field: HTMLElementTagNameMap["hplus-interval"]) => field.value as typeof initial.budget)} />
+            <hplus-interval
+              id="budget"
+              name="budget"
+              ref={budgetRef}
+              value={state.budget}
+              {...bind(
+                "budget",
+                (field: HTMLElementTagNameMap["hplus-interval"]) => field.value as typeof initial.budget,
+              )}
+            />
             <label htmlFor="choice">Choice</label>
-            <hplus-select id="choice" name="choice" value={state.choice} {...bind("choice", (field: HTMLElementTagNameMap["hplus-select"]) => field.value)}>
+            <hplus-select
+              id="choice"
+              name="choice"
+              value={state.choice}
+              {...bind("choice", (field: HTMLElementTagNameMap["hplus-select"]) => field.value)}
+            >
               <option value="a">Apple</option>
               <option value="b">Banana</option>
             </hplus-select>
             <label htmlFor="fruit">Fruit</label>
-            <hplus-combobox id="fruit" name="fruit" value={state.fruit} {...bind("fruit", (field: HTMLElementTagNameMap["hplus-combobox"]) => field.value)}>
+            <hplus-combobox
+              id="fruit"
+              name="fruit"
+              value={state.fruit}
+              {...bind("fruit", (field: HTMLElementTagNameMap["hplus-combobox"]) => field.value)}
+            >
               <option value="a">Apple</option>
               <option value="b">Banana</option>
             </hplus-combobox>
             <label htmlFor="level">Level</label>
-            <hplus-slider id="level" name="level" value={state.level} {...bind("level", (field: HTMLElementTagNameMap["hplus-slider"]) => field.value)} />
+            <hplus-slider
+              id="level"
+              name="level"
+              value={state.level}
+              {...bind("level", (field: HTMLElementTagNameMap["hplus-slider"]) => field.value)}
+            />
             <label htmlFor="formats">Formats</label>
-            <hplus-toggle-group id="formats" name="formats" multiple ref={formatsRef} value={state.formats} {...bind("formats", (field: HTMLElementTagNameMap["hplus-toggle-group"]) => [...(field.value as string[])])}>
+            <hplus-toggle-group
+              id="formats"
+              name="formats"
+              multiple
+              ref={formatsRef}
+              value={state.formats}
+              {...bind("formats", (field: HTMLElementTagNameMap["hplus-toggle-group"]) => [
+                ...(field.value as string[]),
+              ])}
+            >
               <option value="csv">CSV</option>
               <option value="json">JSON</option>
             </hplus-toggle-group>
             <label htmlFor="updates">Updates</label>
-            <hplus-switch id="updates" name="updates" value="email" checked={state.updates} {...bind("updates", (field: HTMLElementTagNameMap["hplus-switch"]) => field.checked)} />
+            <hplus-switch
+              id="updates"
+              name="updates"
+              value="email"
+              checked={state.updates}
+              {...bind("updates", (field: HTMLElementTagNameMap["hplus-switch"]) => field.checked)}
+            />
             {hydrated && (
               <>
                 <label htmlFor="fallback">Reset default</label>
@@ -113,7 +179,25 @@ export function App() {
         <button type="submit">Submit</button>
         <button type="reset">Reset</button>
       </form>
-      <button type="button" onClick={() => setState((current) => ({ ...current, iban: "GB82WEST12345698765432", amount: "42", duration: "60", date: "2030-01-15", tags: ["set"], budget: [1, 2], choice: "b", fruit: "b", level: 80, formats: ["json"], updates: false }))}>
+      <button
+        type="button"
+        onClick={() =>
+          setState((current) => ({
+            ...current,
+            iban: "GB82WEST12345698765432",
+            amount: "42",
+            duration: "60",
+            date: "2030-01-15",
+            tags: ["set"],
+            budget: [1, 2],
+            choice: "b",
+            fruit: "b",
+            level: 80,
+            formats: ["json"],
+            updates: false,
+          }))
+        }
+      >
         Set from React
       </button>
       <button type="button" onClick={() => setMounted((value) => !value)}>

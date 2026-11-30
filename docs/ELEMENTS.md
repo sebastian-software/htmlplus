@@ -161,7 +161,7 @@ Single selection from supplied options in a top-layer listbox. [Guide](SELECTION
 - **Submits through its host:** yes
 - **Attributes:** `aria-describedby`, `aria-label`, `aria-labelledby`, `dir`, `disabled`, `name`, `placeholder`, `readonly`, `required`, `value`
 - **Properties:** `defaultValue`, `disabled`, `form`, `labels`, `name`, `placeholder`, `queryText`, `readOnly`, `required`, `upgradedProperties`, `validationMessage`, `validity`, `value`, `willValidate`
-- **Methods:** `checkValidity`, `clear`, `connectMachine`, `createCollection`, `createMachine`, `focus`, `reportValidity`, `sendQuery`, `setCustomValidity`
+- **Methods:** `checkValidity`, `clear`, `focus`, `reportValidity`, `setCustomValidity`
 - **Parts:** `clear-button`, `content`, `control`, `empty`, `indicator`, `option`, `option-indicator`, `option-label`, `positioner`, `root`, `selected-option`, `trigger`, `value-text`
 
 ## `hplus-combobox`
@@ -171,7 +171,7 @@ Searchable selection that keeps query and selected identifier apart. [Guide](SEL
 - **Submits through its host:** yes
 - **Attributes:** `aria-describedby`, `aria-label`, `aria-labelledby`, `dir`, `disabled`, `name`, `placeholder`, `readonly`, `required`, `value`
 - **Properties:** `defaultValue`, `disabled`, `form`, `labels`, `name`, `placeholder`, `query`, `queryText`, `readOnly`, `required`, `upgradedProperties`, `validationMessage`, `validity`, `value`, `willValidate`
-- **Methods:** `checkValidity`, `clear`, `connectMachine`, `createCollection`, `createMachine`, `focus`, `reportValidity`, `sendQuery`, `setCustomValidity`
+- **Methods:** `checkValidity`, `clear`, `focus`, `reportValidity`, `setCustomValidity`
 - **Parts:** `clear-button`, `content`, `control`, `empty`, `indicator`, `input`, `option`, `option-indicator`, `option-label`, `positioner`, `root`, `selected-option`, `trigger`
 
 ## `hplus-date-picker`

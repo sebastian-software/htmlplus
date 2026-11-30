@@ -1978,27 +1978,11 @@
             },
             {
               "kind": "method",
-              "name": "connectMachine"
-            },
-            {
-              "kind": "method",
-              "name": "createCollection"
-            },
-            {
-              "kind": "method",
-              "name": "createMachine"
-            },
-            {
-              "kind": "method",
               "name": "focus"
             },
             {
               "kind": "method",
               "name": "reportValidity"
-            },
-            {
-              "kind": "method",
-              "name": "sendQuery"
             },
             {
               "kind": "method",
@@ -2156,27 +2140,11 @@
             },
             {
               "kind": "method",
-              "name": "connectMachine"
-            },
-            {
-              "kind": "method",
-              "name": "createCollection"
-            },
-            {
-              "kind": "method",
-              "name": "createMachine"
-            },
-            {
-              "kind": "method",
               "name": "focus"
             },
             {
               "kind": "method",
               "name": "reportValidity"
-            },
-            {
-              "kind": "method",
-              "name": "sendQuery"
             },
             {
               "kind": "method",

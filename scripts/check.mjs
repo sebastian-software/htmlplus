@@ -3,7 +3,6 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 for (const args of [
-  ["node_modules/@biomejs/biome/bin/biome", "check"],
   ["scripts/build.mjs"],
   ["scripts/build-demo.mjs", "--skip-build"],
   ["scripts/sizes.mjs", "--check"],

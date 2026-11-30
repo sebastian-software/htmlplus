@@ -15,7 +15,7 @@ test("the exported Pages artifact works under a repository subpath", async ({ pa
   expect((await request.get(`${site}package.json`)).status()).toBe(404);
   const notices = await request.get(`${site}dist/THIRD_PARTY_NOTICES.txt`);
   expect(notices.ok()).toBe(true);
-  expect(await notices.text()).toContain("proxy-compare");
+  expect(await notices.text()).toContain("@ui-sdk/core");
   await page.getByRole("link", { name: "Style hplus-switch", exact: true }).click();
   await expect(page).toHaveURL(`${site}demo/styling.html#hplus-switch`);
   await expect(page.locator("#recipe-heading")).toHaveText("Switch");

@@ -1,6 +1,6 @@
 # Numeric choices
 
-`hplus-slider`, `hplus-range-slider`, and `hplus-rating` use Zag 1.46.0 through the vanilla adapter. The form-associated host owns submission, validity, reset/restoration, and public events. No hidden input or duplicate submission owner is rendered. All three include neutral styles, inherited `--hp-*` theme roles, individual styling recipes, and live form examples.
+`hplus-slider`, `hplus-range-slider`, and `hplus-rating` use the Vercel UI SDK. The form-associated host owns submission, validity, reset/restoration, and public events. No hidden input or duplicate submission owner is rendered. All three include neutral styles, inherited `--hp-*` theme roles, individual styling recipes, and live form examples.
 
 ## Slider
 
@@ -13,7 +13,7 @@
 
 `min`, `max`, and `step` have numeric properties and attributes. Bounds must be finite with `min < max`, a finite span/step ratio, and a positive step. As with a native range, `step="any"` does not snap assigned values, and `.step` reads `1`. User interaction moves on the whole-number grid: keyboard steps move by one, and the first step from an unsnapped value lands on that grid. Invalid configuration sets custom validity, omits the submitted value, and uses safe geometry until the configuration is corrected. Changing valid bounds re-normalizes the current value without inventing user events. Required does not add an empty state: a valid slider always has a number.
 
-Horizontal sliders support Left/Right, Home/End, Page Up/Down, and Shift with the arrow keys for larger steps. Set `orientation="vertical"` for Up/Down and vertical geometry. The large step is ten times `step`. Set `dir="rtl"` on the host or an ancestor; a later change is observed in either place. Track click/tap and thumb drag use Zag's pointer geometry. The base has a 24px thumb and 40px control height at a 16px root.
+Horizontal sliders support Left/Right, Home/End, Page Up/Down, and Shift with the arrow keys for larger steps. Set `orientation="vertical"` for Up/Down and vertical geometry. The large step is ten times `step`. Set `dir="rtl"` on the host or an ancestor; a later change is observed in either place. Track click/tap and thumb drag use the SDK’s pointer geometry. The base has a 24px thumb and 40px control height at a 16px root.
 
 ## Range Slider
 
@@ -40,11 +40,11 @@ Each thumb has a separate accessible name composed from the field label and `low
 
 `.value` and `.defaultValue` are a whole score from 1 through `count`, or `null` for unanswered. The default is unanswered, not a score of zero. The default count is five; this first scope supports 1–10 whole items. Invalid declarative count falls back to five; invalid property assignments throw. A missing, invalid, or out-of-scale default is unanswered. Reducing the count clamps an existing score to the new maximum without user events.
 
-An unanswered rating contributes no entry. A selected score contributes one numeric string. `required` rejects unanswered state. The built-in Clear button clears through Zag, emits one input/change pair, and returns focus to the first item. `.clear()` clears programmatically without user events. Required ratings can still be cleared; validation then explains that a score is needed.
+An unanswered rating contributes no entry. A selected score contributes one numeric string. `required` rejects unanswered state. The built-in Clear button clears through the UI SDK, emits one input/change pair, and returns focus to the first item. `.clear()` clears programmatically without user events. Required ratings can still be cleared; validation then explains that a score is needed.
 
-Hover highlights a preview but does not change the value, FormData, or checked radio. A click, Enter, Space on the initially focused item, arrow key, or Home/End commits a score through Zag. RTL reverses horizontal arrow navigation. Only the committed score is checked; the first item remains keyboard reachable when unanswered. Keyboard input ends pointer preview before entering Zag's focused-key behavior. Native buttons have `type="button"` so choosing or clearing never submits the form.
+Hover highlights a preview but does not change the value, FormData, or checked radio. A click, Enter, Space on the initially focused item, arrow key, or Home/End commits a score through the UI SDK. RTL reverses horizontal arrow navigation. Only the committed score is checked; the first item remains keyboard reachable when unanswered. Keyboard input ends pointer preview before entering keyboard navigation. Native buttons have `type="button"` so choosing or clearing never submits the form.
 
-`readonly` keeps values submitted and focusable while preventing edits. `disabled` and disabled fieldsets omit the field. A clear button is disabled when unanswered, readonly, or disabled. Half scores are outside this implementation: Zag supports them, but their keyboard and value semantics need agreement before they are exposed.
+`readonly` keeps values submitted and focusable while preventing edits. `disabled` and disabled fieldsets omit the field. A clear button is disabled when unanswered, readonly, or disabled. Half scores are outside this implementation: their keyboard and value semantics need agreement before they are exposed.
 
 ## Common form and styling contract
 
@@ -58,7 +58,7 @@ A slider emits `input` for each changed user value and one `change` at the end o
 | Range Slider | Slider parts plus `lower-thumb`, `upper-thumb` |
 | Rating | `root`, `label`, `control`, `item`, `selected-item`, `icon`, `clear-button`, `value-text` |
 
-Rating also exposes `:state(rated)` for a committed score. Shared colors use `--hp-primary`, `--hp-primary-foreground`, `--hp-background`, `--hp-muted`, `--hp-muted-foreground`, `--hp-input`, `--hp-ring`, and `--hp-destructive`. Standalone slider ranges/thumb borders and rating highlights mix primary (65%) with foreground (35%) in OKLCH, preserving palette identity while keeping deep dark-mode accents visible. Browser checks require at least 3:1 contrast against both the track and base surface for every bundled palette/mode. Filled selected-item recipes can use the original primary/primary-foreground pair directly. `--hp-control-height` sets horizontal slider control height. Parts provide shape/detail variants; Zag's internal geometry variables and data attributes are not public styling contracts. The [styling guide](STYLING.md) documents theme integration and the shadcn adapter.
+Rating also exposes `:state(rated)` for a committed score. Shared colors use `--hp-primary`, `--hp-primary-foreground`, `--hp-background`, `--hp-muted`, `--hp-muted-foreground`, `--hp-input`, `--hp-ring`, and `--hp-destructive`. Standalone slider ranges/thumb borders and rating highlights mix primary (65%) with foreground (35%) in OKLCH, preserving palette identity while keeping deep dark-mode accents visible. Browser checks require at least 3:1 contrast against both the track and base surface for every bundled palette/mode. Filled selected-item recipes can use the original primary/primary-foreground pair directly. `--hp-control-height` sets horizontal slider control height. Parts provide shape/detail variants; The SDK’s internal geometry variables and data attributes are not public styling contracts. The [styling guide](STYLING.md) documents theme integration and the shadcn adapter.
 
 ## Evidence and limits
 

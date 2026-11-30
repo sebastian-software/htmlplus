@@ -4,6 +4,11 @@ import { spawnSync } from "node:child_process";
 import { copyFile, mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
+// Check the source stamp without requiring the unreleased Naos toolchain for ordinary builds.
+import { checkComponentSources } from "./component-sources.mjs";
+
+await checkComponentSources();
+
 const root = fileURLToPath(new URL("../", import.meta.url));
 const path = (name) => new URL(`../${name}`, import.meta.url);
 
@@ -14,6 +19,9 @@ const compiled = spawnSync(process.execPath, ["node_modules/typescript/bin/tsc",
   stdio: "inherit",
 });
 if (compiled.status !== 0) process.exit(compiled.status ?? 1);
+
+for (const name of (await readdir(path("src/"))).filter((file) => /\.generated\.(?:js|d\.ts)$/.test(file)))
+  await copyFile(path(`src/${name}`), path(`lib/${name}`));
 
 const elements = (await readdir(path("src/elements/"))).filter((name) => name.endsWith(".ts"));
 await build({
@@ -28,8 +36,6 @@ await build({
   platform: "browser",
   target: "es2022",
   chunkNames: "chunks/[name]-[hash]",
-  // Anchor positioning places popups, so Floating UI stays out of the bundle.
-  alias: { "@zag-js/popper": "./src/zag-popper.ts" },
   banner: { js: "/*! Third-party license notices: THIRD_PARTY_NOTICES.txt */" },
   define: { "process.env.NODE_ENV": '"production"' },
 });

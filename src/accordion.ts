@@ -1,32 +1,12 @@
-import { theme, radius } from "./theme.js";
-import * as accordion from "@zag-js/accordion";
-import { VanillaMachine, normalizeProps } from "@zag-js/vanilla";
-import { hostStyles } from "./styles.js";
+import AccordionView from "./accordion.generated.js";
+import { prepareShadow } from "./naos.js";
+import { SdkParts } from "./sdk-parts.js";
+import { accordion } from "@ui-sdk/core/accordion";
 import { upgradeProperties } from "./upgrade.js";
 import { createIcon } from "./icons.js";
-import { DomBindings, direction, interactionId } from "./zag-dom.js";
-import type { InteractionMachine } from "./zag-dom.js";
-import { readSections, sectionsChanged, containsFocus, reconcileChildren, inactiveSectionStyles } from "./sections.js";
+import { interactionId } from "./interaction.js";
+import { readSections, sectionsChanged, containsFocus, reconcileChildren } from "./sections.js";
 import type { Section } from "./sections.js";
-
-const template = document.createElement("template");
-template.innerHTML = `<style>
-  ${hostStyles}
-  :host { min-width: 0; }
-  [part=item] { border-bottom: 1px solid ${theme("border")}; }
-  [part=heading] { margin: 0; font: inherit; }
-  [part=trigger] { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 3rem; padding: .875rem 0; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 500; text-align: start; cursor: pointer; }
-  [part=trigger]:hover [part=label] { text-decoration: underline; text-underline-offset: .25rem; }
-  [part=trigger]:focus-visible { outline: 2px solid ${theme("ring")}; outline-offset: 3px; border-radius: ${radius("sm")}; }
-  [part=trigger]:disabled { opacity: .5; cursor: not-allowed; }
-  [part=label] { min-width: 0; overflow-wrap: anywhere; }
-  [part=indicator] { width: 1rem; height: 1rem; flex: none; transition: transform .15s; }
-  [part=indicator][data-state=open] { transform: rotate(180deg); }
-  [part=content] { padding-bottom: 1rem; }
-  ${inactiveSectionStyles}
-  ::slotted(section) { margin: 0; min-width: 0; }
-  @media (prefers-reduced-motion: reduce) { [part=indicator] { transition: none; } }
-</style><div part="root"></div><slot></slot>`;
 
 interface Entry {
   section: Section;
@@ -39,24 +19,24 @@ interface Entry {
   slot: HTMLSlotElement;
 }
 
-export class HPlusAccordion extends HTMLElement {
+export class HPlusAccordion extends AccordionView {
   static observedAttributes = ["value", "multiple", "disabled", "dir", "heading-level"];
-  #root = this.attachShadow({ mode: "open" });
+  #root = prepareShadow(this);
+  #row = this.#root.querySelector("template")!;
   #container: HTMLDivElement;
   #id = interactionId("accordion");
   #value: string[] = [];
   #initialized = false;
   #revealingInvalid = false;
   #entries: Entry[] = [];
-  #machine?: InteractionMachine<accordion.Service, accordion.Props>;
-  #bindings = new DomBindings();
+  #behavior?: ReturnType<typeof accordion>;
+  #bindings = new SdkParts();
   #observer = new MutationObserver((records) => {
     if (sectionsChanged(records, this)) this.#refresh();
   });
 
   constructor() {
     super();
-    this.#root.append(template.content.cloneNode(true));
     this.#container = this.#root.querySelector("[part=root]")!;
     this.addEventListener(
       "invalid",
@@ -82,23 +62,12 @@ export class HPlusAccordion extends HTMLElement {
       true,
     );
   }
-  connectedCallback(): void {
+  override connectedCallback(): void {
+    super.connectedCallback();
     upgradeProperties(this, ["value"]);
     this.#refresh();
-    this.#machine = new VanillaMachine(accordion.machine, {
-      id: this.#id,
-      getRootNode: () => this.#root,
-      ids: {
-        item: (value) => `${this.#id}-item-${encodeURIComponent(value)}`,
-        itemTrigger: (value) => `${this.#id}-trigger-${encodeURIComponent(value)}`,
-        itemContent: (value) => `${this.#id}-content-${encodeURIComponent(value)}`,
-      },
-      ...this.#props(),
-      onValueChange: ({ value }) => this.#setValue(value, true),
-    });
-    this.#machine.subscribe(() => this.#render());
+    this.#behavior = accordion(this.#props());
     this.#render();
-    this.#machine.start();
     this.#observer.observe(this, {
       childList: true,
       subtree: true,
@@ -106,11 +75,12 @@ export class HPlusAccordion extends HTMLElement {
       attributeFilter: ["data-value", "data-label", "data-disabled"],
     });
   }
-  disconnectedCallback(): void {
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
     this.#observer.disconnect();
-    this.#machine?.stop();
-    this.#machine = undefined;
     this.#bindings.clear();
+    this.#behavior?.destroy();
+    this.#behavior = undefined;
   }
   attributeChangedCallback(name: string): void {
     if (name === "value") {
@@ -153,13 +123,15 @@ export class HPlusAccordion extends HTMLElement {
     const next = [...new Set(value)].filter((item) => known.has(item));
     return this.multiple ? next : next.slice(0, 1);
   }
-  #props(): Partial<accordion.Props> {
+  #props() {
     return {
       value: this.#value,
       multiple: this.multiple,
       collapsible: true,
       disabled: this.disabled,
-      dir: direction(this),
+      id: this.#id,
+      keepMounted: true,
+      onValueChange: (value: string[]) => this.#setValue(value, true),
     };
   }
   #setValue(value: string[], user: boolean): void {
@@ -168,7 +140,7 @@ export class HPlusAccordion extends HTMLElement {
     const returnFocus = this.#entries.find(({ section }) => !next.includes(section.value) && containsFocus(section));
     this.#value = next;
     this.#initialized = true;
-    this.#machine?.updateProps(this.#props());
+    this.#behavior?.setOptions(this.#props());
     this.#render();
     if (returnFocus && !returnFocus.trigger.disabled) returnFocus.trigger.focus();
     if (user && changed)
@@ -182,24 +154,34 @@ export class HPlusAccordion extends HTMLElement {
     this.#entries = sections.map((section) => {
       let entry = previous.get(section.element);
       if (!entry) {
-        const item = document.createElement("div");
-        item.setAttribute("part", "item");
-        const heading = document.createElement("h3");
-        heading.setAttribute("part", "heading");
-        const trigger = document.createElement("button");
-        trigger.type = "button";
-        trigger.setAttribute("part", "trigger");
-        const label = document.createElement("span");
-        label.setAttribute("part", "label");
+        const item = this.#row.content.firstElementChild!.cloneNode(true) as HTMLDivElement;
+        const heading = item.querySelector("h3")!;
+        const trigger = heading.querySelector("button")!;
+        trigger.addEventListener("keydown", (event) => {
+          const enabled = this.#entries.map((entry) => entry.trigger).filter((button) => !button.disabled);
+          const index = enabled.indexOf(trigger);
+          if (index < 0) return;
+          const target =
+            event.key === "Home"
+              ? 0
+              : event.key === "End"
+                ? enabled.length - 1
+                : event.key === "ArrowDown"
+                  ? (index + 1) % enabled.length
+                  : event.key === "ArrowUp"
+                    ? (index + enabled.length - 1) % enabled.length
+                    : -1;
+          if (target < 0) return;
+          event.preventDefault();
+          enabled[target]?.focus();
+        });
+        trigger.disabled = this.disabled || section.disabled;
+        const label = trigger.querySelector("span")!;
         const indicator = createIcon("chevron-down");
         indicator.setAttribute("part", "indicator");
-        const content = document.createElement("div");
-        content.setAttribute("part", "content");
-        const slot = document.createElement("slot");
-        content.append(slot);
-        trigger.append(label, indicator);
-        heading.append(trigger);
-        item.append(heading, content);
+        trigger.append(indicator);
+        const content = item.querySelector<HTMLDivElement>("[part=content]")!;
+        const slot = content.querySelector("slot")!;
         entry = { section, item, heading, trigger, label, indicator, content, slot };
       }
       entry.section = section;
@@ -220,20 +202,22 @@ export class HPlusAccordion extends HTMLElement {
     if (!this.#initialized) this.#value = this.#declaredValue();
     this.#value = this.#normalize(this.#value);
     this.#initialized = true;
-    this.#machine?.updateProps(this.#props());
+    this.#behavior?.setOptions(this.#props());
     this.#render();
   }
   #render(): void {
-    if (!this.#machine) return;
-    const api = accordion.connect(this.#machine.service, normalizeProps);
-    this.#bindings.apply(this.#container, api.getRootProps());
+    const api = this.#behavior;
+    if (!api) return;
+    this.#bindings.apply(this.#container, api.part("root"));
     for (const entry of this.#entries) {
       const props = { value: entry.section.value, disabled: this.disabled || entry.section.disabled };
-      this.#bindings.apply(entry.item, api.getItemProps(props));
-      this.#bindings.apply(entry.trigger, api.getItemTriggerProps(props));
-      this.#bindings.apply(entry.indicator, api.getItemIndicatorProps(props));
+      this.#bindings.apply(entry.item, api.part("item", props));
+      this.#bindings.apply(entry.trigger, api.part("trigger", props));
+      entry.trigger.disabled = props.disabled;
+      entry.item.dataset.state = this.#value.includes(props.value) ? "open" : "closed";
+      entry.content.hidden = !this.#value.includes(entry.section.value);
       entry.content.inert = !this.#value.includes(entry.section.value);
-      this.#bindings.apply(entry.content, api.getItemContentProps(props));
+      this.#bindings.apply(entry.content, api.part("panel", props));
     }
   }
 }

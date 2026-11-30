@@ -1,15 +1,15 @@
-import * as datePicker from "@zag-js/date-picker";
-import { CalendarDate } from "@internationalized/date";
-import { VanillaMachine, normalizeProps } from "@zag-js/vanilla";
-import { dateTextFormat, parseCalendarDate } from "./date-value.js";
+import DatePickerView from "./date-picker.generated.js";
+import { prepareShadow } from "./naos.js";
+import { formHandle, submitValue, saveState, validateField, resetField, restoreField } from "./naos-form.js";
+import { interactionId } from "./interaction.js";
+import type { CalendarDate } from "@internationalized/date";
+import { dateTextFormat, localToday, parseCalendarDate } from "./date-value.js";
 import type { DateTextFormat } from "./date-value.js";
-import { DomBindings, anchoredPositioning, direction, interactionId, positionerProps } from "./zag-dom.js";
-import type { InteractionMachine } from "./zag-dom.js";
 import { LabelContext, fieldLabel, referencedText } from "./field-label.js";
 import { textValue, upgradeProperties } from "./upgrade.js";
 import { trackTouched, visiblyInvalid } from "./touched.js";
 import { createIcon } from "./icons.js";
-import { calendarTemplate, CalendarViews } from "./calendar.js";
+import { CalendarViews } from "./calendar.js";
 import { isEditing } from "./editing.js";
 import { LocaleContext, resolvedLocale, localeWeekStart } from "./locale.js";
 import { enableImplicitSubmission } from "./implicit-submission.js";
@@ -17,9 +17,8 @@ import { enableImplicitSubmission } from "./implicit-submission.js";
 const firstDate = parseCalendarDate("0001-01-01")!;
 const lastDate = parseCalendarDate("9999-12-31")!;
 
-/** Native editor and form owner around Zag's calendar navigation and popup behavior. */
-export class HPlusDatePicker extends HTMLElement {
-  static formAssociated = true;
+/** Native editor and form owner around the UI SDK's calendar navigation and popup behavior. */
+export class HPlusDatePicker extends DatePickerView {
   static observedAttributes = [
     "value",
     "name",
@@ -36,22 +35,14 @@ export class HPlusDatePicker extends HTMLElement {
     "aria-labelledby",
     "aria-describedby",
   ];
-  #internals = this.attachInternals();
+  #internals = formHandle(this).internals;
   #id = interactionId("date-picker");
-  #root: HTMLElement;
   #control: HTMLElement;
   #input: HTMLInputElement;
   #trigger: HTMLButtonElement;
   #clear: HTMLButtonElement;
-  #positioner: HTMLElement;
   #content: HTMLElement;
-  #navigation: HTMLElement;
-  #previous: HTMLButtonElement;
-  #viewButton: HTMLButtonElement;
-  #next: HTMLButtonElement;
   #views: CalendarViews;
-  #machine?: InteractionMachine<datePicker.Service, datePicker.Props>;
-  #bindings = new DomBindings();
   #canonical = "";
   #dirty = false;
   #formDisabled = false;
@@ -72,30 +63,40 @@ export class HPlusDatePicker extends HTMLElement {
 
   constructor() {
     super();
-    const shadow = this.attachShadow({ mode: "open", delegatesFocus: true });
-    shadow.append(calendarTemplate.content.cloneNode(true));
-    this.#root = shadow.querySelector("[part=root]")!;
+    const shadow = prepareShadow(this);
     this.#control = shadow.querySelector("[part=control]")!;
     this.#input = shadow.querySelector("input")!;
     this.#input.id = `${this.#id}-editor`;
-    this.#positioner = shadow.querySelector("[part=positioner]")!;
     this.#content = shadow.querySelector("[part=content]")!;
-    this.#navigation = shadow.querySelector("[part=navigation]")!;
-    const button = (part: string, icon?: Parameters<typeof createIcon>[0]): HTMLButtonElement => {
-      const node = document.createElement("button");
-      node.type = "button";
-      node.part.add(part);
-      if (icon) node.append(createIcon(icon));
-      return node;
-    };
-    this.#trigger = button("trigger", "calendar");
-    this.#clear = button("clear-button", "close");
-    this.#control.append(this.#trigger, this.#clear);
-    this.#previous = button("prev-button", "chevron-left");
-    this.#viewButton = button("view-button");
-    this.#next = button("next-button", "chevron-right");
-    this.#navigation.append(this.#previous, this.#viewButton, this.#next);
-    this.#views = new CalendarViews(this.#content);
+    this.#trigger = shadow.querySelector("[part=trigger]")!;
+    this.#clear = shadow.querySelector("[part=clear-button]")!;
+    this.#trigger.append(createIcon("calendar"));
+    this.#clear.append(createIcon("close"));
+    shadow.querySelector("[part=prev-button]")!.append(createIcon("chevron-left"));
+    shadow.querySelector("[part=next-button]")!.append(createIcon("chevron-right"));
+    this.#trigger.id = `${this.#id}-trigger`;
+    this.#content.id = `${this.#id}-dialog`;
+    this.#trigger.setAttribute("aria-controls", this.#content.id);
+    this.#views = new CalendarViews(
+      this.#content,
+      false,
+      (value) => {
+        if (this.#disabled || this.readOnly || this.#config.message) return;
+        const before = this.value,
+          raw = value[0]?.toString() ?? "";
+        this.#canonical = parseCalendarDate(raw)?.toString() ?? "";
+        this.#dirty = true;
+        this.#pendingEdit = false;
+        this.#input.value = this.#canonical ? this.#format.format(parseCalendarDate(this.#canonical)!) : "";
+        this.#sync();
+        if (before !== this.value) this.#emitCommit();
+      },
+      (open) => {
+        this.#trigger.setAttribute("aria-expanded", String(open));
+        if (open) this.#internals.states.add("open");
+        else this.#internals.states.delete("open");
+      },
+    );
     enableImplicitSubmission(this, [this.#input]);
     this.#input.addEventListener("input", (event) => {
       event.stopPropagation();
@@ -125,14 +126,13 @@ export class HPlusDatePicker extends HTMLElement {
       if (event.key === "F4" || (event.altKey && event.key === "ArrowDown")) {
         event.preventDefault();
         this.showPicker();
-      } else if (event.key === "Escape" && this.#api?.open) {
+      } else if (event.key === "Escape" && this.#views.open) {
         event.preventDefault();
         this.hidePicker();
       }
     });
-    // The editor is intentionally outside Zag's [data-part=input] lookup: it owns raw text and undo.
     this.#input.addEventListener("focus", () => {
-      if (this.#api?.open) this.hidePicker();
+      if (this.#views.open) this.hidePicker();
     });
     this.#clear.addEventListener("click", () => {
       if (this.#disabled || this.readOnly) return;
@@ -146,48 +146,24 @@ export class HPlusDatePicker extends HTMLElement {
     });
     trackTouched(this, () => this.#sync());
   }
-  connectedCallback(): void {
+  override connectedCallback(): void {
+    super.connectedCallback();
     this.#localeContext.connect();
     this.#labelContext.connect();
     upgradeProperties(this, ["value", "displayValue"]);
     const config = this.#config;
-    this.#machine = new VanillaMachine(datePicker.machine, {
-      ...this.#props,
-      id: this.#id,
-      getRootNode: () => this.shadowRoot!,
-      selectionMode: "single",
-      fixedWeeks: true,
-      defaultFocusedValue: this.#focusDate,
-      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      positioning: anchoredPositioning,
-      onValueChange: ({ value }) => {
-        if (this.#disabled || this.readOnly || this.#config.message) return;
-        const before = this.value,
-          raw = value[0]?.toString() ?? "";
-        this.#canonical = parseCalendarDate(raw)?.toString() ?? "";
-        this.#dirty = true;
-        this.#pendingEdit = false;
-        this.#input.value = this.#canonical ? this.#format.format(parseCalendarDate(this.#canonical)!) : "";
-        this.#sync();
-        if (before !== this.value) this.#emitCommit();
-      },
-    });
-    this.#machine.subscribe(() => this.#render());
-    this.#render();
-    this.#machine.start();
+
     this.#sync();
     if (config.message) this.hidePicker();
     queueMicrotask(() => {
       if (this.isConnected) this.#render();
     });
   }
-  disconnectedCallback(): void {
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
     this.#labelContext.disconnect();
     this.#localeContext.disconnect();
-    this.#hidePopup();
-    this.#machine?.stop();
-    this.#machine = undefined;
-    this.#bindings.clear();
+    this.#views.close();
     this.#pendingEdit = false;
   }
   attributeChangedCallback(name: string): void {
@@ -302,10 +278,10 @@ export class HPlusDatePicker extends HTMLElement {
     this.#input.focus(options);
   }
   showPicker(): void {
-    if (!this.#disabled && !this.readOnly && !this.#config.message) this.#api?.setOpen(true);
+    if (!this.#disabled && !this.readOnly && !this.#config.message) this.#views.show(this.#focusDate);
   }
   hidePicker(): void {
-    this.#api?.setOpen(false);
+    this.#views?.close();
   }
   clear(): void {
     this.#canonical = "";
@@ -315,12 +291,12 @@ export class HPlusDatePicker extends HTMLElement {
     this.hidePicker();
     this.#sync();
   }
-  formDisabledCallback(disabled: boolean): void {
+  override formDisabledCallback(disabled: boolean): void {
     this.#formDisabled = disabled;
     if (disabled) this.#pendingEdit = false;
     this.#sync();
   }
-  formResetCallback(): void {
+  [resetField](): void {
     this.#dirty = false;
     this.#composing = false;
     this.#pendingEdit = false;
@@ -329,7 +305,7 @@ export class HPlusDatePicker extends HTMLElement {
     this.hidePicker();
     this.#sync(true);
   }
-  formStateRestoreCallback(state: string | File | FormData): void {
+  [restoreField](state: string | File | FormData): void {
     if (typeof state !== "string") return;
     try {
       const parsed: unknown = JSON.parse(state);
@@ -353,10 +329,7 @@ export class HPlusDatePicker extends HTMLElement {
   get #disabled(): boolean {
     return this.disabled || this.#formDisabled;
   }
-  get #api(): datePicker.Api | undefined {
-    return this.#machine && datePicker.connect(this.#machine.service, normalizeProps);
-  }
-  get #config(): { min: datePicker.CalendarDate; max: datePicker.CalendarDate; message: string } {
+  get #config(): { min: CalendarDate; max: CalendarDate; message: string } {
     const min = this.min ? parseCalendarDate(this.min) : firstDate,
       max = this.max ? parseCalendarDate(this.max) : lastDate;
     const message = !this.#localeValid
@@ -368,19 +341,16 @@ export class HPlusDatePicker extends HTMLElement {
           : "";
     return { min: min ?? firstDate, max: max ?? lastDate, message };
   }
-  get #focusDate(): datePicker.CalendarDate {
-    const today = new Date(),
-      config = this.#config;
-    let date =
-      parseCalendarDate(this.#canonical) ??
-      new CalendarDate(today.getFullYear(), today.getMonth() + 1, today.getDate());
+  get #focusDate(): CalendarDate {
+    const config = this.#config;
+    let date = parseCalendarDate(this.#canonical) ?? localToday();
     if (!config.message) {
       if (date.compare(config.min) < 0) date = config.min;
       if (date.compare(config.max) > 0) date = config.max;
     }
     return date;
   }
-  get #props(): Partial<datePicker.Props> {
+  get #props() {
     const config = this.#config,
       date = parseCalendarDate(this.#canonical);
     const selectable = date && !config.message && date.compare(config.min) >= 0 && date.compare(config.max) <= 0;
@@ -394,7 +364,6 @@ export class HPlusDatePicker extends HTMLElement {
       readOnly: this.readOnly,
       required: this.required,
       invalid: visiblyInvalid(this),
-      dir: direction(this),
     };
   }
   #restoreDefault(): void {
@@ -406,13 +375,15 @@ export class HPlusDatePicker extends HTMLElement {
     this.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
     this.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
   }
-  #sync(resetFocus = false): void {
+  [submitValue](): string | null {
+    return this.#config.message ? null : this.#canonical || null;
+  }
+  [saveState](): string {
+    return JSON.stringify([this.#canonical, this.displayValue, this.locale]);
+  }
+  [validateField](internals: ElementInternals): void {
     const config = this.#config,
       date = parseCalendarDate(this.#canonical);
-    this.#internals.setFormValue(
-      config.message ? null : this.#canonical || null,
-      JSON.stringify([this.#canonical, this.displayValue, this.locale]),
-    );
     let flags: ValidityStateFlags = {},
       message = this.#customError || config.message;
     if (message) flags = { customError: true };
@@ -429,7 +400,12 @@ export class HPlusDatePicker extends HTMLElement {
       flags = { valueMissing: true };
       message = "Choose a date.";
     }
-    this.#internals.setValidity(flags, message, this.#input);
+    internals.setValidity(flags, message, this.#input);
+  }
+  #sync(resetFocus = false): void {
+    const config = this.#config,
+      date = parseCalendarDate(this.#canonical);
+    formHandle(this).sync();
     this.#input.disabled = this.#disabled;
     this.#input.readOnly = this.readOnly;
     this.#input.placeholder = this.placeholder;
@@ -437,34 +413,16 @@ export class HPlusDatePicker extends HTMLElement {
     this.#clear.hidden = !this.displayValue;
     this.#clear.disabled = this.#disabled || this.readOnly;
     if (this.#disabled || this.readOnly || config.message) this.hidePicker();
-    this.#machine?.updateProps(this.#props);
-    if (resetFocus && this.#machine) this.#api?.setFocusedValue(this.#focusDate);
+    this.#views?.update(this.#props);
+    if (resetFocus && this.#views?.open) this.#views.close();
     if (date) this.#internals.states.add("selected");
     else this.#internals.states.delete("selected");
     this.#render();
   }
-  #hidePopup(): void {
-    if (this.#positioner.matches(":popover-open")) this.#positioner.hidePopover();
-    this.#positioner.hidden = true;
-  }
   #render(): void {
-    const api = this.#api;
-    if (!api) return;
-    this.#bindings.apply(this.#root, api.getRootProps());
-    this.#bindings.apply(this.#control, api.getControlProps());
-    this.#bindings.apply(this.#trigger, api.getTriggerProps());
-    this.#bindings.apply(this.#positioner, positionerProps(api.getPositionerProps()));
-    this.#bindings.apply(this.#content, api.getContentProps());
-    this.#bindings.apply(this.#navigation, api.getViewControlProps({ view: api.view }));
-    this.#bindings.apply(this.#previous, api.getPrevTriggerProps({ view: api.view }));
-    this.#bindings.apply(this.#next, api.getNextTriggerProps({ view: api.view }));
-    this.#bindings.apply(this.#viewButton, api.getViewTriggerProps({ view: api.view }));
-    this.#viewButton.lang = this.#format.locale;
-    this.#viewButton.textContent =
-      api.visibleRangeText.start === api.visibleRangeText.end
-        ? api.visibleRangeText.start
-        : api.visibleRangeText.formatted;
-    this.#viewButton.setAttribute("aria-label", `${this.#viewButton.textContent}: change calendar view`);
+    this.#trigger.disabled = this.#disabled;
+    this.#trigger.setAttribute("aria-expanded", String(this.#views?.open ?? false));
+    this.#control.toggleAttribute("data-disabled", this.#disabled);
     const label = fieldLabel(this, this.labels, "Date");
     this.#input.setAttribute("aria-label", label);
     this.#input.setAttribute(
@@ -482,26 +440,5 @@ export class HPlusDatePicker extends HTMLElement {
     this.#content.setAttribute("role", "dialog");
     this.#content.setAttribute("aria-modal", "false");
     this.#content.setAttribute("aria-label", `${label} calendar`);
-    const retained: Element[] = [
-      this.#root,
-      this.#control,
-      this.#trigger,
-      this.#positioner,
-      this.#content,
-      this.#navigation,
-      this.#previous,
-      this.#next,
-      this.#viewButton,
-    ];
-    retained.push(...this.#views.render(api, this.#bindings, this.#format.locale));
-    this.#bindings.retain(retained);
-    if (api.open && !this.#disabled && !this.readOnly && !this.#config.message && this.isConnected) {
-      this.#positioner.hidden = false;
-      if (!this.#positioner.matches(":popover-open")) this.#positioner.showPopover();
-      this.#internals.states.add("open");
-    } else {
-      this.#hidePopup();
-      this.#internals.states.delete("open");
-    }
   }
 }

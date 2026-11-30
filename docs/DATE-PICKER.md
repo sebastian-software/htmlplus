@@ -1,6 +1,6 @@
 # Date Picker
 
-`hplus-date-picker` combines a native text editor, Zag 1.46.0 calendar behavior, and native form association. It selects one Gregorian calendar date without a time of day or a time zone. Applications own availability checks and the workflow around that date.
+`hplus-date-picker` combines a native text editor, UI SDK calendar behavior, and native form association. It selects one Gregorian calendar date without a time of day or a time zone. Applications own availability checks and the workflow around that date.
 
 ```html
 <label for="delivery-date">Delivery date</label>
@@ -9,7 +9,7 @@
   locale="en-US" required></hplus-date-picker>
 ```
 
-The example displays `10/28/2026` and contributes `delivery_date=2026-10-28` to FormData. Open its calendar with the calendar button, Alt+ArrowDown, or F4. Use the heading to switch between day, month, and year views. Arrow keys, Home/End, PageUp/PageDown, and Enter navigate and select through Zag. Shift+PageUp/PageDown changes larger periods. Escape dismisses the popup. Calendar selection returns focus to the calendar button; Clear and an external label focus the editor.
+The example displays `10/28/2026` and contributes `delivery_date=2026-10-28` to FormData. Open its calendar with the calendar button, Alt+ArrowDown, or F4. Use the heading to switch between day, month, and year views. Arrow keys, Home/End, PageUp/PageDown, and Enter navigate and select through the UI SDK. Shift+PageUp/PageDown changes larger periods. Escape dismisses the popup. Calendar selection returns focus to the calendar button; Clear and an external label focus the editor.
 
 ## Values and editing
 
@@ -19,9 +19,9 @@ The example displays `10/28/2026` and contributes `delivery_date=2026-10-28` to 
 - `.locale` resolves explicit `locale`, then the nearest inherited HTML `lang`, then browser language. Numeric field order, digits, and separators come from `Intl.DateTimeFormat`, with the Gregorian date model retained. See [Functional locale formatting](LOCALE.md) for precedence, dynamic context, and demo behavior. For example, `en-GB` uses `DD/MM/YYYY` and `de-DE` uses `DD.MM.YYYY`. ISO input is also accepted in every locale. A localized year needs four digits; month/day accept one or two. Unsupported or malformed locale tags create a configuration error instead of silently guessing a locale.
 - Changing locale reformats a complete current date while retaining its ISO value. An invalid draft stays unchanged and unanswered; changing locale does not reinterpret it. Locale changes close an open calendar. Calendar names, day/year digits, and first weekday follow the resolved locale; week information uses Intl with the existing date-model fallback. Interface action labels remain US English in this slice.
 - `.min` and `.max` are inclusive ISO boundaries. A complete out-of-range date retains its ISO value in FormData and reports `rangeUnderflow` or `rangeOverflow`. Its calendar focuses the nearest allowed day without marking that alternative as selected. Incomplete or impossible dates contribute no entry and report `badInput`. An empty required field reports `valueMissing`.
-- Malformed boundaries, an inverted range, or an invalid locale report a configuration `customError`, omit the form entry, and block opening the calendar. No invalid configuration is passed to Zag geometry or navigation.
+- Malformed boundaries, an inverted range, or an invalid locale report a configuration `customError`, omit the form entry, and block opening the calendar. No invalid configuration is passed to the UI SDK geometry or navigation.
 
-Formatting converts a calendar date to a temporary UTC value only for `Intl` display. Submission never parses a timestamp or converts a date between time zones. The browser's time zone is used by Zag for its Today marker and calendar announcements; it does not become part of `.value`.
+Formatting converts a calendar date to a temporary UTC value only for `Intl` display. Submission never parses a timestamp or converts a date between time zones. The browser's time zone is used by the UI SDK for its Today marker and calendar announcements; it does not become part of `.value`.
 
 ## Events and native forms
 
@@ -35,7 +35,7 @@ The host exposes `name`, `form`, `labels`, `disabled`, `readOnly`, `required`, `
 
 ## Popup and styles
 
-The calendar reuses the shadow-local manual Popover API strategy from Select/Combobox. Zag owns calendar focus, navigation, and dismissal, and CSS anchor positioning places the popup. The native top layer escapes clipping ancestors while preserving inherited theme tokens and same-root ARIA references. The popup is a nonmodal dialog containing a calendar grid. The native editor is deliberately outside Zag's input lookup, so its automatic input synchronization and blur correction cannot rewrite native editing history. See [ADR-0009](adr/0009-calendar-date-picker.md).
+The calendar uses a shadow-local manual popover and CSS anchors. UI SDK day slots provide navigation and the SDK layer handles dismissal. The host owns raw editor text and returns focus to the trigger after calendar selection. See [ADR-0009](adr/0009-calendar-date-picker.md).
 
 Every Date Picker includes the neutral base. `--hp-popover` / `--hp-popover-foreground` style the popup; primary colors style the selected day, accent colors style hover, and ring colors show keyboard focus. The shadcn adapter resolves those tokens on each host. `:state(selected)` and `:state(open)` describe current state.
 

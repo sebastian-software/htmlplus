@@ -41,6 +41,22 @@ test("calendar selection, keyboard days/months/years, clearing, and focus share 
   expect(await page.evaluate(() => submits)).toBe(0);
 });
 
+test("calendar navigation respects the minimum and maximum across all three views", async ({ page }) => {
+  await bare(page);
+  await page.locator("#date").evaluate((field) => {
+    field.min = "2028-02-01";
+    field.max = "2028-02-29";
+    field.showPicker();
+  });
+  const calendar = page.locator("#date");
+  await expect(calendar.locator("[part=prev-button]")).toBeDisabled();
+  await expect(calendar.locator("[part=next-button]")).toBeDisabled();
+  await calendar.locator("[part=view-button]").click();
+  await expect(calendar.locator("[part~=month]:enabled")).toHaveCount(1);
+  await calendar.locator("[part=view-button]").click();
+  await expect(calendar.locator("[part~=year]:enabled")).toHaveCount(1);
+});
+
 test("typing retains incomplete and invalid text, validates leap days and bounds, and commits on native change", async ({
   page,
 }) => {

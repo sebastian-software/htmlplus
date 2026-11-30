@@ -161,8 +161,19 @@ try {
         await new Promise((resolve) => setTimeout(resolve, 50));
       }
       const parts = new Set();
-      for (const node of element.shadowRoot?.querySelectorAll("[part]") ?? [])
-        for (const part of node.part) parts.add(part);
+      const collectParts = () => {
+        for (const node of element.shadowRoot?.querySelectorAll("[part]") ?? [])
+          for (const part of node.part) parts.add(part);
+      };
+      collectParts();
+      if (open) {
+        const heading = element.shadowRoot.querySelector("[part=view-button]");
+        for (const view of ["month", "year"]) {
+          heading.click();
+          if (!element.shadowRoot.querySelector(`[part~='${view}-view']`)) throw new Error(`Missing ${view} view`);
+          collectParts();
+        }
+      }
       const properties = new Set(),
         methods = new Set();
       for (

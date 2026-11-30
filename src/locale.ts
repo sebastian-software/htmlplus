@@ -93,14 +93,14 @@ export class DirectionContext {
   }
 }
 
-/** Intl uses 1–7 for Monday–Sunday; Zag uses 0–6 for Sunday–Saturday. */
+/** Intl uses 1–7 for Monday–Sunday; the calendar uses 0–6 for Sunday–Saturday. */
 export function localeWeekStart(locale: string): number {
   const value = new Intl.Locale(locale) as Intl.Locale & {
     getWeekInfo?: () => { firstDay: number };
     weekInfo?: { firstDay: number };
   };
   const firstDay = value.getWeekInfo?.().firstDay ?? value.weekInfo?.firstDay;
-  // Zag's date model supplies locale week data when Intl.Locale lacks this API.
+  // The date model supplies locale week data when Intl.Locale lacks this API.
   return firstDay === undefined
     ? startOfWeek(new CalendarDate(2028, 1, 1), locale)
         .toDate("UTC")

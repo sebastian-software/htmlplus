@@ -252,7 +252,7 @@ test("passwords stay out of session history while other fields are restored", as
   await page.route(pageUrl, (route) =>
     route.fulfill({
       contentType: "text/html",
-      body: '<!doctype html><html lang="en-US"><body><form action="/next"><hplus-password-input aria-label="Password" name="password"></hplus-password-input><hplus-duration aria-label="Time" name="time"></hplus-duration><input aria-label="Native" type="password" name="native"></form><script type="module" src="/dist/src/index.js"></script></body></html>',
+      body: '<!doctype html><html lang="en-US"><body><form action="/next"><hplus-password-input aria-label="Password" name="password"></hplus-password-input><hplus-duration aria-label="Time" name="time"></hplus-duration><hplus-tags name="topic" aria-label="Topics"></hplus-tags><input aria-label="Native" type="password" name="native"></form><script type="module" src="/dist/src/index.js"></script></body></html>',
     }),
   );
   await page.route("http://127.0.0.1:48164/next", (route) =>
@@ -262,16 +262,23 @@ test("passwords stay out of session history while other fields are restored", as
   await page.waitForFunction(() => customElements.get("hplus-field"));
   await page.locator("hplus-password-input input").fill("s3cret");
   await page.locator("hplus-duration input").fill("90m");
+  for (const tag of ["forms", "html"]) {
+    await page.locator("hplus-tags input").fill(tag);
+    await page.locator("hplus-tags input").press("Enter");
+  }
   await page.locator("input[name=native]").fill("s3cret");
   await page.goto("http://127.0.0.1:48164/next");
   await page.goBack();
   await page.waitForFunction(() => customElements.get("hplus-field"));
   await expect(page.locator("hplus-duration input")).toHaveValue("90m");
+  await expect(page.locator("hplus-tags")).toHaveJSProperty("value", ["forms", "html"]);
   await expect(page.locator("input[name=native]")).toHaveValue("");
   await expect(page.locator("hplus-password-input input")).toHaveValue("");
   expect(await entries(page)).toEqual([
     ["password", ""],
     ["time", "5400"],
+    ["topic", "forms"],
+    ["topic", "html"],
     ["native", ""],
   ]);
 });
@@ -810,4 +817,27 @@ test("incompatible restoration state is ignored instead of throwing", async ({ p
     return result;
   });
   expect(failures).toEqual([]);
+});
+
+test("Tags submits repeated values and resets inside a detached form", async ({ page }) => {
+  await load(page, "");
+  const result = await page.evaluate(() => {
+    const form = document.createElement("form");
+    const field = document.createElement("hplus-tags");
+    field.name = "topic";
+    field.defaultValue = ["default"];
+    form.append(field);
+    field.value = ["forms", "html"];
+    const edited = [...new FormData(form)];
+    form.reset();
+    return { edited, afterReset: [...new FormData(form)], value: field.value };
+  });
+  expect(result).toEqual({
+    edited: [
+      ["topic", "forms"],
+      ["topic", "html"],
+    ],
+    afterReset: [["topic", "default"]],
+    value: ["default"],
+  });
 });

@@ -1,30 +1,14 @@
+import CheckboxElement from "./checkbox.generated.js";
+import { prepareShadow } from "./naos.js";
+import { formHandle, validateField, resetField, restoreField } from "./naos-form.js";
+import { checkbox } from "@ui-sdk/core/checkbox";
 import { LabelContext, fieldLabel, referencedText } from "./field-label.js";
 import { upgradeProperties } from "./upgrade.js";
 import { trackTouched, visiblyInvalid } from "./touched.js";
-import * as checkbox from "@zag-js/checkbox";
-import { VanillaMachine, normalizeProps } from "@zag-js/vanilla";
-import { hostStyles } from "./styles.js";
-import { theme, radius, surfaceShadow } from "./theme.js";
-import { DomBindings, interactionId } from "./zag-dom.js";
-import type { InteractionMachine } from "./zag-dom.js";
-
-const template = document.createElement("template");
-template.innerHTML = `<style>${hostStyles}
-  :host { display: inline-flex; vertical-align: middle; }
-  [part=root] { position: relative; display: inline-flex; align-items: center; gap: .5rem; min-height: 1.5rem; cursor: pointer; }
-  [part=control] { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 1rem; height: 1rem; border: 1px solid ${theme("input")}; border-radius: calc(${radius("sm")} / 2); background: ${theme("background")}; box-shadow: ${surfaceShadow("inset")}; }
-  [part=control]:not([data-state=unchecked]) { background: ${theme("primary")}; border-color: ${theme("primary")}; color: ${theme("primary-foreground")}; box-shadow: none; }
-  [part=indicator] { width: .75rem; height: .75rem; fill: none; stroke: currentColor; stroke-width: 2; }
-  [part=control][data-focus-visible] { outline: 2px solid ${theme("ring")}; outline-offset: 3px; }
-  [part=root][data-disabled] { opacity: .5; cursor: default; }
-  :host([data-touched]:invalid) [part=control] { border-color: ${theme("destructive")}; }
-  [part=label] { cursor: inherit; }
-  @media (forced-colors: active) { [part=control]:not([data-state=unchecked]) { background: Highlight; color: HighlightText; border-color: Highlight; } }
-</style><label part="root"><input part="input"><span part="control" aria-hidden="true"><svg part="indicator" viewBox="0 0 16 16"><path></path></svg></span><span part="label"><slot></slot></span></label>`;
+import { interactionId } from "./interaction.js";
 
 /** Native checked and indeterminate remain independent, including submission. */
-export class HPlusCheckbox extends HTMLElement {
-  static formAssociated = true;
+export class HPlusCheckbox extends CheckboxElement {
   static observedAttributes = [
     "checked",
     "indeterminate",
@@ -36,12 +20,12 @@ export class HPlusCheckbox extends HTMLElement {
     "aria-labelledby",
     "aria-describedby",
   ];
-  #internals = this.attachInternals();
-  #root = this.attachShadow({ mode: "open", delegatesFocus: true });
+  #internals = formHandle(this).internals;
+  #root = prepareShadow(this);
   #id = interactionId("checkbox");
   #input: HTMLInputElement;
-  #bindings = new DomBindings();
-  #machine?: InteractionMachine<checkbox.Service, checkbox.Props>;
+
+  #behavior?: ReturnType<typeof checkbox>;
   #checked = false;
   #indeterminate = false;
   #dirty = false;
@@ -50,10 +34,14 @@ export class HPlusCheckbox extends HTMLElement {
   #labelContext = new LabelContext(this, () => this.#render());
   constructor() {
     super();
-    this.#root.append(template.content.cloneNode(true));
     this.#input = this.#root.querySelector("input")!;
-    this.#root.addEventListener("input", (event) => event.stopPropagation());
-    this.#root.addEventListener("change", (event) => event.stopPropagation());
+    this.#input.addEventListener("click", (event) => {
+      if (this.readOnly || this.#disabled) {
+        event.preventDefault();
+        return;
+      }
+      this.#behavior?.api.setChecked(this.#input.checked, { reason: "press" });
+    });
     this.#root.querySelector("slot")!.addEventListener("slotchange", () => this.#render());
     trackTouched(this, () => this.#sync());
     this.addEventListener("click", (event) => {
@@ -63,16 +51,20 @@ export class HPlusCheckbox extends HTMLElement {
       }
     });
   }
-  connectedCallback(): void {
+  override connectedCallback(): void {
+    super.connectedCallback();
     upgradeProperties(this, ["checked", "indeterminate"]);
     this.#labelContext.connect();
-    this.#machine = new VanillaMachine(checkbox.machine, {
+    this.#behavior = checkbox(this.#options());
+    this.#sync();
+  }
+  #options() {
+    return {
       id: this.#id,
-      getRootNode: () => this.#root,
       checked: this.#state,
       disabled: this.#disabled,
       readOnly: this.readOnly,
-      onCheckedChange: ({ checked }) => {
+      onCheckedChange: (checked: boolean | "indeterminate") => {
         if (this.#disabled || this.readOnly) return;
         this.#dirty = true;
         this.#indeterminate = checked === "indeterminate";
@@ -80,17 +72,13 @@ export class HPlusCheckbox extends HTMLElement {
         this.#sync();
         for (const type of ["input", "change"]) this.dispatchEvent(new Event(type, { bubbles: true, composed: true }));
       },
-    });
-    this.#machine.subscribe(() => this.#render());
-    this.#render();
-    this.#machine.start();
-    this.#sync();
+    };
   }
-  disconnectedCallback(): void {
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
     this.#labelContext.disconnect();
-    this.#machine?.stop();
-    this.#machine = undefined;
-    this.#bindings.clear();
+    this.#behavior?.destroy();
+    this.#behavior = undefined;
   }
   attributeChangedCallback(name: string): void {
     if (!this.#dirty) {
@@ -185,18 +173,19 @@ export class HPlusCheckbox extends HTMLElement {
   override focus(options?: FocusOptions): void {
     this.#input.focus(options);
   }
-  formDisabledCallback(disabled: boolean): void {
+  override formDisabledCallback(disabled: boolean): void {
     this.#formDisabled = disabled;
+    super.formDisabledCallback(disabled);
     this.#sync();
   }
-  formResetCallback(): void {
+  [resetField](): void {
     this.#dirty = false;
     this.#checked = this.defaultChecked;
     this.#indeterminate = this.defaultIndeterminate;
     this.removeAttribute("data-touched");
     this.#sync();
   }
-  formStateRestoreCallback(state: string | File | FormData): void {
+  [restoreField](state: string | File | FormData): void {
     if (typeof state !== "string") return;
     try {
       const value = JSON.parse(state);
@@ -211,39 +200,37 @@ export class HPlusCheckbox extends HTMLElement {
   get #disabled(): boolean {
     return this.disabled || this.#formDisabled;
   }
-  get #state(): checkbox.CheckedState {
+  get #state(): boolean | "indeterminate" {
     return this.#indeterminate ? "indeterminate" : this.#checked;
   }
-  #sync(): void {
-    this.#internals.setFormValue(
-      this.#checked ? this.value : null,
-      JSON.stringify({ checked: this.#checked, indeterminate: this.#indeterminate }),
-    );
-    this.#internals.setValidity(
+  [validateField](internals: ElementInternals): void {
+    internals.setValidity(
       this.#error ? { customError: true } : this.required && !this.#checked ? { valueMissing: true } : {},
       this.#error || (this.required && !this.#checked ? "Select this option to continue." : ""),
       this.#input,
     );
+  }
+  #sync(): void {
+    formHandle(this).sync();
+
     for (const [state, active] of [
       ["checked", this.#checked],
       ["indeterminate", this.#indeterminate],
     ] as const)
       active ? this.#internals.states.add(state) : this.#internals.states.delete(state);
-    this.#machine?.updateProps({
-      checked: this.#state,
-      disabled: this.#disabled,
-      readOnly: this.readOnly,
-      invalid: visiblyInvalid(this),
-    });
+    this.#behavior?.setOptions(this.#options());
     this.#render();
   }
   #render(): void {
-    if (!this.#machine) return;
-    const api = checkbox.connect(this.#machine.service, normalizeProps);
-    this.#bindings.apply(this.#root.querySelector("label")!, api.getRootProps());
-    this.#bindings.apply(this.#root.querySelector("[part=control]")!, api.getControlProps());
-    this.#bindings.apply(this.#root.querySelector("[part=label]")!, api.getLabelProps());
-    this.#bindings.apply(this.#input, api.getHiddenInputProps());
+    this.#input.disabled = this.#disabled;
+    this.#input.setAttribute("aria-readonly", String(this.readOnly));
+    this.#input.setAttribute("aria-invalid", String(visiblyInvalid(this)));
+    this.#root.querySelector("label")!.toggleAttribute("data-disabled", this.#disabled);
+    this.#root.querySelector<HTMLElement>("[part=control]")!.dataset.state = this.#indeterminate
+      ? "indeterminate"
+      : this.#checked
+        ? "checked"
+        : "unchecked";
     this.#input.style.cssText =
       "position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:inherit;z-index:1";
     this.#input.checked = this.#checked;

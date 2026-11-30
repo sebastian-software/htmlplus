@@ -38,14 +38,20 @@ run("npx", ["vite", "build"], consumer);
 run("npx", ["vite", "build", "--ssr", "src/prerender.tsx", "--outDir", "dist-ssr"], consumer);
 run(process.execPath, ["dist-ssr/prerender.js"], consumer);
 
-// One small element must not pull in the others or any Zag machine.
-run("npx", ["vite", "build", "--outDir", "dist-switch"], consumer, { CONSUMER_ENTRY: "switch.html" });
+// One small element must not pull in the others or shared UI SDK behaviors.
+run("npx", ["vite", "build", "--outDir", "dist-switch", "--sourcemap", "hidden"], consumer, {
+  CONSUMER_ENTRY: "switch.html",
+});
 const assets = join(consumer, "dist-switch/assets");
 const scripts = readdirSync(assets).filter((name) => name.endsWith(".js"));
 const source = scripts.map((name) => readFileSync(join(assets, name)));
 const size = source.reduce((total, content) => total + gzipSync(content).length, 0);
-if (size > singleElementLimit || source.some((content) => content.includes("data-scope"))) {
-  console.error(`htmlplus/switch alone is ${size} bytes gzipped, or it includes Zag. Limit: ${singleElementLimit}.`);
+const includesSdk = scripts.some((name) =>
+  JSON.parse(readFileSync(join(assets, `${name}.map`), "utf8")).sources.some((path) => path.includes("/@ui-sdk/")),
+);
+if (includesSdk) throw new Error("The standalone switch includes UI SDK modules.");
+if (size > singleElementLimit) {
+  console.error(`htmlplus/switch alone is ${size} bytes gzipped. Limit: ${singleElementLimit}.`);
   process.exit(1);
 }
 writeFileSync(join(consumer, "dist-switch/size.txt"), String(size));

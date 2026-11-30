@@ -1,9 +1,9 @@
-import * as slider from "@zag-js/slider";
-import { VanillaMachine, normalizeProps } from "@zag-js/vanilla";
-import { hostStyles, numericAccent } from "./styles.js";
-import { theme, radius, surfaceShadow } from "./theme.js";
-import { DomBindings, direction, interactionId } from "./zag-dom.js";
-import type { InteractionMachine } from "./zag-dom.js";
+import SliderElement from "./slider.generated.js";
+import { prepareShadow } from "./naos.js";
+import { formHandle, submitValue, saveState, validateField, resetField, restoreField } from "./naos-form.js";
+import { SdkParts } from "./sdk-parts.js";
+import { slider } from "@ui-sdk/core/slider";
+import { interactionId } from "./interaction.js";
 import { numericBounds, snap } from "./numeric-value.js";
 import { LabelContext, fieldLabel, referencedText } from "./field-label.js";
 import { DirectionContext } from "./locale.js";
@@ -11,32 +11,9 @@ import { upgradeProperties } from "./upgrade.js";
 import { trackTouched, visiblyInvalid } from "./touched.js";
 
 export type RangeSliderValue = readonly [number, number];
-const template = document.createElement("template");
-template.innerHTML = `<style>
-  ${hostStyles}
-  :host { min-width: 0; }
-  [part=root] { display: grid; gap: .25rem; min-width: 0; }
-  [part=value-text] { justify-self: end; color: ${theme("muted-foreground")}; font-size: .75rem; font-variant-numeric: tabular-nums; }
-  [part=control] { height: var(--hp-control-height, 2.5rem); min-width: 0; }
-  [part=track] { width: 100%; height: .375rem; top: calc(50% - .1875rem); border-radius: ${radius("sm")}; background: ${theme("muted")}; box-shadow: ${surfaceShadow("inset")}; }
-  [part=range] { height: 100%; border-radius: inherit; background: ${numericAccent}; }
-  [part~=thumb] { top: calc(50% - .75rem); width: 1.5rem; height: 1.5rem; border: 2px solid ${numericAccent}; border-radius: 50%; background: ${theme("background")}; box-shadow: ${surfaceShadow("thumb")}; cursor: grab; touch-action: none; }
-  [part~=thumb][data-dragging] { cursor: grabbing; }
-  [part~=thumb]:focus-visible { outline: 2px solid ${theme("ring")}; outline-offset: 3px; }
-  [data-disabled][part=root] { opacity: .5; }
-  [data-disabled] [part~=thumb], [data-readonly] [part~=thumb] { cursor: default; }
-  :host([data-touched]:invalid) [part=track] { outline: 1px solid ${theme("destructive")}; outline-offset: 2px; }
-  [data-orientation=vertical][part=root] { width: fit-content; }
-  [data-orientation=vertical][part=control] { height: 12rem; width: 2.5rem; }
-  [data-orientation=vertical][part=track] { top: 0; left: calc(50% - .1875rem); width: .375rem; height: 100%; }
-  [data-orientation=vertical][part=range] { width: 100%; height: auto; }
-  [data-orientation=vertical][part~=thumb] { top: auto; left: calc(50% - .75rem); }
-  @media (forced-colors: active) { [part=track] { background: GrayText; } [part=range] { background: Highlight; } [part~=thumb] { border-color: Highlight; background: Canvas; } }
-</style><div part="root"><span part="value-text" aria-hidden="true"></span><div part="control"><div part="track"><div part="range"></div></div></div></div>`;
 
-/** One Zag slider adapter shared only by its one-thumb and two-thumb variants. */
-class SliderControl extends HTMLElement {
-  static formAssociated = true;
+/** One UI SDK slider shared only by its one-thumb and two-thumb variants. */
+class SliderControl extends SliderElement {
   static observedAttributes = [
     "value",
     "min",
@@ -56,8 +33,8 @@ class SliderControl extends HTMLElement {
     "aria-labelledby",
     "aria-describedby",
   ];
-  #internals = this.attachInternals();
-  #root = this.attachShadow({ mode: "open" });
+  #internals = formHandle(this).internals;
+  #root = prepareShadow(this);
   #container: HTMLElement;
   #control: HTMLElement;
   #track: HTMLElement;
@@ -65,8 +42,8 @@ class SliderControl extends HTMLElement {
   #output: HTMLElement;
   #thumbs: HTMLElement[];
   #id = interactionId("slider");
-  #machine?: InteractionMachine<slider.Service, slider.Props>;
-  #bindings = new DomBindings();
+  #behavior?: ReturnType<typeof slider>;
+  #bindings = new SdkParts();
   #values: number[] = [0];
   #dirty = false;
   #rangeMode: boolean;
@@ -80,7 +57,6 @@ class SliderControl extends HTMLElement {
     super();
     this.#rangeMode = rangeMode;
     this.#values = rangeMode ? [0, 100] : [0];
-    this.#root.append(template.content.cloneNode(true));
     this.addEventListener("click", (event) => {
       if (event.composedPath()[0] === this && !event.defaultPrevented) this.focus();
     });
@@ -90,54 +66,73 @@ class SliderControl extends HTMLElement {
     this.#track = this.#root.querySelector("[part=track]")!;
     this.#range = this.#root.querySelector("[part=range]")!;
     this.#output = this.#root.querySelector("[part=value-text]")!;
+    const thumbTemplate = this.#root.querySelector("template")!;
     this.#thumbs = Array.from({ length: rangeMode ? 2 : 1 }, (_, index) => {
-      const thumb = document.createElement("div");
-      thumb.part.add("thumb");
+      const thumb = thumbTemplate.content.firstElementChild!.cloneNode(true) as HTMLElement;
       if (rangeMode) thumb.part.add(index ? "upper-thumb" : "lower-thumb");
+      thumb.addEventListener("pointerdown", () => {
+        if (!this.#disabled) thumb.focus();
+      });
+      thumb.addEventListener("keydown", (event) => {
+        if (this.#disabled || this.readOnly || !this.#behavior) return;
+        const { min, max, step } = numericBounds(this);
+        const low = this.#values[index - 1] ?? min,
+          high = this.#values[index + 1] ?? max;
+        const current = this.#values[index]!;
+        const rtl = getComputedStyle(this).direction === "rtl";
+        const increments: Record<string, number> = {
+          ArrowRight: rtl ? -1 : 1,
+          ArrowLeft: rtl ? 1 : -1,
+          ArrowUp: 1,
+          ArrowDown: -1,
+          PageUp: 10,
+          PageDown: -10,
+        };
+        const delta = increments[event.key];
+        if (delta === undefined && event.key !== "Home" && event.key !== "End") return;
+        event.preventDefault();
+        const value =
+          event.key === "Home"
+            ? low
+            : event.key === "End"
+              ? high
+              : current + delta! * step * (event.shiftKey && event.key.startsWith("Arrow") ? 10 : 1);
+        const values = [...this.#values];
+        values[index] = Math.max(low, Math.min(high, value));
+        this.#behavior.api.setValue(values);
+      });
+      const commit = () => {
+        if (!this.#pendingChange) return;
+        this.#pendingChange = false;
+        this.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
+      };
+      thumb.addEventListener("keyup", commit);
+      thumb.addEventListener("blur", commit);
       this.#control.append(thumb);
       return thumb;
     });
   }
-  connectedCallback(): void {
+  override connectedCallback(): void {
+    super.connectedCallback();
     upgradeProperties(this, ["value"]);
     this.#labelContext.connect();
     this.#directionContext.connect();
     if (!this.#dirty) this.#values = this.defaults;
     this.#normalize();
-    this.#machine = new VanillaMachine(slider.machine, {
-      id: this.#id,
-      getRootNode: () => this.#root,
-      ...this.#props(),
-      onValueChange: ({ value }) => {
-        const next = value.map((item) => snap(item, numericBounds(this)));
-        if (this.#disabled || this.readOnly || next.every((item, index) => item === this.#values[index])) return;
-        this.#dirty = true;
-        this.#values = next;
-        this.#pendingChange = true;
-        this.#sync();
-        this.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
-      },
-      onValueChangeEnd: () => {
-        if (!this.#pendingChange) return;
-        this.#pendingChange = false;
-        this.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
-      },
-    });
-    this.#machine.subscribe(() => this.#render());
-    this.#render();
-    this.#machine.start();
+    this.#behavior = slider(this.#props());
     this.#sync();
     queueMicrotask(() => {
       if (this.isConnected) this.#sync();
     });
   }
-  disconnectedCallback(): void {
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
     this.#labelContext.disconnect();
     this.#directionContext.disconnect();
     this.#pendingChange = false;
-    this.#machine?.stop();
-    this.#machine = undefined;
     this.#bindings.clear();
+    this.#behavior?.destroy();
+    this.#behavior = undefined;
   }
   attributeChangedCallback(): void {
     if (!this.#dirty) this.#values = this.defaults;
@@ -251,19 +246,20 @@ class SliderControl extends HTMLElement {
   override focus(options?: FocusOptions): void {
     if (!this.#disabled) this.#thumbs[0]!.focus(options);
   }
-  formDisabledCallback(disabled: boolean): void {
+  override formDisabledCallback(disabled: boolean): void {
     this.#formDisabled = disabled;
+    super.formDisabledCallback(disabled);
     if (disabled) this.#pendingChange = false;
     this.#sync();
   }
-  formResetCallback(): void {
+  [resetField](): void {
     this.#dirty = false;
     this.#pendingChange = false;
     this.#values = this.defaults;
     this.removeAttribute("data-touched");
     this.#sync();
   }
-  formStateRestoreCallback(state: string | File | FormData): void {
+  [restoreField](state: string | File | FormData): void {
     if (typeof state !== "string") return;
     try {
       const values: unknown = JSON.parse(state);
@@ -285,52 +281,76 @@ class SliderControl extends HTMLElement {
     const bounds = numericBounds(this);
     this.#values = this.#values.map((value) => snap(value, bounds));
   }
-  #props(): Partial<slider.Props> {
+  #props() {
     const { min, max, step } = numericBounds(this);
     return {
       min,
       max,
       step,
       value: this.#values,
-      dir: direction(this),
+      id: this.#id,
+      largeStep: step * 10,
       orientation: this.orientation,
       disabled: this.#disabled,
       readOnly: this.readOnly,
-      invalid: visiblyInvalid(this),
-      thumbCollisionBehavior: "none",
+
+      onValueChange: (value: number | number[]) => {
+        const next = (Array.isArray(value) ? value : [value]).map((item) => snap(item, numericBounds(this)));
+        if (this.#disabled || this.readOnly || next.every((item, index) => item === this.#values[index])) return;
+        this.#dirty = true;
+        this.#values = next;
+        this.#pendingChange = true;
+        this.#sync();
+        this.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
+      },
+      onValueCommit: () => {
+        if (!this.#pendingChange) return;
+        this.#pendingChange = false;
+        this.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
+      },
+
       minStepsBetweenThumbs: 0,
     };
   }
-  #sync(): void {
+  [submitValue](): string | FormData | null {
+    if (!this.#rangeMode) return numericBounds(this).error ? null : String(this.#values[0]);
+    if (!this.name) return null;
+    const data = new FormData();
+    if (!numericBounds(this).error) {
+      data.append(this.getAttribute("lower-name") ?? `${this.name}.min`, String(this.#values[0]));
+      data.append(this.getAttribute("upper-name") ?? `${this.name}.max`, String(this.#values[1]));
+    }
+    return data;
+  }
+  [saveState](): string {
+    return JSON.stringify(this.#values);
+  }
+  [validateField](internals: ElementInternals): void {
     const error = this.#customError || numericBounds(this).error;
-    this.#internals.setValidity(error ? { customError: true } : {}, error, this.#thumbs[0]);
-    if (this.#rangeMode) {
-      const data = new FormData();
-      if (this.name && !numericBounds(this).error) {
-        data.append(this.getAttribute("lower-name") ?? `${this.name}.min`, String(this.#values[0]));
-        data.append(this.getAttribute("upper-name") ?? `${this.name}.max`, String(this.#values[1]));
-      }
-      this.#internals.setFormValue(this.name ? data : null, JSON.stringify(this.#values));
-    } else
-      this.#internals.setFormValue(
-        numericBounds(this).error ? null : String(this.#values[0]),
-        JSON.stringify(this.#values),
-      );
-    this.#machine?.updateProps(this.#props());
+    internals.setValidity(error ? { customError: true } : {}, error, this.#thumbs[0]);
+  }
+  #sync(): void {
+    formHandle(this).sync();
+    this.#behavior?.setOptions(this.#props());
     this.#render();
   }
   #render(): void {
-    if (!this.#machine) return;
-    const api = slider.connect(this.#machine.service, normalizeProps);
-    this.#bindings.apply(this.#container, api.getRootProps());
-    this.#bindings.apply(this.#control, api.getControlProps());
+    const api = this.#behavior;
+    if (!api) return;
+    this.#bindings.apply(this.#container, api.part("root"));
+    this.#container.dir = getComputedStyle(this).direction;
+    this.#bindings.apply(this.#control, api.part("control"));
     this.#container.toggleAttribute("data-readonly", this.readOnly);
-    this.#bindings.apply(this.#track, api.getTrackProps());
-    this.#bindings.apply(this.#range, api.getRangeProps());
+    this.#bindings.apply(this.#track, api.part("track"));
+    this.#bindings.apply(this.#range, api.part("indicator"));
     this.#output.textContent = this.#values.join(" – ");
     const label = fieldLabel(this, this.labels, this.#rangeMode ? "Range" : "Value");
     this.#thumbs.forEach((thumb, index) => {
-      this.#bindings.apply(thumb, api.getThumbProps({ index }));
+      this.#bindings.apply(thumb, api.part("thumb", { id: String(index), index }));
+      thumb.setAttribute("aria-valuenow", String(this.#values[index]));
+      thumb.setAttribute("aria-valuemin", String(this.#values[index - 1] ?? numericBounds(this).min));
+      thumb.setAttribute("aria-valuemax", String(this.#values[index + 1] ?? numericBounds(this).max));
+      thumb.setAttribute("aria-orientation", this.orientation);
       thumb.tabIndex = this.disabled || this.#formDisabled ? -1 : 0;
       thumb.removeAttribute("aria-labelledby");
       thumb.setAttribute(

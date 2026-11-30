@@ -230,7 +230,7 @@ test("decimal bounds, invalid configurations, count changes, and custom errors b
   expect(await rating.evaluate((host) => host.validity.valid)).toBe(true);
 });
 
-test("pointer dragging commits once, track taps work, and RTL and vertical keys use Zag geometry", async ({
+test("pointer dragging commits once, track taps work, and RTL and vertical keys preserve slider geometry", async ({
   page,
   browser,
 }) => {

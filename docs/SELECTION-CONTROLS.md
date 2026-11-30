@@ -1,6 +1,6 @@
 # Select and Combobox
 
-`hplus-select` and `hplus-combobox` use Zag 1.46.0 behind native form-associated custom elements. Both support one selected identifier from direct child options. Combobox adds an editable query over supplied option labels. Applications own the options and any remote requests.
+`hplus-select` and `hplus-combobox` use the UI SDK behind native form-associated custom elements. Both support one selected identifier from direct child options. Combobox adds an editable query over supplied option labels. Applications own the options and any remote requests.
 
 ```html
 <label for="shipping">Shipping method</label>
@@ -39,9 +39,9 @@ Both elements expose `name`, `form`, `labels`, `disabled`, `readOnly`, `required
 
 ## Popup, focus, and styling
 
-Zag owns listbox navigation, typeahead for Select, query navigation for Combobox, highlighting, and dismissal. Select uses a button with combobox semantics; Combobox uses a native text editor. Arrow keys navigate enabled options, Enter commits, Escape dismisses, and Tab leaves without committing a highlighted suggestion. External labels focus the trigger/editor. Clear returns focus there.
+The UI SDK owns listbox navigation, typeahead for Select, query navigation for Combobox, highlighting, and dismissal. Select uses a button with combobox semantics; Combobox uses a native text editor. Arrow keys navigate enabled options, Enter commits, Escape dismisses, and Tab leaves without committing a highlighted suggestion. External labels focus the trigger/editor. Clear returns focus there.
 
-The popup stays in the component's shadow root and enters the native top layer through a manual popover. CSS anchor positioning places it below the control at the control's width. It flips to another side where it fits, and shrinks only when no side fits. This escapes clipping ancestors while retaining inherited tokens and same-root ARIA references. Zag owns outside/Escape dismissal; native auto-popover dismissal is not a second state owner. No body portal is used. The current implementation requires the Popover API; it has no older-browser fallback.
+The popup stays in the component's shadow root and enters the native top layer through a manual popover. CSS anchor positioning places it below the control at the control's width. It flips to another side where it fits, and shrinks only when no side fits. This escapes clipping ancestors while retaining inherited tokens and same-root ARIA references. The UI SDK owns outside/Escape dismissal; native auto-popover dismissal is not a second state owner. No body portal is used. The current implementation requires the Popover API; it has no older-browser fallback.
 
 Both elements include the neutral base. Select exposes `root`, `control`, `trigger`, `value-text`, `indicator`, `clear-button`, `positioner`, `content`, `option`, `selected-option`, `option-label`, `option-indicator`, and `empty`. Combobox replaces `value-text` with `input`. `:state(selected)` and `:state(open)` describe current state. `--hp-popover` / `--hp-popover-foreground` color the popup; `--hp-accent` / `--hp-accent-foreground` color highlighted options. The shadcn adapter resolves these on each host, including nested themes.
 

@@ -1,30 +1,13 @@
-import { theme, radius, surfaceShadow } from "./theme.js";
-import * as toggle from "@zag-js/toggle";
-import { VanillaMachine, normalizeProps } from "@zag-js/vanilla";
-import { hostStyles } from "./styles.js";
-import { DomBindings } from "./zag-dom.js";
+import ToggleElement from "./toggle.generated.js";
+import { prepareShadow } from "./naos.js";
+import { formHandle, validateField, resetField } from "./naos-form.js";
+import { interactionId } from "./interaction.js";
+import { toggle } from "@ui-sdk/core/toggle";
 import { LabelContext, fieldLabel, referencedText } from "./field-label.js";
 import { upgradeProperties } from "./upgrade.js";
 import { trackTouched, visiblyInvalid } from "./touched.js";
-import type { InteractionMachine } from "./zag-dom.js";
 
-const template = document.createElement("template");
-template.innerHTML = `<style>
-  ${hostStyles}
-  :host { display: inline-flex; vertical-align: middle; }
-  button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: var(--hp-control-height, 2.5rem); padding: .5rem .75rem; border: 1px solid ${theme("input")}; border-radius: ${radius("md")}; background: ${theme("background")}; color: inherit; font: inherit; font-weight: 500; cursor: pointer; box-shadow: ${surfaceShadow("raised")}; }
-  button:hover { background: ${theme("accent")}; color: ${theme("accent-foreground")}; }
-  button[data-pressed] { background: ${theme("primary")}; border-color: ${theme("primary")}; color: ${theme("primary-foreground")}; }
-  button:active:not(:disabled) { box-shadow: ${surfaceShadow("pressed")}; }
-  button:focus-visible { outline: 2px solid ${theme("ring")}; outline-offset: 3px; }
-  button:disabled { box-shadow: none; opacity: .5; cursor: not-allowed; }
-  :host([data-touched]:invalid) button { border-color: ${theme("destructive")}; }
-  ::slotted(svg) { width: 1rem; height: 1rem; flex: none; }
-  @media (forced-colors: active) { button[data-pressed] { outline: 2px solid Highlight; } }
-</style><button part="button" type="button"><slot></slot></button>`;
-
-export class HPlusToggle extends HTMLElement {
-  static formAssociated = true;
+export class HPlusToggle extends ToggleElement {
   static observedAttributes = [
     "pressed",
     "disabled",
@@ -34,11 +17,11 @@ export class HPlusToggle extends HTMLElement {
     "aria-labelledby",
     "aria-describedby",
   ];
-  #internals = this.attachInternals();
-  #root = this.attachShadow({ mode: "open", delegatesFocus: true });
+  #internals = formHandle(this).internals;
+  #root = prepareShadow(this);
   #button: HTMLButtonElement;
-  #machine?: InteractionMachine<toggle.Service, toggle.Props>;
-  #bindings = new DomBindings();
+  #behavior?: ReturnType<typeof toggle>;
+  #id = interactionId("toggle");
   #pressed = false;
   #dirty = false;
   #formDisabled = false;
@@ -47,24 +30,30 @@ export class HPlusToggle extends HTMLElement {
 
   constructor() {
     super();
-    this.#root.append(template.content.cloneNode(true));
     this.#button = this.#root.querySelector("button")!;
     this.#root.querySelector("slot")!.addEventListener("slotchange", () => this.#render());
+    this.#button.addEventListener("click", () => this.#behavior?.api.toggle({ reason: "press" }));
     trackTouched(this, () => this.#sync());
     this.addEventListener("click", (event) => {
       // External label activation and host.click() arrive on the host, not its button.
-      if (event.composedPath()[0] !== this || event.defaultPrevented || this.#disabled || !this.#machine) return;
+      if (event.composedPath()[0] !== this || event.defaultPrevented || this.#disabled || !this.#behavior) return;
       this.#button.focus();
-      toggle.connect(this.#machine.service, normalizeProps).setPressed(!this.#pressed);
+      this.#behavior.api.toggle({ reason: "press" });
     });
   }
-  connectedCallback(): void {
+  override connectedCallback(): void {
+    super.connectedCallback();
     upgradeProperties(this, ["pressed"]);
     this.#labelContext.connect();
-    this.#machine = new VanillaMachine(toggle.machine, {
+    this.#behavior = toggle(this.#options());
+    this.#sync();
+  }
+  #options() {
+    return {
+      id: this.#id,
       pressed: this.#pressed,
       disabled: this.#disabled,
-      onPressedChange: (pressed) => {
+      onPressedChange: (pressed: boolean) => {
         if (this.#disabled || pressed === this.#pressed) return;
         this.#dirty = true;
         this.#pressed = pressed;
@@ -72,17 +61,13 @@ export class HPlusToggle extends HTMLElement {
         this.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
         this.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
       },
-    });
-    this.#machine.subscribe(() => this.#render());
-    this.#render();
-    this.#machine.start();
-    this.#sync();
+    };
   }
-  disconnectedCallback(): void {
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
     this.#labelContext.disconnect();
-    this.#machine?.stop();
-    this.#machine = undefined;
-    this.#bindings.clear();
+    this.#behavior?.destroy();
+    this.#behavior = undefined;
   }
   attributeChangedCallback(name: string): void {
     if (name === "pressed" && !this.#dirty) this.#pressed = this.defaultPressed;
@@ -154,39 +139,39 @@ export class HPlusToggle extends HTMLElement {
   override focus(options?: FocusOptions): void {
     this.#button.focus(options);
   }
-  formDisabledCallback(disabled: boolean): void {
+  override formDisabledCallback(disabled: boolean): void {
     this.#formDisabled = disabled;
+    super.formDisabledCallback(disabled);
     this.#sync();
   }
-  formResetCallback(): void {
+  [resetField](): void {
     this.#dirty = false;
     this.#pressed = this.defaultPressed;
     this.removeAttribute("data-touched");
-    this.#sync();
-  }
-  formStateRestoreCallback(state: string | File | FormData): void {
-    this.#dirty = true;
-    this.#pressed = state === "pressed";
     this.#sync();
   }
 
   get #disabled(): boolean {
     return this.disabled || this.#formDisabled;
   }
+  [validateField](internals: ElementInternals): void {
+    if (this.#customError) internals.setValidity({ customError: true }, this.#customError, this.#button);
+    else if (this.required && !this.#pressed)
+      internals.setValidity({ valueMissing: true }, "Select this option to continue.", this.#button);
+    else internals.setValidity({});
+  }
   #sync(): void {
-    this.#internals.setFormValue(this.#pressed ? this.value : null, this.#pressed ? "pressed" : "unpressed");
+    formHandle(this).sync();
     if (this.#pressed) this.#internals.states.add("pressed");
     else this.#internals.states.delete("pressed");
-    if (this.#customError) this.#internals.setValidity({ customError: true }, this.#customError, this.#button);
-    else if (this.required && !this.#pressed)
-      this.#internals.setValidity({ valueMissing: true }, "Select this option to continue.", this.#button);
-    else this.#internals.setValidity({});
-    this.#machine?.updateProps({ pressed: this.#pressed, disabled: this.#disabled });
+
+    this.#behavior?.setOptions(this.#options());
     this.#render();
   }
   #render(): void {
-    if (this.#machine)
-      this.#bindings.apply(this.#button, toggle.connect(this.#machine.service, normalizeProps).getRootProps());
+    this.#button.disabled = this.#disabled;
+    this.#button.setAttribute("aria-pressed", String(this.#pressed));
+    this.#button.toggleAttribute("data-pressed", this.#pressed);
     const name = fieldLabel(this, this.labels, "");
     if (name) this.#button.setAttribute("aria-label", name);
     else this.#button.removeAttribute("aria-label");

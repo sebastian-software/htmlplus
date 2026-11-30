@@ -3,6 +3,11 @@ import { spawnSync } from "node:child_process";
 import { copyFile, mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
+// Check the source stamp without requiring the unreleased Naos toolchain for ordinary builds.
+import { checkComponentSources } from "./component-sources.mjs";
+
+await checkComponentSources();
+
 const root = fileURLToPath(new URL("../", import.meta.url));
 const watch = process.argv.includes("--watch");
 if (!watch) {
@@ -17,10 +22,8 @@ if (!watch) {
 const entryPoints = (
   await Promise.all(
     ["src", "src/elements", "demo", "landing"].map(async (folder) =>
-      (
-        await readdir(new URL(`../${folder}/`, import.meta.url))
-      )
-        .filter((name) => name.endsWith(".ts"))
+      (await readdir(new URL(`../${folder}/`, import.meta.url)))
+        .filter((name) => name.endsWith(".ts") && !name.endsWith(".d.ts"))
         .map((name) => `${folder}/${name}`),
     ),
   )
@@ -38,8 +41,6 @@ const options = {
   sourcemap: true,
   minify: !watch,
   chunkNames: "chunks/[name]-[hash]",
-  // Anchor positioning places popups, so Floating UI stays out of the bundle.
-  alias: { "@zag-js/popper": "./src/zag-popper.ts" },
   banner: { js: "/*! Third-party license notices: ../THIRD_PARTY_NOTICES.txt */" },
   define: { "process.env.NODE_ENV": '"production"' },
 };

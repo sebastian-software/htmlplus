@@ -1,5 +1,6 @@
-import { theme } from "./theme.js";
-import { hostStyles, inputStyles } from "./styles.js";
+import IntervalView from "./interval.generated.js";
+import { formHandle, submitValue, saveState, validateField, resetField, restoreField } from "./naos-form.js";
+import { prepareShadow } from "./naos.js";
 import { LabelContext, fieldLabel, referencedText } from "./field-label.js";
 import { upgradeProperties } from "./upgrade.js";
 import { trackTouched, visiblyInvalid } from "./touched.js";
@@ -16,18 +17,8 @@ function pair(value: unknown): value is IntervalValue {
   );
 }
 
-const template = document.createElement("template");
-template.innerHTML = `<style>
-  ${hostStyles}
-  ${inputStyles}
-  [part=control] { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: .5rem; align-items: end; }
-  label { min-width: 0; display: grid; gap: .375rem; font-size: .75rem; line-height: 1rem; color: ${theme("muted-foreground")}; }
-  [part=separator] { align-self: end; display: grid; place-items: center; height: var(--hp-control-height, 2.5rem); color: ${theme("muted-foreground")}; }
-</style><div part="control"><label><span part="lower-label">From</span><input part="input lower-input" type="number"></label><span part="separator" aria-hidden="true">–</span><label><span part="upper-label">To</span><input part="input upper-input" type="number"></label></div>`;
-
 /** Two numeric boundaries, serialized under explicit, independent field names. */
-export class HPlusInterval extends HTMLElement {
-  static formAssociated = true;
+export class HPlusInterval extends IntervalView {
   static observedAttributes = [
     "value",
     "name",
@@ -45,7 +36,7 @@ export class HPlusInterval extends HTMLElement {
     "aria-labelledby",
     "aria-describedby",
   ];
-  #internals = this.attachInternals();
+  #internals = formHandle(this).internals;
   #inputs: [HTMLInputElement, HTMLInputElement];
   #dirty = false;
   #formDisabled = false;
@@ -54,8 +45,7 @@ export class HPlusInterval extends HTMLElement {
 
   constructor() {
     super();
-    const root = this.attachShadow({ mode: "open", delegatesFocus: true });
-    root.append(template.content.cloneNode(true));
+    const root = prepareShadow(this);
     this.#inputs = [root.querySelectorAll("input")[0]!, root.querySelectorAll("input")[1]!];
     this.#internals.role = "group";
     enableImplicitSubmission(this, this.#inputs);
@@ -72,12 +62,14 @@ export class HPlusInterval extends HTMLElement {
     trackTouched(this, () => this.#sync());
   }
   connectedCallback(): void {
+    super.connectedCallback();
     upgradeProperties(this, ["value"]);
     this.#labelContext.connect();
     this.#sync();
     queueMicrotask(() => this.#sync());
   }
   disconnectedCallback(): void {
+    super.disconnectedCallback();
     this.#labelContext.disconnect();
   }
   attributeChangedCallback(name: string): void {
@@ -162,13 +154,14 @@ export class HPlusInterval extends HTMLElement {
     this.#formDisabled = disabled;
     this.#sync();
   }
-  formResetCallback(): void {
+  [resetField](): void {
     this.#dirty = false;
     this.#write(this.defaultValue);
     this.removeAttribute("data-touched");
     this.#sync();
   }
-  formStateRestoreCallback(state: string): void {
+  [restoreField](state: string | File | FormData): void {
+    if (typeof state !== "string") return;
     try {
       const values: unknown = JSON.parse(state);
       if (Array.isArray(values) && values.length === 2 && values.every((item) => typeof item === "string")) {
@@ -188,7 +181,21 @@ export class HPlusInterval extends HTMLElement {
     });
   }
   #sync(): void {
+    formHandle(this).sync();
+  }
+  [submitValue](): FormData {
     const data = new FormData();
+    this.#inputs.forEach((input, index) => {
+      const side = index === 0 ? "lower" : "upper";
+      if (this.name && input.value !== "")
+        data.append(this.getAttribute(`${side}-name`) || `${this.name}.${index === 0 ? "min" : "max"}`, input.value);
+    });
+    return data;
+  }
+  [saveState](): string {
+    return JSON.stringify(this.#inputs.map((input) => input.value));
+  }
+  [validateField](internals: ElementInternals): void {
     const label = fieldLabel(this, this.labels, "Interval"),
       description = referencedText(this, "aria-describedby");
     this.#internals.ariaLabel = label;
@@ -208,8 +215,6 @@ export class HPlusInterval extends HTMLElement {
         if (this.hasAttribute(attribute)) input.setAttribute(attribute, this.getAttribute(attribute)!);
         else input.removeAttribute(attribute);
       }
-      if (this.name && input.value !== "")
-        data.append(this.getAttribute(`${side}-name`) || `${this.name}.${index === 0 ? "min" : "max"}`, input.value);
       if (!message && !input.validity.valid) {
         for (const flag of ["valueMissing", "badInput", "rangeUnderflow", "rangeOverflow", "stepMismatch"] as const)
           if (input.validity[flag]) flags[flag] = true;
@@ -231,8 +236,7 @@ export class HPlusInterval extends HTMLElement {
       flags = {};
       message = "";
     }
-    this.#internals.setFormValue(data, JSON.stringify(this.#inputs.map((input) => input.value)));
-    this.#internals.setValidity(flags, message, anchor);
+    internals.setValidity(flags, message, anchor);
     for (const input of this.#inputs) input.setAttribute("aria-invalid", String(visiblyInvalid(this)));
   }
 }

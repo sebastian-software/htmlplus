@@ -1,29 +1,17 @@
-import { theme, radius, surfaceShadow } from "./theme.js";
-import { hostStyles } from "./styles.js";
+import SegmentedElement from "./segmented.generated.js";
+import { prepareShadow } from "./naos.js";
+import { formHandle, submitValue, saveState, validateField, resetField, restoreField } from "./naos-form.js";
 import { LabelContext, fieldLabel } from "./field-label.js";
 import { readOptionChoices, enabledChoice } from "./option-choices.js";
 import { textValue, upgradeProperties } from "./upgrade.js";
 import { trackTouched, visiblyInvalid } from "./touched.js";
 
-const template = document.createElement("template");
-template.innerHTML = `<style>
-  ${hostStyles}
-  [part=control] { display: flex; flex-wrap: wrap; gap: .1875rem; padding: .1875rem; border: 1px solid ${theme("input")}; border-radius: ${radius("lg")}; background: ${theme("muted")}; box-shadow: ${surfaceShadow("inset")}; }
-  label { flex: 1; position: relative; min-width: 72px; }
-  input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-  [part~=option] { display: flex; align-items: center; justify-content: center; min-height: 2rem; padding: .375rem .75rem; border-radius: ${radius("sm")}; text-align: center; font-weight: 500; cursor: pointer; }
-  input:checked + span { background: ${theme("background")}; color: ${theme("foreground")}; box-shadow: ${surfaceShadow("raised")}; }
-  input:focus-visible + span { outline: 2px solid ${theme("ring")}; outline-offset: 2px; }
-  input:disabled + span { opacity: .5; cursor: default; }
-  :host([data-touched]:invalid) [part=control] { border-color: ${theme("destructive")}; }
-</style><div part="control"></div>`;
-
 /** A compact single choice, retaining native radio navigation inside the control. */
-export class HPlusSegmented extends HTMLElement {
-  static formAssociated = true;
+export class HPlusSegmented extends SegmentedElement {
   static observedAttributes = ["value", "name", "disabled", "required", "aria-label", "aria-labelledby"];
-  #internals = this.attachInternals();
+  #internals = formHandle(this).internals;
   #control: HTMLElement;
+  #itemTemplate: HTMLTemplateElement;
   #value = "";
   #dirty = false;
   #formDisabled = false;
@@ -32,9 +20,9 @@ export class HPlusSegmented extends HTMLElement {
   #labelContext = new LabelContext(this, () => this.#sync());
   constructor() {
     super();
-    const root = this.attachShadow({ mode: "open", delegatesFocus: true });
-    root.append(template.content.cloneNode(true));
-    this.#control = root.querySelector("div")!;
+    const root = prepareShadow(this);
+    this.#control = root.querySelector("[part=control]")!;
+    this.#itemTemplate = root.querySelector("template")!;
     this.#internals.role = "radiogroup";
     this.addEventListener("click", (event) => {
       if (event.composedPath()[0] === this) this.focus();
@@ -59,7 +47,8 @@ export class HPlusSegmented extends HTMLElement {
     });
     trackTouched(this, () => this.#sync());
   }
-  connectedCallback(): void {
+  override connectedCallback(): void {
+    super.connectedCallback();
     upgradeProperties(this, ["value"]);
     this.#labelContext.connect();
     this.#observer.observe(this, {
@@ -72,7 +61,8 @@ export class HPlusSegmented extends HTMLElement {
     this.#render();
     queueMicrotask(() => this.#sync());
   }
-  disconnectedCallback(): void {
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
     this.#labelContext.disconnect();
     this.#observer.disconnect();
   }
@@ -143,17 +133,18 @@ export class HPlusSegmented extends HTMLElement {
       this.#control.querySelector<HTMLInputElement>("input:not(:disabled)")
     )?.focus(options);
   }
-  formDisabledCallback(disabled: boolean): void {
+  override formDisabledCallback(disabled: boolean): void {
     this.#formDisabled = disabled;
+    super.formDisabledCallback(disabled);
     this.#sync();
   }
-  formResetCallback(): void {
+  [resetField](): void {
     this.#dirty = false;
     this.#value = this.defaultValue;
     this.removeAttribute("data-touched");
     this.#sync();
   }
-  formStateRestoreCallback(state: string): void {
+  [restoreField](state: string): void {
     this.value = state;
   }
   get #options(): ReturnType<typeof readOptionChoices> {
@@ -164,15 +155,9 @@ export class HPlusSegmented extends HTMLElement {
       this.shadowRoot?.activeElement instanceof HTMLInputElement ? this.shadowRoot.activeElement.value : null;
     this.#control.replaceChildren(
       ...this.#options.map((option) => {
-        const label = document.createElement("label");
-        const input = document.createElement("input");
-        input.type = "radio";
-        input.name = "choice";
-        input.value = option.value;
-        const text = document.createElement("span");
-        text.part.add("option");
-        text.textContent = option.label;
-        label.append(input, text);
+        const label = this.#itemTemplate.content.firstElementChild!.cloneNode(true) as HTMLLabelElement;
+        label.querySelector("input")!.value = option.value;
+        label.querySelector("span")!.textContent = option.label;
         return label;
       }),
     );
@@ -181,6 +166,21 @@ export class HPlusSegmented extends HTMLElement {
       Array.from(this.#control.querySelectorAll("input"))
         .find((input) => input.value === focusedValue && !input.disabled)
         ?.focus();
+  }
+  [submitValue](): string | null {
+    return this.value || null;
+  }
+  [saveState](): string {
+    return this.#value;
+  }
+  [validateField](internals: ElementInternals): void {
+    const anchor = this.#control.querySelector<HTMLInputElement>("input:not(:disabled)");
+    const message = this.#customError || (this.required && !this.value ? "Choose an option." : "");
+    internals.setValidity(
+      message ? (this.#customError ? { customError: true } : { valueMissing: true }) : {},
+      message,
+      anchor ?? undefined,
+    );
   }
   #sync(): void {
     const options = this.#options,
@@ -194,14 +194,8 @@ export class HPlusSegmented extends HTMLElement {
     }
     this.#internals.ariaLabel = fieldLabel(this, this.labels, "Choose an option");
     this.#internals.ariaRequired = String(this.required);
-    this.#internals.setFormValue(enabledValue, this.#value);
-    const anchor = this.#control.querySelector<HTMLInputElement>("input:not(:disabled)");
-    const message = this.#customError || (this.required && !enabledValue ? "Choose an option." : "");
-    this.#internals.setValidity(
-      message ? (this.#customError ? { customError: true } : { valueMissing: true }) : {},
-      message,
-      anchor ?? undefined,
-    );
+    formHandle(this).sync();
+
     this.#internals.ariaInvalid = String(visiblyInvalid(this));
   }
 }

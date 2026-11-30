@@ -4,7 +4,7 @@ html+ is an early prototype. Open an issue before starting a new element or a la
 
 ## Set up
 
-You need Node.js 22 or later and npm.
+Use Node.js 22.12 or later and npm to run the development tools.
 
 ```sh
 npm ci
@@ -14,11 +14,31 @@ npm run dev
 
 The playground runs at <http://127.0.0.1:4173/demo/>; the project site is at <http://127.0.0.1:4173/>.
 
+## Compile components
+
+Author an element's shadow markup in `src/*.wc.tsx`. Related elements can inherit the same compiled template. The public classes in `src/*.ts` supply the HTML+ API and integrate native editing and UI SDK behavior. Individual registering imports live in `src/elements/`.
+
+Generated modules and their shared Naos runtime are checked in. Normal builds, tarballs and consumer installations work from the HTML+ checkout alone. To regenerate after a TSX or toolchain change, use the matching Naos checkout in `../naos-ui`, or set `NAOS_ROOT`.
+
+```sh
+# In the Naos checkout, with Rust and pnpm installed
+pnpm install --frozen-lockfile
+pnpm --filter @naos-ui/compiler... build
+pnpm build:native
+
+# In the HTML+ checkout
+npm ci
+npm run compile:components
+npm run compile:components -- --check
+```
+
+Pass a source basename to compile one component, for example `npm run compile:components -- tags`. The generator type-checks the authored TSX before compilation. The full check reproduces every generated JS module and the shared runtime. Run `npm test` to check the public elements in their package and browser environments.
+
 ## Check your change
 
 | Command | What it runs |
 | --- | --- |
-| `npm run lint` | Biome formatting and lint rules; `npm run format` applies safe fixes |
+| `npm run lint` | Checks authored code with Oxlint and Oxfmt. Run `npm run format` to apply safe lint fixes and formatting. |
 | `npm run typecheck` | Strict TypeScript |
 | `npm run test:unit` | Unit tests in `test/*.test.mjs` against the built modules |
 | `npm run test:browser` | Browser tests in `test/*.spec.mjs` |
@@ -26,6 +46,9 @@ The playground runs at <http://127.0.0.1:4173/demo/>; the project site is at <ht
 | `npm run test:consumer` | Packs the tarball and builds [a Vite and React 19 app](test/consumer) with it |
 | `npm run docs:api` | Regenerates [the element reference](docs/ELEMENTS.md) from `src/` |
 | `npm test` | Everything above, as CI runs it |
+
+Some TSX templates receive their accessible names from the controller or a slot.
+The Oxlint overrides cover those templates. Browser tests check the names on the mounted controls.
 
 Pass Playwright options through `npm test`, for example `npm test -- --project=chromium`. Firefox does not currently launch under Playwright on macOS ([upstream issue](https://github.com/microsoft/playwright/issues/42768)), so on a Mac run `npm test -- --project=chromium --project=webkit` and rely on CI for Firefox.
 

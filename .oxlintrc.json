@@ -1,0 +1,29 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "jsx-a11y"],
+  "categories": { "correctness": "error" },
+  "rules": { "no-unused-expressions": ["error", { "allowTernary": true }] },
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/dist*/**",
+    "site/**",
+    "lib/**",
+    "browser/**",
+    "test-results/**",
+    "playwright-report/**",
+    "**/*.generated.js"
+  ],
+  "overrides": [
+    { "files": ["test/**/*.mjs"], "rules": { "no-self-assign": "off" } },
+    {
+      "files": [
+        "src/{accordion,choice,choice-group,date-picker,date-range-picker,password-input,rating,slider,tabs,toggle}.wc.tsx"
+      ],
+      "rules": { "jsx-a11y/control-has-associated-label": "off" }
+    },
+    {
+      "files": ["src/{choice,slider}.wc.tsx"],
+      "rules": { "jsx-a11y/prefer-tag-over-role": "off" }
+    }
+  ]
+}

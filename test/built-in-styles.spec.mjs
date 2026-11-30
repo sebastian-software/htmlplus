@@ -74,6 +74,11 @@ test("tag text, SVG, and native editor align and the remove button stays operabl
   await page.keyboard.press("Enter");
   expect(await page.locator("hplus-tags").evaluate((element) => element.value)).toEqual(["Ag", "HTML"]);
   await expect(page.getByRole("textbox", { name: "Topics", exact: true })).toBeFocused();
+  await page.getByRole("button", { name: "Remove HTML", exact: true }).focus();
+  await page.locator("hplus-tags").evaluate((field) => {
+    field.value = ["forms", "accessibility"];
+  });
+  await expect(page.getByRole("button", { name: "Remove accessibility", exact: true })).toBeFocused();
 });
 
 test("default tags wrap long content and scale at 200 percent text size", async ({ page }) => {

@@ -1,6 +1,6 @@
 # Everyday form controls
 
-Checkbox, Radio Group, Number Input, Password Input, and Toggle Group use Zag 1.46.0 behind form-associated custom elements. The optional native Button stylesheet supplies the same theme contract without replacing HTML's button semantics. All six have Base and styled examples in the gallery; appearance, palette, and surface depth remain independent.
+Checkbox, Radio Group, Number Input, Password Input, and Toggle Group use the UI SDK behind form-associated custom elements. The optional native Button stylesheet supplies the same theme contract without replacing HTML's button semantics. All six have Base and styled examples in the gallery; appearance, palette, and surface depth remain independent.
 
 ## Checkbox and table selection
 
@@ -48,7 +48,7 @@ Native radio inputs are local to the shadow root; only the host contributes the 
 
 `.value` and `.defaultValue` are string arrays in both modes; declarative defaults use a JSON array. Without `multiple`, at most the first enabled selection contributes an entry and the active option may be cleared. With `multiple`, each selected enabled identifier contributes a repeated entry under `name`; duplicates are removed and supplied selection order is retained. `required` requires at least one enabled selection.
 
-Zag uses a radio group with checked items in single mode and a group of pressed buttons in multiple mode. Arrow keys move focus without committing selection; Space or Enter activates the focused item. Home/End move focus to the first/last enabled item. Layout defaults to horizontal; `orientation="vertical"` and RTL are supported. Options use the same label, description, and dynamic-update contract as Radio Group.
+Toggle Group uses a radio group with checked items in single mode and a group of pressed buttons in multiple mode. Arrow keys move focus without committing selection; Space or Enter activates the focused item. Home/End move focus to the first/last enabled item. Layout defaults to horizontal; `orientation="vertical"` and RTL are supported. Options use the same label, description, and dynamic-update contract as Radio Group.
 
 ## Number Input
 
@@ -63,9 +63,9 @@ Zag uses a radio group with checked items in single mode and a group of pressed 
 
 `min`, `max`, and `step` are numeric properties and attributes. Bounds default to the safe integer limits; step defaults to one. A step is anchored at an explicit minimum or zero. As with a native field, `step="any"` removes the step constraint; stepping controls then move by one and `.step` reads `1`. Native validity distinguishes missing, unparseable, underflow, overflow, and step-mismatch states. Invalid configuration is a custom error. Typed out-of-range text remains visible and invalid; blur does not clamp it. Step actions stay within bounds. This is a number editor, not a currency or arbitrary-unit parser.
 
-Arrow Up/Down and the +/- buttons use Zag stepping, including a held pointer press. Mouse-wheel changes are disabled. Native input/composition and undo remain with the editor; automatic machine input synchronization and normalized default-value binding are deliberately excluded. Formatting is only applied by explicit value assignment or step actions. Canonical serialization does not rewrite typed text.
+Arrow Up/Down and the +/- buttons use SDK stepping, including a held pointer press. Mouse-wheel changes are disabled. Native input/composition and undo remain with the editor; automatic machine input synchronization and normalized default-value binding are deliberately excluded. Formatting is only applied by explicit value assignment or step actions. Canonical serialization does not rewrite typed text.
 
-`increment-label` and `decrement-label` override the step button names. The actual editor is outside Zag's input lookup so deferred synchronization cannot overwrite newer native edits or resets.
+`increment-label` and `decrement-label` override the step button names. The actual editor is managed by html+ so deferred synchronization cannot overwrite newer native edits or resets.
 
 ## Password Input
 

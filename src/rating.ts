@@ -1,38 +1,14 @@
-import * as rating from "@zag-js/rating-group";
-import { VanillaMachine, normalizeProps } from "@zag-js/vanilla";
-import { hostStyles, numericAccent } from "./styles.js";
-import { theme, radius, surfaceShadow } from "./theme.js";
-import { DomBindings, direction, interactionId } from "./zag-dom.js";
-import type { InteractionMachine } from "./zag-dom.js";
+import RatingElement from "./rating.generated.js";
+import { prepareShadow } from "./naos.js";
+import { formHandle, validateField, resetField, restoreField } from "./naos-form.js";
+import { SdkParts } from "./sdk-parts.js";
+import { rating } from "@ui-sdk/core/rating";
+import { interactionId } from "./interaction.js";
 import { LabelContext, fieldLabel, referencedText } from "./field-label.js";
 import { upgradeProperties } from "./upgrade.js";
 import { trackTouched, visiblyInvalid } from "./touched.js";
 
-const template = document.createElement("template");
-template.innerHTML = `<style>
-  ${hostStyles}
-  :host { min-width: 0; }
-  [part=root] { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .75rem; }
-  [part=control] { display: flex; flex-wrap: wrap; gap: .125rem; }
-  [part~=item] { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 2.25rem; height: 2.25rem; padding: .375rem; border: 1px solid transparent; font: inherit; border-radius: ${radius("sm")}; background: transparent; color: ${theme("muted-foreground")}; cursor: pointer; }
-  [part~=item][data-highlighted] { color: ${numericAccent}; }
-  [part~=icon] { display: block; width: 100%; height: 100%; fill: transparent; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; pointer-events: none; }
-  [data-highlighted] [part~=icon] { fill: currentColor; }
-  [part~=item]:focus-visible, [part=clear-button]:focus-visible { outline: 2px solid ${theme("ring")}; outline-offset: 2px; }
-  [part=clear-button] { border: 1px solid ${theme("input")}; border-radius: ${radius("md")}; background: ${theme("background")}; color: ${theme("foreground")}; font: inherit; font-size: .75rem; line-height: 1rem; min-height: 2rem; padding: .375rem .5rem; cursor: pointer; box-shadow: ${surfaceShadow("raised")}; }
-  [part=clear-button]:hover:not(:disabled) { background: ${theme("accent")}; color: ${theme("accent-foreground")}; }
-  [part=clear-button]:disabled { opacity: .5; cursor: default; }
-  [part=value-text] { color: ${theme("muted-foreground")}; font-size: .75rem; font-variant-numeric: tabular-nums; }
-  [data-disabled] [part=control] { opacity: .5; }
-  [data-readonly] [part~=item], [data-disabled] [part~=item] { cursor: default; }
-  :host([data-touched]:invalid) [part=control] { outline: 1px solid ${theme("destructive")}; outline-offset: 3px; border-radius: ${radius("md")}; }
-  [part=label] { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  @media (forced-colors: active) { [part~=item][data-checked] { outline: 2px solid Highlight; } [part~=item][data-highlighted] { color: Highlight; } }
-</style><div part="root"><span part="label"></span><div part="control"></div><button part="clear-button" type="button">Clear</button><span part="value-text" aria-hidden="true"></span></div>`;
-const starPath = "m12 3 2.78 5.63L21 9.54l-4.5 4.39 1.06 6.2L12 17.2l-5.56 2.93 1.06-6.2L3 9.54l6.22-.91z";
-
-export class HPlusRating extends HTMLElement {
-  static formAssociated = true;
+export class HPlusRating extends RatingElement {
   static observedAttributes = [
     "value",
     "count",
@@ -44,17 +20,18 @@ export class HPlusRating extends HTMLElement {
     "aria-labelledby",
     "aria-describedby",
   ];
-  #internals = this.attachInternals();
-  #root = this.attachShadow({ mode: "open", delegatesFocus: true });
+  #internals = formHandle(this).internals;
+  #root = prepareShadow(this);
   #container: HTMLElement;
   #control: HTMLElement;
   #label: HTMLElement;
   #clear: HTMLButtonElement;
   #output: HTMLElement;
+  #itemTemplate = this.#root.querySelector("template")!;
   #items: HTMLButtonElement[] = [];
   #id = interactionId("rating");
-  #machine?: InteractionMachine<rating.Service, rating.Props>;
-  #bindings = new DomBindings();
+  #behavior?: ReturnType<typeof rating>;
+  #bindings = new SdkParts();
   #value: number | null = null;
   #dirty = false;
   #formDisabled = false;
@@ -63,7 +40,6 @@ export class HPlusRating extends HTMLElement {
 
   constructor() {
     super();
-    this.#root.append(template.content.cloneNode(true));
     trackTouched(this, () => this.#sync());
     this.addEventListener("click", (event) => {
       if (event.composedPath()[0] === this && !event.defaultPrevented) this.focus();
@@ -73,49 +49,33 @@ export class HPlusRating extends HTMLElement {
     this.#label = this.#root.querySelector("[part=label]")!;
     this.#clear = this.#root.querySelector("[part=clear-button]")!;
     this.#output = this.#root.querySelector("[part=value-text]")!;
-    // End pointer preview before keyboard input so Zag enters its focused key state.
-    this.#control.addEventListener("keydown", () => this.#machine?.service.send({ type: "GROUP_POINTER_LEAVE" }), true);
     this.#clear.addEventListener("click", () => {
-      if (!this.#disabled && !this.readOnly && this.#machine) {
-        rating.connect(this.#machine.service, normalizeProps).clearValue();
+      if (!this.#disabled && !this.readOnly && this.#behavior) {
+        this.#behavior.api.setValue(null);
         queueMicrotask(() => {
           if (this.isConnected) this.focus();
         });
       }
     });
   }
-  connectedCallback(): void {
+  override connectedCallback(): void {
+    super.connectedCallback();
     upgradeProperties(this, ["value"]);
     this.#labelContext.connect();
     if (!this.#dirty) this.#value = this.defaultValue;
     this.#reconcile();
-    this.#machine = new VanillaMachine(rating.machine, {
-      id: this.#id,
-      getRootNode: () => this.#root,
-      ...this.#props(),
-      onValueChange: ({ value }) => {
-        const next = value <= 0 ? null : Math.min(this.count, Math.round(value));
-        if (this.#disabled || this.readOnly || next === this.#value) return;
-        this.#dirty = true;
-        this.#value = next;
-        this.#sync();
-        this.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
-        this.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
-      },
-    });
-    this.#machine.subscribe(() => this.#render());
-    this.#render();
-    this.#machine.start();
+    this.#behavior = rating(this.#props());
     this.#sync();
     queueMicrotask(() => {
       if (this.isConnected) this.#sync();
     });
   }
-  disconnectedCallback(): void {
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
     this.#labelContext.disconnect();
-    this.#machine?.stop();
-    this.#machine = undefined;
     this.#bindings.clear();
+    this.#behavior?.destroy();
+    this.#behavior = undefined;
   }
   attributeChangedCallback(): void {
     if (!this.#dirty) this.#value = this.defaultValue;
@@ -207,17 +167,18 @@ export class HPlusRating extends HTMLElement {
   clear(): void {
     this.value = null;
   }
-  formDisabledCallback(disabled: boolean): void {
+  override formDisabledCallback(disabled: boolean): void {
     this.#formDisabled = disabled;
+    super.formDisabledCallback(disabled);
     this.#sync();
   }
-  formResetCallback(): void {
+  [resetField](): void {
     this.#dirty = false;
     this.#value = this.defaultValue;
     this.removeAttribute("data-touched");
     this.#sync();
   }
-  formStateRestoreCallback(state: string | File | FormData): void {
+  [restoreField](state: string | File | FormData): void {
     if (typeof state !== "string") return;
     if (state === "") this.value = null;
     else {
@@ -228,59 +189,63 @@ export class HPlusRating extends HTMLElement {
   get #disabled(): boolean {
     return this.disabled || this.#formDisabled;
   }
-  #props(): Partial<rating.Props> {
+  #props() {
     return {
-      value: this.#value ?? -1,
-      count: this.count,
-      dir: direction(this),
-      disabled: this.#disabled,
+      id: this.#id,
+      value: this.#value,
+      max: this.count,
       readOnly: this.readOnly,
       required: this.required,
-      allowHalf: false,
-      translations: { ratingValueText: (index) => `${index} of ${this.count}` },
+      disabled: this.#disabled,
+      getValueLabel: (value: number) => `${value} of ${this.count}`,
+      onValueChange: (value: number | null) => {
+        const next = value === null || value <= 0 ? null : Math.min(this.count, Math.round(value));
+        if (this.#disabled || this.readOnly || next === this.#value) return;
+        this.#dirty = true;
+        this.#value = next;
+        this.#sync();
+        this.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
+        this.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
+      },
     };
   }
   #reconcile(): void {
     const removedFocus = this.#items.slice(this.count).some((item) => this.#root.activeElement === item);
     while (this.#items.length < this.count) {
-      const item = document.createElement("button");
-      item.type = "button";
-      item.part.add("item");
-      const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      icon.setAttribute("part", "icon");
-      icon.setAttribute("viewBox", "0 0 24 24");
-      icon.setAttribute("aria-hidden", "true");
-      const path = document.createElementNS(icon.namespaceURI, "path");
-      path.setAttribute("d", starPath);
-      icon.append(path);
-      item.append(icon);
+      const item = this.#itemTemplate.content.firstElementChild!.cloneNode(true) as HTMLButtonElement;
       this.#items.push(item);
       this.#control.append(item);
     }
-    this.#bindings.retain([this.#container, this.#control, ...this.#items.slice(0, this.count)]);
+    this.#bindings.retain([
+      this.#container,
+      this.#control,
+      ...this.#items.slice(0, this.count).flatMap((item) => [item, item.firstElementChild!]),
+    ]);
     for (const item of this.#items.splice(this.count)) item.remove();
     if (removedFocus) queueMicrotask(() => this.focus());
   }
+  [validateField](internals: ElementInternals): void {
+    if (this.#customError) internals.setValidity({ customError: true }, this.#customError, this.#items[0]);
+    else if (this.required && this.#value === null)
+      internals.setValidity({ valueMissing: true }, "Choose a rating to continue.", this.#items[0]);
+    else internals.setValidity({});
+  }
   #sync(): void {
-    this.#internals.setFormValue(
-      this.#value === null ? null : String(this.#value),
-      this.#value === null ? "" : String(this.#value),
-    );
+    formHandle(this).sync();
     if (this.#value === null) this.#internals.states.delete("rated");
     else this.#internals.states.add("rated");
-    if (this.#customError) this.#internals.setValidity({ customError: true }, this.#customError, this.#items[0]);
-    else if (this.required && this.#value === null)
-      this.#internals.setValidity({ valueMissing: true }, "Choose a rating to continue.", this.#items[0]);
-    else this.#internals.setValidity({});
-    this.#machine?.updateProps(this.#props());
+
+    this.#behavior?.setOptions(this.#props());
     this.#render();
   }
   #render(): void {
-    if (!this.#machine) return;
-    const api = rating.connect(this.#machine.service, normalizeProps);
-    this.#bindings.apply(this.#container, api.getRootProps());
-    this.#bindings.apply(this.#control, api.getControlProps());
-    this.#label.id = String(api.getLabelProps().id);
+    const api = this.#behavior;
+    if (!api) return;
+    this.#bindings.apply(this.#control, api.part("root"), ["role", "aria-label"]);
+    this.#control.setAttribute("role", "radiogroup");
+    this.#control.setAttribute("aria-readonly", String(this.readOnly));
+    this.#label.id = `${this.#id}-label`;
+    this.#control.setAttribute("aria-labelledby", this.#label.id);
     this.#label.textContent = fieldLabel(this, this.labels, "Rating");
     this.#control.setAttribute("aria-invalid", String(visiblyInvalid(this)));
     this.#control.setAttribute("aria-required", String(this.required));
@@ -293,8 +258,13 @@ export class HPlusRating extends HTMLElement {
     this.#clear.setAttribute("aria-label", `Clear ${this.#label.textContent}`);
     this.#output.textContent = this.#value === null ? "Not rated" : `${this.#value} of ${this.count}`;
     this.#items.forEach((item, index) => {
-      this.#bindings.apply(item, api.getItemProps({ index: index + 1 }));
-      // Zag uses hover/first-item state for checked; only a committed score is checked here.
+      this.#bindings.apply(item.firstElementChild as HTMLElement, api.part("item", { index: index + 1 }), [
+        "style",
+        "data-checked",
+        "data-highlighted",
+      ]);
+      this.#bindings.apply(item, api.part("radio", { value: String(index + 1) }), ["style", "aria-hidden", "tabindex"]);
+      item.setAttribute("aria-label", `${index + 1} of ${this.count}`);
       const checked = this.#value === index + 1;
       item.setAttribute("aria-checked", String(checked));
       item.toggleAttribute("data-checked", checked);

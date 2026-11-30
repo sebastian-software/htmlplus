@@ -327,5 +327,5 @@ test("new styling recipes use their displayed overrides and retain their form co
     await expect(page.locator("#recipe-element")).toHaveText(`<${element}>`);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
-  await page.screenshot({ path: test.info().outputPath("zag-styling-mobile.png"), fullPage: true });
+  await page.screenshot({ path: test.info().outputPath("interaction-styling-mobile.png"), fullPage: true });
 });

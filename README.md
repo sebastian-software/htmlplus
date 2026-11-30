@@ -60,7 +60,7 @@ Each element has a built-in neutral base, so no stylesheet is required. Customiz
 
 ## Elements
 
-There are twenty-one form controls using `ElementInternals`, plus Accordion, Tabs, and Native Field, which submit nothing themselves. Fifteen elements use Zag's vanilla adapter internally; there is no runtime component framework. [The element reference](docs/ELEMENTS.md) lists each element's attributes, properties, methods, and parts.
+There are twenty-one form controls using `ElementInternals`, plus Accordion, Tabs, and Native Field, which submit nothing themselves. Fifteen elements use the Vercel UI SDK internally and expose ordinary custom elements. [The element reference](docs/ELEMENTS.md) lists each element's attributes, properties, methods, and parts.
 
 | Element | Behavior | Reference |
 | --- | --- | --- |
@@ -107,7 +107,7 @@ Physical devices, OTP autofill, password managers, manual assistive-technology c
 
 ## Size
 
-[Element sizes](docs/SIZES.md) lists what each element costs on its own, from about 2 KB gzipped for `hplus-switch` to about 50 KB for `hplus-date-range-picker`. All twenty-four elements together are about 120 KB, and importing only the ones a page uses keeps the rest out of its bundle.
+Each element has its own registering import and uses the shared Naos runtime. The [element sizes](docs/SIZES.md) are measured from those entry points.
 
 ## Current value contract
 

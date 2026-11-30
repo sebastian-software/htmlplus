@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Created: 2026-11-02
-- Updated: 2026-11-03
+- Updated: 2026-11-30
 - Lifecycle: living
 - Scope: package structure and framework integration; the final package name stays open under ADR-0006
 
@@ -25,7 +25,7 @@ A framework writes back the value a person just produced. So while an editor has
 ## Alternatives
 
 - **A separate entry with classes only and no registration.** It would serve custom tag names and scoped registries, which nothing here needs yet. Element entries already export their class, so add this only when someone needs a tag name other than the default.
-- **Bundling dependencies into the package.** Simple to publish, but an application using Zag would ship it twice, and tree shaking stops at the bundle.
+- **Bundling dependencies into the package.** Simple to publish, but an application using the UI SDK would ship it twice, and tree shaking stops at the bundle.
 - **Wrapper components for React.** Needed only for React 18 and earlier.
 
 ## Consequences
@@ -34,7 +34,7 @@ A framework writes back the value a person just produced. So while an editor has
 - Import-time side effects are the contract, so a file that registers an element must stay listed in `sideEffects`.
 - Importing a class by value on a server fails, because the empty module has no exports. Use `import type`, or a dynamic import in browser-only code.
 - React doesn't assign props to custom elements during hydration, so arrays need a ref callback there. [Forms and validation](../FORMS.md#server-rendering) has the pattern.
-- An element must not import another element's Zag machine. Select and Combobox share a form boundary without machine code, and each subclass brings its own machine.
+- Each element imports the behavior it needs. Select and Combobox share a form boundary and the SDK listbox foundation.
 
 ## Evidence and review triggers
 
@@ -44,3 +44,5 @@ A framework writes back the value a person just produced. So while an editor has
 
 - 2026-11-02: Accepted one registering import per element, two builds, empty server entries, and React 19 without wrappers.
 - 2026-11-03: Select and Combobox no longer load each other's Zag machine, which saves about 5 KB gzipped on each.
+
+- 2026-11-30: Updated the interaction boundary for the UI SDK integration in ADR-0005.

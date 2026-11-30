@@ -1,0 +1,24 @@
+import type { TextFieldControl } from "./text-field-base.js";
+import { formControl, host } from "@naos-ui/core";
+import { formField, saveState, validateField, resetField, restoreField } from "./naos-form.js";
+import { hostStyles, inputStyles } from "./styles.js";
+
+export const options = { define: false, delegatesFocus: true, styles: [hostStyles, inputStyles] };
+
+export function TextEditor() {
+  const form = formControl({
+    value: () => (host().element as TextFieldControl).value,
+    state: () => formField(host().element)[saveState](),
+    validate: (internals) => {
+      formField(host().element)[validateField](internals);
+    },
+    reset: () => {
+      formField(host().element)[resetField]();
+    },
+    restore: (state, mode) => {
+      formField(host().element)[restoreField](state, mode);
+    },
+  });
+  void form;
+  return <input part="input" type="text" spellcheck="false" />;
+}

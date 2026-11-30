@@ -1,5 +1,5 @@
 import { define } from "../define.js";
-import { HPlusOtp } from "../text-fields.js";
+import { HPlusOtp } from "../otp.js";
 
 export { HPlusOtp };
 

@@ -1,26 +1,12 @@
-import { theme, surfaceShadow } from "./theme.js";
-import { hostStyles } from "./styles.js";
+import SwitchElement from "./switch.generated.js";
+import { prepareShadow } from "./naos.js";
+import { formHandle, validateField, resetField } from "./naos-form.js";
 import { upgradeProperties } from "./upgrade.js";
 import { trackTouched, visiblyInvalid } from "./touched.js";
 
-const switchTemplate = document.createElement("template");
-switchTemplate.innerHTML = `<style>
-  ${hostStyles}
-  :host { display: inline-flex; vertical-align: middle; cursor: pointer; border-radius: 99px; outline: none; -webkit-tap-highlight-color: transparent; }
-  [part=track] { display: flex; align-items: center; width: 2.625rem; height: 1.5rem; padding: .125rem; border: 1px solid ${theme("input")}; border-radius: 99px; background: ${theme("input")}; box-shadow: ${surfaceShadow("inset")}; transition: background .15s; }
-  [part=thumb] { display: block; flex: none; width: 1.125rem; height: 1.125rem; border-radius: 50%; background: ${theme("primary-foreground")}; box-shadow: ${surfaceShadow("thumb")}; transition: transform .15s; }
-  :host(:state(checked)) [part=track] { border-color: ${theme("primary")}; background: ${theme("primary")}; }
-  :host(:state(checked)) [part=thumb] { transform: translateX(calc(1.25rem - 2px)); }
-  :host(:focus-visible) { outline: 2px solid ${theme("ring")}; outline-offset: 3px; }
-  :host(:disabled) { opacity: .5; cursor: not-allowed; }
-  :host([data-touched]:invalid) [part=track] { border-color: ${theme("destructive")}; }
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-</style><span part="track" aria-hidden="true"><span part="thumb"></span></span>`;
-
-export class HPlusSwitch extends HTMLElement {
-  static formAssociated = true;
+export class HPlusSwitch extends SwitchElement {
   static observedAttributes = ["checked", "disabled", "required", "value"];
-  #internals = this.attachInternals();
+  #internals = formHandle(this).internals;
   #checked = false;
   #dirty = false;
   #formDisabled = false;
@@ -28,7 +14,7 @@ export class HPlusSwitch extends HTMLElement {
 
   constructor() {
     super();
-    this.attachShadow({ mode: "open" }).append(switchTemplate.content.cloneNode(true));
+    prepareShadow(this);
     this.#internals.role = "switch";
     this.addEventListener("click", this.#onClick);
     trackTouched(this, () => this.#sync());
@@ -43,7 +29,8 @@ export class HPlusSwitch extends HTMLElement {
     });
   }
 
-  connectedCallback(): void {
+  override connectedCallback(): void {
+    super.connectedCallback();
     upgradeProperties(this, ["checked"]);
     this.#sync();
   }
@@ -114,37 +101,36 @@ export class HPlusSwitch extends HTMLElement {
     this.#customError = String(message);
     this.#sync();
   }
-  formDisabledCallback(disabled: boolean): void {
+  override formDisabledCallback(disabled: boolean): void {
     this.#formDisabled = disabled;
+    super.formDisabledCallback(disabled);
     this.#sync();
   }
-  formResetCallback(): void {
+  [resetField](): void {
     this.#dirty = false;
     this.#checked = this.defaultChecked;
     this.removeAttribute("data-touched");
-    this.#sync();
-  }
-  formStateRestoreCallback(state: string): void {
-    this.#dirty = true;
-    this.#checked = state === "checked";
     this.#sync();
   }
 
   get #isDisabled(): boolean {
     return this.disabled || this.#formDisabled;
   }
+  [validateField](internals: ElementInternals): void {
+    if (this.#customError) internals.setValidity({ customError: true }, this.#customError);
+    else if (this.required && !this.#checked)
+      internals.setValidity({ valueMissing: true }, "Turn on this option to continue.");
+    else internals.setValidity({});
+  }
   #sync(): void {
-    this.#internals.setFormValue(this.#checked ? this.value : null, this.#checked ? "checked" : "unchecked");
+    formHandle(this).sync();
     this.#internals.ariaChecked = String(this.#checked);
     this.#internals.ariaDisabled = String(this.#isDisabled);
     this.#internals.ariaRequired = String(this.required);
     this.tabIndex = this.#isDisabled ? -1 : 0;
     if (this.#checked) this.#internals.states.add("checked");
     else this.#internals.states.delete("checked");
-    if (this.#customError) this.#internals.setValidity({ customError: true }, this.#customError);
-    else if (this.required && !this.#checked)
-      this.#internals.setValidity({ valueMissing: true }, "Turn on this option to continue.");
-    else this.#internals.setValidity({});
+
     this.#internals.ariaInvalid = String(visiblyInvalid(this));
   }
   #onClick = (event: MouseEvent): void => {

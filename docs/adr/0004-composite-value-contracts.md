@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Created: 2026-10-23
-- Updated: 2026-11-02
+- Updated: 2026-11-30
 - Lifecycle: living
 
 ## Context and decision
@@ -15,7 +15,7 @@ Intervals expose a numeric pair with nullable boundaries. Submit nonempty bounda
 
 Segmented choices use caller-supplied direct `<option>` children and submit one identifier, independently of its display label. Values must be nonempty; the first option for a duplicate value wins. Missing, unknown, and disabled selections contribute no entry. Native shadow radio inputs provide selection and arrow-key behavior; the host owns submission and required validation. This preserves radio editing behavior without hidden proxy inputs.
 
-Sliders expose a finite number, clamped/snapped to the declared step grid. Range sliders expose an ordered nonnullable pair, submit two named numeric entries using the interval naming convention, and stop thumbs at collision without swapping identities. Programmatic inverted pairs throw. Their value/reset defaults are distinct from current dirty values. Invalid numeric configuration blocks submission rather than passing invalid geometry to Zag.
+Sliders expose a finite number, clamped/snapped to the declared step grid. Range sliders expose an ordered nonnullable pair, submit two named numeric entries using the interval naming convention, and stop thumbs at collision without swapping identities. Programmatic inverted pairs throw. Their value/reset defaults are distinct from current dirty values. Invalid numeric configuration blocks submission rather than passing invalid geometry to the slider.
 
 Ratings expose a whole score or null for unanswered. Hover is separate preview state and never submitted. A committed score submits one numeric string; Clear returns to unanswered and required validation can reject it. Whole scores with 1–10 items are the first scope. The [numeric choice guide](../NUMERIC-CHOICES.md) owns exact API details.
 
@@ -53,3 +53,5 @@ Checkbox preserves independent native checked and indeterminate booleans. Only c
 - 2026-10-29: Added value contracts for everyday controls: checked and indeterminate stay independent with no third serialized value, Radio Group contributes one identifier, and Toggle Group contributes repeated entries from a string-array property.
 
 - 2026-11-02: Replaced the previous generic everyday-controls note with this decision-specific one. The contracts are unchanged.
+
+- 2026-11-30: Updated the interaction boundary for the UI SDK integration in ADR-0005.

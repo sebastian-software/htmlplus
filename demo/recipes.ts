@@ -75,7 +75,7 @@ hplus-radio-group.radio-cards::part(selected-option) { border-color: var(--hp-pr
     variant: "Tabular number",
     className: "number-tabular",
     description:
-      "A native editor keeps its draft and undo. Zag handles arrow keys and step buttons; FormData receives a canonical number.",
+      "A native editor keeps its draft and undo. The UI SDK handles arrow keys and step buttons; FormData receives a canonical number.",
     markup: '<hplus-number-input name="seats" value="3" min="1" max="20" step="1" required></hplus-number-input>',
     parts: ["control", "input", "increment-trigger", "decrement-trigger"],
     css: `hplus-number-input.number-tabular::part(input) { font-variant-numeric: tabular-nums; font-weight: 600; }
@@ -138,7 +138,7 @@ hplus-toggle-group.toggles-joined::part(selected-option) { text-decoration: unde
     variant: "Outlined range",
     className: "date-range-outlined",
     description:
-      "Two native editors and one Zag calendar submit explicitly named date boundaries. Preview a range without changing its form values.",
+      "Two native editors and one calendar submit explicitly named date boundaries. Preview a range without changing its form values.",
     markup: `<hplus-date-range-picker name="period" value='["2026-10-28","2026-11-03"]' min="2026-10-01" max="2027-12-31" required></hplus-date-range-picker>`,
     parts: [
       "root",
@@ -197,7 +197,7 @@ hplus-date-range-picker.date-range-outlined::part(range-end) {
     variant: "Framed calendar",
     className: "date-framed",
     description:
-      "A native text editor and Zag calendar share one date-only form value. Localized text stays separate from YYYY-MM-DD submission.",
+      "A native text editor and a calendar share one date-only form value. Localized text stays separate from YYYY-MM-DD submission.",
     markup:
       '<hplus-date-picker name="delivery_date" value="2026-10-28" min="2026-10-01" max="2027-12-31" required></hplus-date-picker>',
     parts: [
@@ -245,7 +245,7 @@ hplus-date-picker.date-framed::part(weekday) {
     label: "Shipping method",
     variant: "Quiet surface",
     className: "select-quiet",
-    description: "A Zag listbox selects a supplied identifier. Its top-layer popup shares inherited theme tokens.",
+    description: "A listbox selects a supplied identifier. Its top-layer popup shares inherited theme tokens.",
     markup: `<hplus-select name="shipping" value="standard" required>
   <option value="economy">Economy</option>
   <option value="standard">Standard</option>
@@ -326,8 +326,7 @@ hplus-combobox.combobox-underlined::part(selected-option) {
     label: "Output level",
     variant: "Slim rail",
     className: "slider-slim",
-    description:
-      "A single Zag thumb submits one number. Theme its colors globally or restyle its track and thumb parts.",
+    description: "A single thumb submits one number. Theme its colors globally or restyle its track and thumb parts.",
     markup: '<hplus-slider name="level" value="35" min="0" max="100" step="5"></hplus-slider>',
     parts: ["root", "value-text", "control", "track", "range", "thumb"],
     css: `hplus-slider.slider-slim::part(track) {
