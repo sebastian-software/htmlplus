@@ -1,6 +1,14 @@
 import ChoiceGroupElement from "./choice-group.generated.js";
 import { prepareShadow } from "./naos.js";
-import { formHandle, submitValue, saveState, validateField, resetField, restoreField } from "./naos-form.js";
+import {
+  formHandle,
+  presentValidity,
+  submitValue,
+  saveState,
+  validateField,
+  resetField,
+  restoreField,
+} from "./naos-form.js";
 import { toggleGroup } from "@ui-sdk/core/toggle";
 import { radioGroup } from "@ui-sdk/core/radio";
 import { SdkParts } from "./sdk-parts.js";
@@ -33,7 +41,6 @@ abstract class ChoiceGroup extends ChoiceGroupElement {
     "aria-describedby",
   ];
   protected current: string[] = [];
-  #internals = formHandle(this).internals;
   #root = prepareShadow(this);
   #control: HTMLElement;
   #id = interactionId("choices");
@@ -46,7 +53,6 @@ abstract class ChoiceGroup extends ChoiceGroupElement {
   #observer = new MutationObserver(() => this.#sync());
   #dirty = false;
   #formDisabled = false;
-  #error = "";
   #labelContext = new LabelContext(this, () => this.#render());
   protected constructor(private readonly radioMode: boolean) {
     super();
@@ -171,31 +177,6 @@ abstract class ChoiceGroup extends ChoiceGroupElement {
   set required(value: boolean) {
     this.toggleAttribute("required", Boolean(value));
   }
-  get form(): HTMLFormElement | null {
-    return this.#internals.form;
-  }
-  get labels(): NodeList {
-    return this.#internals.labels;
-  }
-  get validity(): ValidityState {
-    return this.#internals.validity;
-  }
-  get validationMessage(): string {
-    return this.#internals.validationMessage;
-  }
-  get willValidate(): boolean {
-    return this.#internals.willValidate;
-  }
-  checkValidity(): boolean {
-    return this.#internals.checkValidity();
-  }
-  reportValidity(): boolean {
-    return this.#internals.reportValidity();
-  }
-  setCustomValidity(message: string): void {
-    this.#error = String(message);
-    this.#sync();
-  }
   override focus(options?: FocusOptions): void {
     const selected = this.selected[0];
     const item =
@@ -243,16 +224,18 @@ abstract class ChoiceGroup extends ChoiceGroupElement {
   [saveState](): string {
     return JSON.stringify(this.current);
   }
-  [validateField](internals: ElementInternals): void {
-    const anchor = Array.from(this.#items.values()).find(
+  [presentValidity](): void {
+    this.#control.setAttribute("aria-invalid", String(visiblyInvalid(this)));
+  }
+  [validateField](internals: ElementInternals): HTMLElement | undefined {
+    const item = Array.from(this.#items.values()).find(
       (item) => !(item.input ?? (item.node as HTMLButtonElement)).disabled,
     );
     const missing = this.required && this.selected.length === 0;
-    internals.setValidity(
-      this.#error ? { customError: true } : missing ? { valueMissing: true } : {},
-      this.#error || (missing ? "Choose an option." : ""),
-      anchor?.input ?? anchor?.node,
-    );
+    const anchor = item?.input ?? item?.node;
+    if (missing) internals.setValidity({ valueMissing: true }, "Choose an option.", anchor);
+    else internals.setValidity({});
+    return anchor;
   }
   #sync(): void {
     const value = this.selected;
@@ -289,7 +272,6 @@ abstract class ChoiceGroup extends ChoiceGroupElement {
     this.#control.removeAttribute("aria-labelledby");
     this.#control.setAttribute("aria-label", fieldLabel(this, this.labels, this.radioMode ? "Options" : "Toggles"));
     this.#control.setAttribute("aria-description", referencedText(this, "aria-describedby"));
-    this.#control.setAttribute("aria-invalid", String(visiblyInvalid(this)));
     const keep: Element[] = [this.#control];
     const values = new Set<string>();
     const enabled = this.#choices.filter((choice) => !choice.disabled);

@@ -1,6 +1,14 @@
-// Generated from src/date-range-picker.wc.tsx by npm run compile:components (sha256: e0be04036cff343a2efe931fece44b7fe5753ba39772a2267423e3bdbe87766d).
+// Generated from src/date-range-picker.wc.tsx by npm run compile:components (sha256: 588abe634ae36fcbcd6722b1a54329c7d5ef34185a23b10c517e67ef23b81483).
 import { K as __naosKernel, connect as __naosConnect, findHydrationMarker as __naosFindHydrationMarker, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, hostApi as __naosHostApi, shouldUpdate as __naosShouldUpdate, listen as __naosListen, flushSync as __naosFlushSync, markAllDirty as __naosMarkAllDirty, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
-import { formField, submitValue, saveState, validateField, resetField, restoreField } from "./naos-form.js";
+import {
+  formField,
+  presentValidity,
+  submitValue,
+  saveState,
+  validateField,
+  resetField,
+  restoreField
+} from "./naos-form.js";
 import { calendarStyle, dateRangeStyle } from "./calendar-style.js";
 import { toggleCalendar } from "./calendar.js";
 var __naosComponentStyles = __naosLazySheet([calendarStyle, dateRangeStyle]);
@@ -102,10 +110,9 @@ var DateRangePickerElement = class extends (globalThis.HTMLElement ?? class {
   }
   #validateForm() {
     const { form, host } = this.#createBindings();
-    const __naosAnchor = ((internals) => {
-      formField(host().element)[validateField](internals);
-    })(this.#internals);
+    const __naosAnchor = ((internals) => formField(host().element)[validateField](internals))(this.#internals);
     if (this.#customError) this.#internals.setValidity({ customError: true }, this.#customError, __naosAnchor?.nodeType === 1 ? __naosAnchor : void 0);
+    ((internals) => formField(host().element)[presentValidity](internals))(this.#internals);
   }
   formResetCallback() {
     const { form, host } = this.#createBindings();

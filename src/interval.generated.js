@@ -1,6 +1,14 @@
-// Generated from src/interval.wc.tsx by npm run compile:components (sha256: 6633d4187d793b04649fd6a30d46b8c5dab5f6a0830a37fc83a6b8fc93eb236e).
+// Generated from src/interval.wc.tsx by npm run compile:components (sha256: b951d2c80cae0f44250e069a9673b6b48372fbb89cc6a3d1cdafdb8eb7e0be75).
 import { K as __naosKernel, connect as __naosConnect, findHydrationMarker as __naosFindHydrationMarker, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, hostApi as __naosHostApi, shouldUpdate as __naosShouldUpdate, flushSync as __naosFlushSync, markAllDirty as __naosMarkAllDirty, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
-import { formField, submitValue, saveState, validateField, resetField, restoreField } from "./naos-form.js";
+import {
+  formField,
+  presentValidity,
+  submitValue,
+  saveState,
+  validateField,
+  resetField,
+  restoreField
+} from "./naos-form.js";
 import { hostStyles, inputStyles } from "./styles.js";
 import { intervalStyle } from "./interval-style.js";
 var __naosComponentStyles = __naosLazySheet([hostStyles, inputStyles, intervalStyle]);
@@ -88,10 +96,9 @@ var IntervalElement = class extends (globalThis.HTMLElement ?? class {
   }
   #validateForm() {
     const { form, host } = this.#createBindings();
-    const __naosAnchor = ((internals) => {
-      formField(host().element)[validateField](internals);
-    })(this.#internals);
+    const __naosAnchor = ((internals) => formField(host().element)[validateField](internals))(this.#internals);
     if (this.#customError) this.#internals.setValidity({ customError: true }, this.#customError, __naosAnchor?.nodeType === 1 ? __naosAnchor : void 0);
+    ((internals) => formField(host().element)[presentValidity](internals))(this.#internals);
   }
   formResetCallback() {
     const { form, host } = this.#createBindings();

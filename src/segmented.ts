@@ -1,6 +1,14 @@
 import SegmentedElement from "./segmented.generated.js";
 import { prepareShadow } from "./naos.js";
-import { formHandle, submitValue, saveState, validateField, resetField, restoreField } from "./naos-form.js";
+import {
+  formHandle,
+  presentValidity,
+  submitValue,
+  saveState,
+  validateField,
+  resetField,
+  restoreField,
+} from "./naos-form.js";
 import { LabelContext, fieldLabel } from "./field-label.js";
 import { readOptionChoices, enabledChoice } from "./option-choices.js";
 import { textValue, upgradeProperties } from "./upgrade.js";
@@ -15,7 +23,6 @@ export class HPlusSegmented extends SegmentedElement {
   #value = "";
   #dirty = false;
   #formDisabled = false;
-  #customError = "";
   #observer = new MutationObserver(() => this.#render());
   #labelContext = new LabelContext(this, () => this.#sync());
   constructor() {
@@ -102,31 +109,6 @@ export class HPlusSegmented extends SegmentedElement {
   set required(value: boolean) {
     this.toggleAttribute("required", Boolean(value));
   }
-  get form(): HTMLFormElement | null {
-    return this.#internals.form;
-  }
-  get labels(): NodeList {
-    return this.#internals.labels;
-  }
-  get validity(): ValidityState {
-    return this.#internals.validity;
-  }
-  get validationMessage(): string {
-    return this.#internals.validationMessage;
-  }
-  get willValidate(): boolean {
-    return this.#internals.willValidate;
-  }
-  checkValidity(): boolean {
-    return this.#internals.checkValidity();
-  }
-  reportValidity(): boolean {
-    return this.#internals.reportValidity();
-  }
-  setCustomValidity(message: string): void {
-    this.#customError = String(message);
-    this.#sync();
-  }
   override focus(options?: FocusOptions): void {
     (
       this.#control.querySelector<HTMLInputElement>("input:checked:not(:disabled)") ??
@@ -173,14 +155,15 @@ export class HPlusSegmented extends SegmentedElement {
   [saveState](): string {
     return this.#value;
   }
-  [validateField](internals: ElementInternals): void {
+  [presentValidity](): void {
+    this.#internals.ariaInvalid = String(visiblyInvalid(this));
+  }
+  [validateField](internals: ElementInternals): HTMLElement | undefined {
     const anchor = this.#control.querySelector<HTMLInputElement>("input:not(:disabled)");
-    const message = this.#customError || (this.required && !this.value ? "Choose an option." : "");
-    internals.setValidity(
-      message ? (this.#customError ? { customError: true } : { valueMissing: true }) : {},
-      message,
-      anchor ?? undefined,
-    );
+    if (this.required && !this.value)
+      internals.setValidity({ valueMissing: true }, "Choose an option.", anchor ?? undefined);
+    else internals.setValidity({});
+    return anchor ?? undefined;
   }
   #sync(): void {
     const options = this.#options,
@@ -195,7 +178,5 @@ export class HPlusSegmented extends SegmentedElement {
     this.#internals.ariaLabel = fieldLabel(this, this.labels, "Choose an option");
     this.#internals.ariaRequired = String(this.required);
     formHandle(this).sync();
-
-    this.#internals.ariaInvalid = String(visiblyInvalid(this));
   }
 }

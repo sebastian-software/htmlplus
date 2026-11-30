@@ -18,6 +18,8 @@ The playground runs at <http://127.0.0.1:4173/demo/>; the project site is at <ht
 
 Author an element's shadow markup in `src/*.wc.tsx`. Related elements can inherit the same compiled template. The public classes in `src/*.ts` supply the HTML+ API and integrate native editing and UI SDK behavior. Individual registering imports live in `src/elements/`.
 
+Use Naos `formControl()` for form-associated elements. It exposes the native form API and retains custom validation messages across resets. The field’s `validate` callback applies its own constraints and can return a shadow editor as the focus target for custom errors. Use `afterValidate` to update an editor’s `aria-invalid` from the final validity state.
+
 Generated modules and their shared Naos runtime are checked in. Normal builds, tarballs and consumer installations work from the HTML+ checkout alone. To regenerate after a TSX or toolchain change, use the matching Naos checkout in `../naos-ui`, or set `NAOS_ROOT`.
 
 ```sh

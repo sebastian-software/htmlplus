@@ -1,6 +1,7 @@
 /** Internal links between a compiled formControl and the field's current/default value model. */
 export const submitValue = Symbol("submitValue");
 export const saveState = Symbol("saveState");
+export const presentValidity = Symbol("presentValidity");
 export const validateField = Symbol("validateField");
 export const resetField = Symbol("resetField");
 export const restoreField = Symbol("restoreField");
@@ -10,6 +11,7 @@ type FormValue = string | File | FormData | null;
 interface FieldModel {
   [submitValue](): FormValue;
   [saveState](): FormValue;
+  [presentValidity](internals: ElementInternals): void;
   [validateField](internals: ElementInternals): HTMLElement | void;
   [resetField](): void;
   [restoreField](state: Exclude<FormValue, null>, mode: "restore" | "autocomplete"): void;

@@ -1,4 +1,4 @@
-import { formHandle, saveState, validateField, resetField, restoreField } from "./naos-form.js";
+import { formHandle, presentValidity, saveState, validateField, resetField, restoreField } from "./naos-form.js";
 import { prepareShadow } from "./naos.js";
 import type { NaosField } from "./naos-form.js";
 import type { FieldValidation } from "./validation.js";
@@ -36,21 +36,13 @@ export declare class TextFieldControl extends TextFieldHooks {
   set required(value: boolean);
   get readOnly(): boolean;
   set readOnly(value: boolean);
-  get form(): HTMLFormElement | null;
-  get labels(): NodeList;
-  get validity(): ValidityState;
-  get validationMessage(): string;
-  get willValidate(): boolean;
   get defaultPattern(): string;
   get defaultInputMode(): string;
   get defaultAutocomplete(): AutoFill;
   normalizeValue(value: string): string;
   validateValue(value: string): FieldValidation;
-  [validateField](internals: ElementInternals): void;
+  [validateField](internals: ElementInternals): HTMLInputElement;
   refresh(): void;
-  setCustomValidity(message: string): void;
-  checkValidity(): boolean;
-  reportValidity(): boolean;
   attributeChangedCallback(name: string): void;
 }
 
@@ -79,7 +71,6 @@ export function textField(layout: typeof NaosField): typeof TextFieldControl {
     #input: HTMLInputElement;
     #dirty = false;
     #formDisabled = false;
-    #externalError = "";
     #labelContext = new LabelContext(this, () => this.#label());
     detail = "";
 
@@ -184,21 +175,6 @@ export function textField(layout: typeof NaosField): typeof TextFieldControl {
     set readOnly(value: boolean) {
       this.toggleAttribute("readonly", Boolean(value));
     }
-    get form(): HTMLFormElement | null {
-      return this.internals.form;
-    }
-    get labels(): NodeList {
-      return this.internals.labels;
-    }
-    get validity(): ValidityState {
-      return this.internals.validity;
-    }
-    get validationMessage(): string {
-      return this.internals.validationMessage;
-    }
-    get willValidate(): boolean {
-      return this.internals.willValidate;
-    }
     get defaultPattern(): string {
       return "";
     }
@@ -231,7 +207,11 @@ export function textField(layout: typeof NaosField): typeof TextFieldControl {
       this.#label();
       this.#form.sync();
     }
-    [validateField](internals: ElementInternals): void {
+    [presentValidity](internals: ElementInternals): void {
+      if (this.readOnly) internals.setValidity({});
+      this.#input.setAttribute("aria-invalid", String(visiblyInvalid(this)));
+    }
+    [validateField](internals: ElementInternals): HTMLInputElement {
       const input = this.#input;
       const value = this.value;
       const result = this.validateValue(value);
@@ -239,10 +219,7 @@ export function textField(layout: typeof NaosField): typeof TextFieldControl {
       let flags: ValidityStateFlags = {};
       let message = "";
       if (!this.readOnly) {
-        if (this.#externalError) {
-          flags = { customError: true };
-          message = this.#externalError;
-        } else if (this.required && !value) {
+        if (this.required && !value) {
           flags = { valueMissing: true };
           message = "Fill out this field.";
         } else if (value && result.message) {
@@ -273,17 +250,7 @@ export function textField(layout: typeof NaosField): typeof TextFieldControl {
         }
       }
       internals.setValidity(flags, message, input);
-      input.setAttribute("aria-invalid", String(visiblyInvalid(this)));
-    }
-    setCustomValidity(message: string): void {
-      this.#externalError = String(message);
-      this.refresh();
-    }
-    checkValidity(): boolean {
-      return this.internals.checkValidity();
-    }
-    reportValidity(): boolean {
-      return this.internals.reportValidity();
+      return input;
     }
     override focus(options?: FocusOptions): void {
       this.#input.focus(options);

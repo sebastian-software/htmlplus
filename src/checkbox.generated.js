@@ -1,6 +1,6 @@
-// Generated from src/checkbox.wc.tsx by npm run compile:components (sha256: 80bb31a1e54d89ea738f93656dc3b45a29754a591940f865b82f525b81add5b3).
+// Generated from src/checkbox.wc.tsx by npm run compile:components (sha256: 94a25d29eaac1308d1bb5fc6fccb63e0964484a38aca1f5c2a3998c074a008a5).
 import { K as __naosKernel, connect as __naosConnect, findHydrationMarker as __naosFindHydrationMarker, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, hostApi as __naosHostApi, shouldUpdate as __naosShouldUpdate, listen as __naosListen, flushSync as __naosFlushSync, markAllDirty as __naosMarkAllDirty, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
-import { formField, validateField, resetField, restoreField } from "./naos-form.js";
+import { formField, presentValidity, validateField, resetField, restoreField } from "./naos-form.js";
 import { checkboxStyle } from "./checkbox-style.js";
 var __naosComponentStyles = __naosLazySheet([checkboxStyle]);
 var __naosComponentSpec = {
@@ -88,10 +88,9 @@ var CheckboxElement = class extends (globalThis.HTMLElement ?? class {
   }
   #validateForm() {
     const { form, host } = this.#createBindings();
-    const __naosAnchor = ((internals) => {
-      formField(host().element)[validateField](internals);
-    })(this.#internals);
+    const __naosAnchor = ((internals) => formField(host().element)[validateField](internals))(this.#internals);
     if (this.#customError) this.#internals.setValidity({ customError: true }, this.#customError, __naosAnchor?.nodeType === 1 ? __naosAnchor : void 0);
+    ((internals) => formField(host().element)[presentValidity](internals))(this.#internals);
   }
   formResetCallback() {
     const { form, host } = this.#createBindings();

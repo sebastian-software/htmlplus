@@ -1,3 +1,4 @@
+import { presentValidity } from "./naos-form.js";
 import Tags from "./tags.generated.js";
 import { fieldLabel, LabelContext, referencedText } from "./field-label.js";
 import { parseTags, resetTags, validateTags } from "./tags-behavior.js";
@@ -22,7 +23,6 @@ export class HPlusTags extends Tags {
   }
   declare readonly [formControlKey]: { readonly internals: ElementInternals; sync(): void };
   #dirty = false;
-  #customError = "";
   #labelContext = new LabelContext(this, () => this.#label());
 
   constructor() {
@@ -71,31 +71,6 @@ export class HPlusTags extends Tags {
   override set readOnly(value: boolean) {
     this.toggleAttribute("readonly", Boolean(value));
   }
-  get form(): HTMLFormElement | null {
-    return this[formControlKey].internals.form;
-  }
-  get labels(): NodeList {
-    return this[formControlKey].internals.labels;
-  }
-  get validity(): ValidityState {
-    return this[formControlKey].internals.validity;
-  }
-  get validationMessage(): string {
-    return this[formControlKey].internals.validationMessage;
-  }
-  get willValidate(): boolean {
-    return this[formControlKey].internals.willValidate;
-  }
-  checkValidity(): boolean {
-    return this[formControlKey].internals.checkValidity();
-  }
-  reportValidity(): boolean {
-    return this[formControlKey].internals.reportValidity();
-  }
-  setCustomValidity(message: string): void {
-    this.#customError = String(message);
-    this[formControlKey].sync();
-  }
   override focus(options?: FocusOptions): void {
     this.shadowRoot?.querySelector("input")?.focus(options);
   }
@@ -106,18 +81,17 @@ export class HPlusTags extends Tags {
     this.#replaceTags(this.defaultValue);
     if (!this.isConnected) this[formControlKey].sync();
   }
-  [validateTags](internals: ElementInternals, required: boolean, disabled: boolean): void {
+  [presentValidity](): void {
+    this.shadowRoot?.querySelector("input")?.setAttribute("aria-invalid", String(visiblyInvalid(this)));
+  }
+  [validateTags](internals: ElementInternals, required: boolean, disabled: boolean): HTMLInputElement | undefined {
     internals.ariaRequired = String(required);
     internals.ariaDisabled = String(disabled);
     const input = this.shadowRoot?.querySelector("input") ?? undefined;
-    if (this.#customError) internals.setValidity({ customError: true }, this.#customError, input);
-    else if (required && !super.value.length)
-      internals.setValidity({ valueMissing: true }, "Add at least one tag.", input);
+    if (required && !super.value.length) internals.setValidity({ valueMissing: true }, "Add at least one tag.", input);
     else internals.setValidity({});
-    if (input) {
-      input.setAttribute("aria-invalid", String(visiblyInvalid(this)));
-      input.setAttribute("aria-required", String(required));
-    }
+    input?.setAttribute("aria-required", String(required));
+    return input;
   }
   #clearDraft(): void {
     const input = this.shadowRoot?.querySelector("input");

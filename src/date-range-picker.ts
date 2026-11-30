@@ -1,6 +1,14 @@
 import DateRangePickerView from "./date-range-picker.generated.js";
 import { prepareShadow } from "./naos.js";
-import { formHandle, submitValue, saveState, validateField, resetField, restoreField } from "./naos-form.js";
+import {
+  formHandle,
+  presentValidity,
+  submitValue,
+  saveState,
+  validateField,
+  resetField,
+  restoreField,
+} from "./naos-form.js";
 import { interactionId } from "./interaction.js";
 import type { CalendarDate } from "@internationalized/date";
 import { CalendarViews } from "./calendar.js";
@@ -63,7 +71,6 @@ export class HPlusDateRangePicker extends DateRangePickerView {
   #canonical: DateRangeValue = [null, null];
   #dirty = false;
   #formDisabled = false;
-  #customError = "";
   #labelContext = new LabelContext(this, () => this.#render());
   #composing = [false, false];
   #pendingEdit = [false, false];
@@ -291,31 +298,6 @@ export class HPlusDateRangePicker extends DateRangePickerView {
   set placeholder(value: string) {
     this.setAttribute("placeholder", value);
   }
-  get form(): HTMLFormElement | null {
-    return this.#internals.form;
-  }
-  get labels(): NodeList {
-    return this.#internals.labels;
-  }
-  get validity(): ValidityState {
-    return this.#internals.validity;
-  }
-  get validationMessage(): string {
-    return this.#internals.validationMessage;
-  }
-  get willValidate(): boolean {
-    return this.#internals.willValidate;
-  }
-  checkValidity(): boolean {
-    return this.#internals.checkValidity();
-  }
-  reportValidity(): boolean {
-    return this.#internals.reportValidity();
-  }
-  setCustomValidity(message: string): void {
-    this.#customError = String(message);
-    this.#sync();
-  }
   override focus(options?: FocusOptions): void {
     this.#inputs[0].focus(options);
   }
@@ -448,10 +430,14 @@ export class HPlusDateRangePicker extends DateRangePickerView {
   [saveState](): string {
     return JSON.stringify([this.value, this.displayValue, this.locale]);
   }
-  [validateField](internals: ElementInternals): void {
+  [presentValidity](): void {
+    for (const input of this.#inputs) input.setAttribute("aria-invalid", String(visiblyInvalid(this)));
+    this.#views?.update(this.#props);
+  }
+  [validateField](internals: ElementInternals): HTMLElement | undefined {
     const config = this.#config;
     let flags: ValidityStateFlags = {},
-      message = this.#customError || config.message,
+      message = config.message,
       anchor = this.#inputs[0];
     if (message) flags = { customError: true };
     for (const [index, input] of this.#inputs.entries()) {
@@ -484,6 +470,7 @@ export class HPlusDateRangePicker extends DateRangePickerView {
       anchor = this.#inputs[start ? 1 : 0];
     }
     internals.setValidity(flags, message, anchor);
+    return this.#inputs[0];
   }
   #sync(resetFocus = false): void {
     const config = this.#config;
@@ -498,7 +485,6 @@ export class HPlusDateRangePicker extends DateRangePickerView {
     this.#clear.hidden = !this.displayValue.some(Boolean);
     this.#clear.disabled = this.#disabled || this.readOnly;
     if (this.#disabled || this.readOnly || config.message) this.hidePicker();
-    this.#views?.update(this.#props);
     if (resetFocus && this.#views?.open) this.#views.close();
     if (start && end) this.#internals.states.add("selected");
     else this.#internals.states.delete("selected");
@@ -524,7 +510,6 @@ export class HPlusDateRangePicker extends DateRangePickerView {
           .filter(Boolean)
           .join(" "),
       );
-      input.setAttribute("aria-invalid", String(visiblyInvalid(this)));
       input.setAttribute("aria-required", String(this.required || this.#canonical.some(Boolean)));
       input.setAttribute("aria-keyshortcuts", "Alt+ArrowDown F4");
     });

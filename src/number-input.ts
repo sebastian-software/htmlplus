@@ -6,7 +6,6 @@ import NumberEditor from "./number-input.generated.js";
 import { textField } from "./text-field-base.js";
 import { interactionId } from "./interaction.js";
 import { validateField } from "./naos-form.js";
-import { visiblyInvalid } from "./touched.js";
 import { isEditing } from "./editing.js";
 import { LocaleContext } from "./locale.js";
 import { textValue } from "./upgrade.js";
@@ -181,13 +180,13 @@ export class HPlusNumberInput extends textField(NumberEditor) {
     this.#localeDraft = false;
     super.formStateRestoreCallback(state);
   }
-  override [validateField](internals: ElementInternals): void {
+  override [validateField](internals: ElementInternals): HTMLInputElement {
     super[validateField](internals);
     const raw = this.input.value.trim(),
       value = this.valueAsNumber;
     let flags: ValidityStateFlags = {},
       message = "";
-    if (!this.readOnly && !this.validity.customError) {
+    if (!this.readOnly) {
       if (![this.min, this.max, this.step].every(Number.isFinite) || this.min > this.max || this.step <= 0) {
         flags = { customError: true };
         message = "Set finite bounds and a positive step.";
@@ -212,8 +211,8 @@ export class HPlusNumberInput extends textField(NumberEditor) {
         }
       }
       internals.setValidity(flags, message, this.input);
-      this.input.setAttribute("aria-invalid", String(visiblyInvalid(this)));
     }
+    return this.input;
   }
   override refresh(): void {
     super.refresh();

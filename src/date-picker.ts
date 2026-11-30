@@ -1,6 +1,14 @@
 import DatePickerView from "./date-picker.generated.js";
 import { prepareShadow } from "./naos.js";
-import { formHandle, submitValue, saveState, validateField, resetField, restoreField } from "./naos-form.js";
+import {
+  formHandle,
+  presentValidity,
+  submitValue,
+  saveState,
+  validateField,
+  resetField,
+  restoreField,
+} from "./naos-form.js";
 import { interactionId } from "./interaction.js";
 import type { CalendarDate } from "@internationalized/date";
 import { dateTextFormat, localToday, parseCalendarDate } from "./date-value.js";
@@ -46,7 +54,6 @@ export class HPlusDatePicker extends DatePickerView {
   #canonical = "";
   #dirty = false;
   #formDisabled = false;
-  #customError = "";
   #labelContext = new LabelContext(this, () => this.#render());
   #composing = false;
   #pendingEdit = false;
@@ -249,31 +256,6 @@ export class HPlusDatePicker extends DatePickerView {
   set placeholder(value: string) {
     this.setAttribute("placeholder", value);
   }
-  get form(): HTMLFormElement | null {
-    return this.#internals.form;
-  }
-  get labels(): NodeList {
-    return this.#internals.labels;
-  }
-  get validity(): ValidityState {
-    return this.#internals.validity;
-  }
-  get validationMessage(): string {
-    return this.#internals.validationMessage;
-  }
-  get willValidate(): boolean {
-    return this.#internals.willValidate;
-  }
-  checkValidity(): boolean {
-    return this.#internals.checkValidity();
-  }
-  reportValidity(): boolean {
-    return this.#internals.reportValidity();
-  }
-  setCustomValidity(message: string): void {
-    this.#customError = String(message);
-    this.#sync();
-  }
   override focus(options?: FocusOptions): void {
     this.#input.focus(options);
   }
@@ -381,11 +363,15 @@ export class HPlusDatePicker extends DatePickerView {
   [saveState](): string {
     return JSON.stringify([this.#canonical, this.displayValue, this.locale]);
   }
-  [validateField](internals: ElementInternals): void {
+  [presentValidity](): void {
+    this.#input.setAttribute("aria-invalid", String(visiblyInvalid(this)));
+    this.#views?.update(this.#props);
+  }
+  [validateField](internals: ElementInternals): HTMLElement | undefined {
     const config = this.#config,
       date = parseCalendarDate(this.#canonical);
     let flags: ValidityStateFlags = {},
-      message = this.#customError || config.message;
+      message = config.message;
     if (message) flags = { customError: true };
     else if (this.displayValue.trim() && !date) {
       flags = { badInput: true };
@@ -401,6 +387,7 @@ export class HPlusDatePicker extends DatePickerView {
       message = "Choose a date.";
     }
     internals.setValidity(flags, message, this.#input);
+    return this.#input;
   }
   #sync(resetFocus = false): void {
     const config = this.#config,
@@ -413,7 +400,6 @@ export class HPlusDatePicker extends DatePickerView {
     this.#clear.hidden = !this.displayValue;
     this.#clear.disabled = this.#disabled || this.readOnly;
     if (this.#disabled || this.readOnly || config.message) this.hidePicker();
-    this.#views?.update(this.#props);
     if (resetFocus && this.#views?.open) this.#views.close();
     if (date) this.#internals.states.add("selected");
     else this.#internals.states.delete("selected");
@@ -431,7 +417,6 @@ export class HPlusDatePicker extends DatePickerView {
         .filter(Boolean)
         .join(" "),
     );
-    this.#input.setAttribute("aria-invalid", String(visiblyInvalid(this)));
     this.#input.setAttribute("aria-required", String(this.required));
     this.#input.setAttribute("aria-keyshortcuts", "Alt+ArrowDown F4");
     this.#trigger.setAttribute("aria-label", `Open calendar for ${label}`);

@@ -1,5 +1,6 @@
-// Generated from src/tags.wc.tsx by npm run compile:components (sha256: 7475afe9ba93095626b09dc9a233f8044bb65d81648568f5a1cafce142d1b18e).
+// Generated from src/tags.wc.tsx by npm run compile:components (sha256: 790047c3916974fcb78fb94a644e30ef6e2ec3eefbec63dbcb7904fdb94449a8).
 import { K as __naosKernel, connect as __naosConnect, findHydrationMarker as __naosFindHydrationMarker, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, attrChanged as __naosAttrChanged, defineProps as __naosDefineProps, hostApi as __naosHostApi, shouldUpdate as __naosShouldUpdate, runEffect as __naosRunEffect, listen as __naosListen, reconcileKeyed as __naosReconcileKeyed, setAttr as __naosSetAttr, flushSync as __naosFlushSync, markAllDirty as __naosMarkAllDirty, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
+import { presentValidity } from "./naos-form.js";
 import {
   addRemoveIcons,
   commitDraft,
@@ -123,10 +124,9 @@ var TagsElement = class extends (globalThis.HTMLElement ?? class {
   }
   #validateForm() {
     const { value, name, disabled, required, readOnly, form, host } = this.#createBindings();
-    const __naosAnchor = ((internals) => {
-      tagField(host().element)[validateTags](internals, required, disabled);
-    })(this.#internals);
+    const __naosAnchor = ((internals) => tagField(host().element)[validateTags](internals, required, disabled))(this.#internals);
     if (this.#customError) this.#internals.setValidity({ customError: true }, this.#customError, __naosAnchor?.nodeType === 1 ? __naosAnchor : void 0);
+    (() => tagField(host().element)[presentValidity]())(this.#internals);
   }
   formResetCallback() {
     const { value, name, disabled, required, readOnly, form, host } = this.#createBindings();

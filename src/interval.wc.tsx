@@ -1,5 +1,13 @@
 import { formControl, host } from "@naos-ui/core";
-import { formField, submitValue, saveState, validateField, resetField, restoreField } from "./naos-form.js";
+import {
+  formField,
+  presentValidity,
+  submitValue,
+  saveState,
+  validateField,
+  resetField,
+  restoreField,
+} from "./naos-form.js";
 import { hostStyles, inputStyles } from "./styles.js";
 import { intervalStyle } from "./interval-style.js";
 
@@ -9,9 +17,8 @@ export function Interval() {
   const form = formControl({
     value: () => formField(host().element)[submitValue](),
     state: () => formField(host().element)[saveState](),
-    validate: (internals) => {
-      formField(host().element)[validateField](internals);
-    },
+    validate: (internals) => formField(host().element)[validateField](internals),
+    afterValidate: (internals) => formField(host().element)[presentValidity](internals),
     reset: () => {
       formField(host().element)[resetField]();
     },

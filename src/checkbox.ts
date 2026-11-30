@@ -1,6 +1,6 @@
 import CheckboxElement from "./checkbox.generated.js";
 import { prepareShadow } from "./naos.js";
-import { formHandle, validateField, resetField, restoreField } from "./naos-form.js";
+import { formHandle, presentValidity, validateField, resetField, restoreField } from "./naos-form.js";
 import { checkbox } from "@ui-sdk/core/checkbox";
 import { LabelContext, fieldLabel, referencedText } from "./field-label.js";
 import { upgradeProperties } from "./upgrade.js";
@@ -30,7 +30,6 @@ export class HPlusCheckbox extends CheckboxElement {
   #indeterminate = false;
   #dirty = false;
   #formDisabled = false;
-  #error = "";
   #labelContext = new LabelContext(this, () => this.#render());
   constructor() {
     super();
@@ -145,31 +144,6 @@ export class HPlusCheckbox extends CheckboxElement {
   set readOnly(value: boolean) {
     this.toggleAttribute("readonly", Boolean(value));
   }
-  get form(): HTMLFormElement | null {
-    return this.#internals.form;
-  }
-  get labels(): NodeList {
-    return this.#internals.labels;
-  }
-  get validity(): ValidityState {
-    return this.#internals.validity;
-  }
-  get validationMessage(): string {
-    return this.#internals.validationMessage;
-  }
-  get willValidate(): boolean {
-    return this.#internals.willValidate;
-  }
-  checkValidity(): boolean {
-    return this.#internals.checkValidity();
-  }
-  reportValidity(): boolean {
-    return this.#internals.reportValidity();
-  }
-  setCustomValidity(message: string): void {
-    this.#error = String(message);
-    this.#sync();
-  }
   override focus(options?: FocusOptions): void {
     this.#input.focus(options);
   }
@@ -203,12 +177,14 @@ export class HPlusCheckbox extends CheckboxElement {
   get #state(): boolean | "indeterminate" {
     return this.#indeterminate ? "indeterminate" : this.#checked;
   }
-  [validateField](internals: ElementInternals): void {
-    internals.setValidity(
-      this.#error ? { customError: true } : this.required && !this.#checked ? { valueMissing: true } : {},
-      this.#error || (this.required && !this.#checked ? "Select this option to continue." : ""),
-      this.#input,
-    );
+  [presentValidity](): void {
+    this.#input.setAttribute("aria-invalid", String(visiblyInvalid(this)));
+  }
+  [validateField](internals: ElementInternals): HTMLElement | undefined {
+    if (this.required && !this.#checked)
+      internals.setValidity({ valueMissing: true }, "Select this option to continue.", this.#input);
+    else internals.setValidity({});
+    return this.#input;
   }
   #sync(): void {
     formHandle(this).sync();
@@ -224,7 +200,6 @@ export class HPlusCheckbox extends CheckboxElement {
   #render(): void {
     this.#input.disabled = this.#disabled;
     this.#input.setAttribute("aria-readonly", String(this.readOnly));
-    this.#input.setAttribute("aria-invalid", String(visiblyInvalid(this)));
     this.#root.querySelector("label")!.toggleAttribute("data-disabled", this.#disabled);
     this.#root.querySelector<HTMLElement>("[part=control]")!.dataset.state = this.#indeterminate
       ? "indeterminate"

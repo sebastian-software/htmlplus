@@ -1,3 +1,4 @@
+import { presentValidity } from "./naos-form.js";
 import { effect, For, formControl, host } from "@naos-ui/core";
 import {
   addRemoveIcons,
@@ -26,9 +27,8 @@ export function Tags({ value = [], name = "", disabled = false, required = false
   const form = formControl({
     value: () => tagEntries(name, value),
     state: () => JSON.stringify(value),
-    validate: (internals) => {
-      tagField(host().element)[validateTags](internals, required, disabled);
-    },
+    validate: (internals) => tagField(host().element)[validateTags](internals, required, disabled),
+    afterValidate: () => tagField(host().element)[presentValidity](),
     reset: () => {
       tagField(host().element)[resetTags]();
     },

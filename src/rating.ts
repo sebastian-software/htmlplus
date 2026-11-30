@@ -1,6 +1,6 @@
 import RatingElement from "./rating.generated.js";
 import { prepareShadow } from "./naos.js";
-import { formHandle, validateField, resetField, restoreField } from "./naos-form.js";
+import { formHandle, presentValidity, validateField, resetField, restoreField } from "./naos-form.js";
 import { SdkParts } from "./sdk-parts.js";
 import { rating } from "@ui-sdk/core/rating";
 import { interactionId } from "./interaction.js";
@@ -35,7 +35,6 @@ export class HPlusRating extends RatingElement {
   #value: number | null = null;
   #dirty = false;
   #formDisabled = false;
-  #customError = "";
   #labelContext = new LabelContext(this, () => this.#render());
 
   constructor() {
@@ -136,31 +135,6 @@ export class HPlusRating extends RatingElement {
   set required(value: boolean) {
     this.toggleAttribute("required", Boolean(value));
   }
-  get form(): HTMLFormElement | null {
-    return this.#internals.form;
-  }
-  get labels(): NodeList {
-    return this.#internals.labels;
-  }
-  get validity(): ValidityState {
-    return this.#internals.validity;
-  }
-  get validationMessage(): string {
-    return this.#internals.validationMessage;
-  }
-  get willValidate(): boolean {
-    return this.#internals.willValidate;
-  }
-  checkValidity(): boolean {
-    return this.#internals.checkValidity();
-  }
-  reportValidity(): boolean {
-    return this.#internals.reportValidity();
-  }
-  setCustomValidity(message: string): void {
-    this.#customError = String(message);
-    this.#sync();
-  }
   override focus(options?: FocusOptions): void {
     if (!this.#disabled) this.#items[(this.#value ?? 1) - 1]?.focus(options);
   }
@@ -224,11 +198,14 @@ export class HPlusRating extends RatingElement {
     for (const item of this.#items.splice(this.count)) item.remove();
     if (removedFocus) queueMicrotask(() => this.focus());
   }
-  [validateField](internals: ElementInternals): void {
-    if (this.#customError) internals.setValidity({ customError: true }, this.#customError, this.#items[0]);
-    else if (this.required && this.#value === null)
+  [presentValidity](): void {
+    this.#control.setAttribute("aria-invalid", String(visiblyInvalid(this)));
+  }
+  [validateField](internals: ElementInternals): HTMLElement | undefined {
+    if (this.required && this.#value === null)
       internals.setValidity({ valueMissing: true }, "Choose a rating to continue.", this.#items[0]);
     else internals.setValidity({});
+    return this.#items[0];
   }
   #sync(): void {
     formHandle(this).sync();
@@ -247,7 +224,6 @@ export class HPlusRating extends RatingElement {
     this.#label.id = `${this.#id}-label`;
     this.#control.setAttribute("aria-labelledby", this.#label.id);
     this.#label.textContent = fieldLabel(this, this.labels, "Rating");
-    this.#control.setAttribute("aria-invalid", String(visiblyInvalid(this)));
     this.#control.setAttribute("aria-required", String(this.required));
     const description = referencedText(this, "aria-describedby");
     if (description) this.#control.setAttribute("aria-description", description);

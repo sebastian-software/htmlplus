@@ -1,6 +1,14 @@
-// Generated from src/slider.wc.tsx by npm run compile:components (sha256: 34354446051ff306bbf2b63bd4b1b8b46b34e32478531c5ce568ca4fb96c921a).
+// Generated from src/slider.wc.tsx by npm run compile:components (sha256: d354dd8ed52354695156f0ca19de2ce5e3dbb42683aa6b8ab5557c6b72ef33f6).
 import { K as __naosKernel, connect as __naosConnect, findHydrationMarker as __naosFindHydrationMarker, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, hostApi as __naosHostApi, shouldUpdate as __naosShouldUpdate, setAttr as __naosSetAttr, flushSync as __naosFlushSync, markAllDirty as __naosMarkAllDirty, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
-import { formField, submitValue, saveState, validateField, resetField, restoreField } from "./naos-form.js";
+import {
+  formField,
+  presentValidity,
+  submitValue,
+  saveState,
+  validateField,
+  resetField,
+  restoreField
+} from "./naos-form.js";
 import { sliderStyle } from "./slider-style.js";
 var __naosComponentStyles = __naosLazySheet([sliderStyle]);
 var __naosComponentSpec = {
@@ -80,10 +88,9 @@ var SliderElement = class extends (globalThis.HTMLElement ?? class {
   }
   #validateForm() {
     const { form, host } = this.#createBindings();
-    const __naosAnchor = ((internals) => {
-      formField(host().element)[validateField](internals);
-    })(this.#internals);
+    const __naosAnchor = ((internals) => formField(host().element)[validateField](internals))(this.#internals);
     if (this.#customError) this.#internals.setValidity({ customError: true }, this.#customError, __naosAnchor?.nodeType === 1 ? __naosAnchor : void 0);
+    ((internals) => formField(host().element)[presentValidity](internals))(this.#internals);
   }
   formResetCallback() {
     const { form, host } = this.#createBindings();

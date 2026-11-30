@@ -1,6 +1,14 @@
 import SliderElement from "./slider.generated.js";
 import { prepareShadow } from "./naos.js";
-import { formHandle, submitValue, saveState, validateField, resetField, restoreField } from "./naos-form.js";
+import {
+  formHandle,
+  presentValidity,
+  submitValue,
+  saveState,
+  validateField,
+  resetField,
+  restoreField,
+} from "./naos-form.js";
 import { SdkParts } from "./sdk-parts.js";
 import { slider } from "@ui-sdk/core/slider";
 import { interactionId } from "./interaction.js";
@@ -33,7 +41,6 @@ class SliderControl extends SliderElement {
     "aria-labelledby",
     "aria-describedby",
   ];
-  #internals = formHandle(this).internals;
   #root = prepareShadow(this);
   #container: HTMLElement;
   #control: HTMLElement;
@@ -48,7 +55,6 @@ class SliderControl extends SliderElement {
   #dirty = false;
   #rangeMode: boolean;
   #formDisabled = false;
-  #customError = "";
   #pendingChange = false;
   #labelContext = new LabelContext(this, () => this.#render());
   #directionContext = new DirectionContext(this, () => this.#sync());
@@ -218,31 +224,6 @@ class SliderControl extends SliderElement {
   set orientation(value: "horizontal" | "vertical") {
     this.setAttribute("orientation", value);
   }
-  get form(): HTMLFormElement | null {
-    return this.#internals.form;
-  }
-  get labels(): NodeList {
-    return this.#internals.labels;
-  }
-  get validity(): ValidityState {
-    return this.#internals.validity;
-  }
-  get validationMessage(): string {
-    return this.#internals.validationMessage;
-  }
-  get willValidate(): boolean {
-    return this.#internals.willValidate;
-  }
-  checkValidity(): boolean {
-    return this.#internals.checkValidity();
-  }
-  reportValidity(): boolean {
-    return this.#internals.reportValidity();
-  }
-  setCustomValidity(message: string): void {
-    this.#customError = String(message);
-    this.#sync();
-  }
   override focus(options?: FocusOptions): void {
     if (!this.#disabled) this.#thumbs[0]!.focus(options);
   }
@@ -325,9 +306,13 @@ class SliderControl extends SliderElement {
   [saveState](): string {
     return JSON.stringify(this.#values);
   }
-  [validateField](internals: ElementInternals): void {
-    const error = this.#customError || numericBounds(this).error;
+  [presentValidity](): void {
+    for (const thumb of this.#thumbs) thumb.setAttribute("aria-invalid", String(visiblyInvalid(this)));
+  }
+  [validateField](internals: ElementInternals): HTMLElement | undefined {
+    const error = numericBounds(this).error;
     internals.setValidity(error ? { customError: true } : {}, error, this.#thumbs[0]);
+    return this.#thumbs[0];
   }
   #sync(): void {
     formHandle(this).sync();
@@ -359,7 +344,6 @@ class SliderControl extends SliderElement {
           ? `${label}: ${this.getAttribute(index ? "upper-label" : "lower-label") || (index ? "Maximum" : "Minimum")}`
           : label,
       );
-      thumb.setAttribute("aria-invalid", String(visiblyInvalid(this)));
       thumb.setAttribute("aria-readonly", String(this.readOnly));
       const description = referencedText(this, "aria-describedby");
       if (description) thumb.setAttribute("aria-description", description);

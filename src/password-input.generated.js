@@ -1,6 +1,6 @@
-// Generated from src/password-input.wc.tsx by npm run compile:components (sha256: ed294991f1d0557318c58516106bfa1484e0323c19984c2274a5658c8450b7e3).
+// Generated from src/password-input.wc.tsx by npm run compile:components (sha256: 1d7ba18e695f07c38b1cb180a20e2f9ebb6d83f23902e59d1a906c88feb6a44a).
 import { K as __naosKernel, connect as __naosConnect, findHydrationMarker as __naosFindHydrationMarker, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, hostApi as __naosHostApi, shouldUpdate as __naosShouldUpdate, flushSync as __naosFlushSync, markAllDirty as __naosMarkAllDirty, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
-import { formField, saveState, validateField, resetField, restoreField } from "./naos-form.js";
+import { formField, presentValidity, saveState, validateField, resetField, restoreField } from "./naos-form.js";
 import { hostStyles, inputStyles } from "./styles.js";
 import { compoundStyle } from "./compound-style.js";
 var __naosComponentStyles = __naosLazySheet([hostStyles, inputStyles, compoundStyle]);
@@ -83,10 +83,9 @@ var PasswordEditorElement = class extends (globalThis.HTMLElement ?? class {
   }
   #validateForm() {
     const { form, host } = this.#createBindings();
-    const __naosAnchor = ((internals) => {
-      formField(host().element)[validateField](internals);
-    })(this.#internals);
+    const __naosAnchor = ((internals) => formField(host().element)[validateField](internals))(this.#internals);
     if (this.#customError) this.#internals.setValidity({ customError: true }, this.#customError, __naosAnchor?.nodeType === 1 ? __naosAnchor : void 0);
+    ((internals) => formField(host().element)[presentValidity](internals))(this.#internals);
   }
   formResetCallback() {
     const { form, host } = this.#createBindings();

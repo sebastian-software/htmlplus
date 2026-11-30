@@ -1,5 +1,13 @@
 import { formControl, host } from "@naos-ui/core";
-import { formField, submitValue, saveState, validateField, resetField, restoreField } from "./naos-form.js";
+import {
+  formField,
+  presentValidity,
+  submitValue,
+  saveState,
+  validateField,
+  resetField,
+  restoreField,
+} from "./naos-form.js";
 import { calendarStyle, dateRangeStyle } from "./calendar-style.js";
 import { toggleCalendar } from "./calendar.js";
 export const options = { define: false, delegatesFocus: true, styles: [calendarStyle, dateRangeStyle] };
@@ -8,9 +16,8 @@ export function DateRangePicker() {
   const form = formControl({
     value: () => formField(host().element)[submitValue](),
     state: () => formField(host().element)[saveState](),
-    validate: (internals) => {
-      formField(host().element)[validateField](internals);
-    },
+    validate: (internals) => formField(host().element)[validateField](internals),
+    afterValidate: (internals) => formField(host().element)[presentValidity](internals),
     reset: () => {
       formField(host().element)[resetField]();
     },

@@ -1,6 +1,6 @@
-// Generated from src/rating.wc.tsx by npm run compile:components (sha256: bb20bc6eb6e68a243259fdfa61daf725d5ce22c5576bdb096e6daeec475d5f10).
+// Generated from src/rating.wc.tsx by npm run compile:components (sha256: 456b76086f7ec247bb0bea8edd4f5d1bf4bacb350e12f6a3e429752050fa0896).
 import { K as __naosKernel, connect as __naosConnect, findHydrationMarker as __naosFindHydrationMarker, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, hostApi as __naosHostApi, shouldUpdate as __naosShouldUpdate, flushSync as __naosFlushSync, markAllDirty as __naosMarkAllDirty, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
-import { formField, validateField, resetField, restoreField } from "./naos-form.js";
+import { formField, presentValidity, validateField, resetField, restoreField } from "./naos-form.js";
 import { ratingStyle } from "./rating-style.js";
 var __naosComponentStyles = __naosLazySheet([ratingStyle]);
 var __naosComponentSpec = {
@@ -93,10 +93,9 @@ var RatingElement = class extends (globalThis.HTMLElement ?? class {
   }
   #validateForm() {
     const { form, host } = this.#createBindings();
-    const __naosAnchor = ((internals) => {
-      formField(host().element)[validateField](internals);
-    })(this.#internals);
+    const __naosAnchor = ((internals) => formField(host().element)[validateField](internals))(this.#internals);
     if (this.#customError) this.#internals.setValidity({ customError: true }, this.#customError, __naosAnchor?.nodeType === 1 ? __naosAnchor : void 0);
+    ((internals) => formField(host().element)[presentValidity](internals))(this.#internals);
   }
   formResetCallback() {
     const { form, host } = this.#createBindings();

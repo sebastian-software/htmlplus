@@ -1,5 +1,13 @@
 import IntervalView from "./interval.generated.js";
-import { formHandle, submitValue, saveState, validateField, resetField, restoreField } from "./naos-form.js";
+import {
+  formHandle,
+  presentValidity,
+  submitValue,
+  saveState,
+  validateField,
+  resetField,
+  restoreField,
+} from "./naos-form.js";
 import { prepareShadow } from "./naos.js";
 import { LabelContext, fieldLabel, referencedText } from "./field-label.js";
 import { upgradeProperties } from "./upgrade.js";
@@ -40,7 +48,6 @@ export class HPlusInterval extends IntervalView {
   #inputs: [HTMLInputElement, HTMLInputElement];
   #dirty = false;
   #formDisabled = false;
-  #customError = "";
   #labelContext = new LabelContext(this, () => this.#sync());
 
   constructor() {
@@ -122,31 +129,6 @@ export class HPlusInterval extends IntervalView {
   set readOnly(value: boolean) {
     this.toggleAttribute("readonly", Boolean(value));
   }
-  get form(): HTMLFormElement | null {
-    return this.#internals.form;
-  }
-  get labels(): NodeList {
-    return this.#internals.labels;
-  }
-  get validity(): ValidityState {
-    return this.#internals.validity;
-  }
-  get validationMessage(): string {
-    return this.#internals.validationMessage;
-  }
-  get willValidate(): boolean {
-    return this.#internals.willValidate;
-  }
-  checkValidity(): boolean {
-    return this.#internals.checkValidity();
-  }
-  reportValidity(): boolean {
-    return this.#internals.reportValidity();
-  }
-  setCustomValidity(message: string): void {
-    this.#customError = String(message);
-    this.#sync();
-  }
   override focus(options?: FocusOptions): void {
     this.#inputs[0].focus(options);
   }
@@ -195,7 +177,11 @@ export class HPlusInterval extends IntervalView {
   [saveState](): string {
     return JSON.stringify(this.#inputs.map((input) => input.value));
   }
-  [validateField](internals: ElementInternals): void {
+  [presentValidity](internals: ElementInternals): void {
+    if (this.readOnly) internals.setValidity({});
+    for (const input of this.#inputs) input.setAttribute("aria-invalid", String(visiblyInvalid(this)));
+  }
+  [validateField](internals: ElementInternals): HTMLElement | undefined {
     const label = fieldLabel(this, this.labels, "Interval"),
       description = referencedText(this, "aria-describedby");
     this.#internals.ariaLabel = label;
@@ -228,15 +214,7 @@ export class HPlusInterval extends IntervalView {
       message = "The lower boundary must not exceed the upper boundary.";
       anchor = this.#inputs[1];
     }
-    if (this.#customError) {
-      flags = { customError: true };
-      message = this.#customError;
-    }
-    if (this.readOnly) {
-      flags = {};
-      message = "";
-    }
     internals.setValidity(flags, message, anchor);
-    for (const input of this.#inputs) input.setAttribute("aria-invalid", String(visiblyInvalid(this)));
+    return anchor;
   }
 }

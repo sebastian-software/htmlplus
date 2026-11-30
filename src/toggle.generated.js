@@ -1,6 +1,6 @@
-// Generated from src/toggle.wc.tsx by npm run compile:components (sha256: 56ed3ecd4680c895ba46ad26cca5e58e12db9fa34f031f72ea362d757bffd16a).
+// Generated from src/toggle.wc.tsx by npm run compile:components (sha256: 3a1ba971adcb9e6b71897bbaf4a80e3501df290347b29a1b6b8d3d4c93627200).
 import { K as __naosKernel, connect as __naosConnect, findHydrationMarker as __naosFindHydrationMarker, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, hostApi as __naosHostApi, shouldUpdate as __naosShouldUpdate, flushSync as __naosFlushSync, markAllDirty as __naosMarkAllDirty, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
-import { formField, validateField, resetField } from "./naos-form.js";
+import { formField, presentValidity, validateField, resetField } from "./naos-form.js";
 import { toggleStyle } from "./toggle-style.js";
 var __naosComponentStyles = __naosLazySheet([toggleStyle]);
 var __naosComponentSpec = {
@@ -83,10 +83,9 @@ var ToggleElement = class extends (globalThis.HTMLElement ?? class {
   }
   #validateForm() {
     const { form, host } = this.#createBindings();
-    const __naosAnchor = ((internals) => {
-      formField(host().element)[validateField](internals);
-    })(this.#internals);
+    const __naosAnchor = ((internals) => formField(host().element)[validateField](internals))(this.#internals);
     if (this.#customError) this.#internals.setValidity({ customError: true }, this.#customError, __naosAnchor?.nodeType === 1 ? __naosAnchor : void 0);
+    ((internals) => formField(host().element)[presentValidity](internals))(this.#internals);
   }
   formResetCallback() {
     const { form, host } = this.#createBindings();

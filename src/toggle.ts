@@ -1,6 +1,6 @@
 import ToggleElement from "./toggle.generated.js";
 import { prepareShadow } from "./naos.js";
-import { formHandle, validateField, resetField } from "./naos-form.js";
+import { formHandle, presentValidity, validateField, resetField } from "./naos-form.js";
 import { interactionId } from "./interaction.js";
 import { toggle } from "@ui-sdk/core/toggle";
 import { LabelContext, fieldLabel, referencedText } from "./field-label.js";
@@ -25,7 +25,6 @@ export class HPlusToggle extends ToggleElement {
   #pressed = false;
   #dirty = false;
   #formDisabled = false;
-  #customError = "";
   #labelContext = new LabelContext(this, () => this.#render());
 
   constructor() {
@@ -111,31 +110,6 @@ export class HPlusToggle extends ToggleElement {
   set required(value: boolean) {
     this.toggleAttribute("required", Boolean(value));
   }
-  get form(): HTMLFormElement | null {
-    return this.#internals.form;
-  }
-  get labels(): NodeList {
-    return this.#internals.labels;
-  }
-  get validity(): ValidityState {
-    return this.#internals.validity;
-  }
-  get validationMessage(): string {
-    return this.#internals.validationMessage;
-  }
-  get willValidate(): boolean {
-    return this.#internals.willValidate;
-  }
-  checkValidity(): boolean {
-    return this.#internals.checkValidity();
-  }
-  reportValidity(): boolean {
-    return this.#internals.reportValidity();
-  }
-  setCustomValidity(message: string): void {
-    this.#customError = String(message);
-    this.#sync();
-  }
   override focus(options?: FocusOptions): void {
     this.#button.focus(options);
   }
@@ -154,11 +128,14 @@ export class HPlusToggle extends ToggleElement {
   get #disabled(): boolean {
     return this.disabled || this.#formDisabled;
   }
-  [validateField](internals: ElementInternals): void {
-    if (this.#customError) internals.setValidity({ customError: true }, this.#customError, this.#button);
-    else if (this.required && !this.#pressed)
+  [presentValidity](): void {
+    this.#button.setAttribute("aria-invalid", String(visiblyInvalid(this)));
+  }
+  [validateField](internals: ElementInternals): HTMLElement | undefined {
+    if (this.required && !this.#pressed)
       internals.setValidity({ valueMissing: true }, "Select this option to continue.", this.#button);
     else internals.setValidity({});
+    return this.#button;
   }
   #sync(): void {
     formHandle(this).sync();
@@ -178,6 +155,5 @@ export class HPlusToggle extends ToggleElement {
     const description = referencedText(this, "aria-describedby");
     if (description) this.#button.setAttribute("aria-description", description);
     else this.#button.removeAttribute("aria-description");
-    this.#button.setAttribute("aria-invalid", String(visiblyInvalid(this)));
   }
 }

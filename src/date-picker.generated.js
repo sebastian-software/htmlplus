@@ -1,6 +1,14 @@
-// Generated from src/date-picker.wc.tsx by npm run compile:components (sha256: 284776c58c35602daf77fce8efb2532bd92665e89b061e4ca58154dc88d2cef1).
+// Generated from src/date-picker.wc.tsx by npm run compile:components (sha256: 825b4b0577a1f4e82879a3767a0db100e94501f6f67db12fd13f1262dc0ae7a3).
 import { K as __naosKernel, connect as __naosConnect, findHydrationMarker as __naosFindHydrationMarker, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, hostApi as __naosHostApi, shouldUpdate as __naosShouldUpdate, listen as __naosListen, flushSync as __naosFlushSync, markAllDirty as __naosMarkAllDirty, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
-import { formField, submitValue, saveState, validateField, resetField, restoreField } from "./naos-form.js";
+import {
+  formField,
+  presentValidity,
+  submitValue,
+  saveState,
+  validateField,
+  resetField,
+  restoreField
+} from "./naos-form.js";
 import { calendarStyle } from "./calendar-style.js";
 import { toggleCalendar } from "./calendar.js";
 var __naosComponentStyles = __naosLazySheet([calendarStyle]);
@@ -97,10 +105,9 @@ var DatePickerElement = class extends (globalThis.HTMLElement ?? class {
   }
   #validateForm() {
     const { form, host } = this.#createBindings();
-    const __naosAnchor = ((internals) => {
-      formField(host().element)[validateField](internals);
-    })(this.#internals);
+    const __naosAnchor = ((internals) => formField(host().element)[validateField](internals))(this.#internals);
     if (this.#customError) this.#internals.setValidity({ customError: true }, this.#customError, __naosAnchor?.nodeType === 1 ? __naosAnchor : void 0);
+    ((internals) => formField(host().element)[presentValidity](internals))(this.#internals);
   }
   formResetCallback() {
     const { form, host } = this.#createBindings();

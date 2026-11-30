@@ -76,6 +76,61 @@ for (const tag of ["hplus-switch", "hplus-select", "hplus-combobox"]) {
   });
 }
 
+test("read-only text and interval fields retain the custom message until editing resumes", async ({ page }) => {
+  await load(
+    page,
+    "<form><hplus-number-input required></hplus-number-input><hplus-interval required></hplus-interval></form>",
+  );
+  for (const tag of ["hplus-number-input", "hplus-interval"]) {
+    const field = page.locator(tag);
+    const states = await field.evaluate((host) => {
+      const snapshot = () => [host.validity.customError, host.validity.valueMissing, host.validationMessage];
+      host.setCustomValidity("Review the value.");
+      host.readOnly = true;
+      host.form.reset();
+      const readOnly = snapshot();
+      host.readOnly = false;
+      const editable = snapshot();
+      host.setCustomValidity("");
+      return { readOnly, editable, missing: host.validity.valueMissing };
+    });
+    expect(states, tag).toEqual({
+      readOnly: [false, false, ""],
+      editable: [true, false, "Review the value."],
+      missing: true,
+    });
+  }
+});
+
+test("date range and interval report validity on the corresponding editor after reset", async ({ page }) => {
+  await load(
+    page,
+    `<form><hplus-date-range-picker value='["2028-02-28",null]'></hplus-date-range-picker><hplus-interval value="[5,2]"></hplus-interval></form>`,
+  );
+  for (const [tag, customAnchor] of [
+    ["hplus-date-range-picker", 0],
+    ["hplus-interval", 1],
+  ]) {
+    const field = page.locator(tag);
+    const inputs = field.locator("input");
+    await field.evaluate((host) => {
+      host.setCustomValidity("Review the range.");
+      host.form.reset();
+      host.reportValidity();
+    });
+    await expect(inputs.nth(customAnchor)).toBeFocused();
+    await expect(inputs.first()).toHaveAttribute("aria-invalid", "true");
+    const result = await field.evaluate((host) => {
+      host.shadowRoot.activeElement.blur();
+      host.setCustomValidity("");
+      return [host.reportValidity(), host.validationMessage];
+    });
+    expect(result[0]).toBe(false);
+    expect(result[1]).not.toBe("Review the range.");
+    await expect(inputs.nth(1)).toBeFocused();
+  }
+});
+
 test.describe("implicit submission", () => {
   for (const external of [false, true]) {
     test(`Enter activates the first image submitter${external ? " outside the form" : ""}`, async ({ page }) => {

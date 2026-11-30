@@ -1,6 +1,6 @@
-// Generated from src/otp.wc.tsx by npm run compile:components (sha256: 885c749b273228f9104ffa3141d4e62f14b39127c4d2b7df4d19b7289b259716).
+// Generated from src/otp.wc.tsx by npm run compile:components (sha256: 1b1281ce1be94f32fd7067c74347aaf46d1b5e123c5b835fb49974accfd10bc5).
 import { K as __naosKernel, connect as __naosConnect, findHydrationMarker as __naosFindHydrationMarker, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, hostApi as __naosHostApi, shouldUpdate as __naosShouldUpdate, flushSync as __naosFlushSync, markAllDirty as __naosMarkAllDirty, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
-import { formField, saveState, validateField, resetField, restoreField } from "./naos-form.js";
+import { formField, presentValidity, saveState, validateField, resetField, restoreField } from "./naos-form.js";
 import { hostStyles, inputStyles } from "./styles.js";
 import { otpStyle } from "./otp-style.js";
 var __naosComponentStyles = __naosLazySheet([hostStyles, inputStyles, otpStyle]);
@@ -79,10 +79,9 @@ var OtpEditorElement = class extends (globalThis.HTMLElement ?? class {
   }
   #validateForm() {
     const { form, host } = this.#createBindings();
-    const __naosAnchor = ((internals) => {
-      formField(host().element)[validateField](internals);
-    })(this.#internals);
+    const __naosAnchor = ((internals) => formField(host().element)[validateField](internals))(this.#internals);
     if (this.#customError) this.#internals.setValidity({ customError: true }, this.#customError, __naosAnchor?.nodeType === 1 ? __naosAnchor : void 0);
+    ((internals) => formField(host().element)[presentValidity](internals))(this.#internals);
   }
   formResetCallback() {
     const { form, host } = this.#createBindings();
