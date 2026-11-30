@@ -1,6 +1,6 @@
-// Generated from src/switch.wc.tsx by npm run compile:components (sha256: 2ac6dd05c1cd59898c7f97607ee2446f7263fc8c8af0f5f5e57c0dc3acca6762).
-import { K as __naosKernel, connect as __naosConnect, findHydrationMarker as __naosFindHydrationMarker, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, hostApi as __naosHostApi, shouldUpdate as __naosShouldUpdate, flushSync as __naosFlushSync, markAllDirty as __naosMarkAllDirty, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
-import { formField, resetField } from "./naos-form.js";
+// Generated from src/switch.wc.tsx by npm run compile:components (sha256: f7e40b79dbb32e7074cc9ceff0bbf6ff2adcea1c4a4a17f2f3ab5d02b7aa86f7).
+import { K as __naosKernel, connect as __naosConnect, findHydrationMarker as __naosFindHydrationMarker, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, attrChanged as __naosAttrChanged, hostApi as __naosHostApi, shouldUpdate as __naosShouldUpdate, flushSync as __naosFlushSync, markAllDirty as __naosMarkAllDirty, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
+import { presentValidity } from "./naos-form.js";
 import { switchStyle } from "./switch-style.js";
 var __naosComponentStyles = __naosLazySheet([switchStyle]);
 var __naosComponentSpec = {
@@ -13,7 +13,11 @@ var __naosComponentSpec = {
 var SwitchElement = class extends (globalThis.HTMLElement ?? class {
 }) {
   static formAssociated = true;
+  static get observedAttributes() {
+    return ["checked"];
+  }
   #root;
+  #currentValue;
   #customError = "";
   #internals;
   #formDisabled = false;
@@ -22,7 +26,17 @@ var SwitchElement = class extends (globalThis.HTMLElement ?? class {
   constructor() {
     super();
     this.#internals = this.attachInternals();
-    this[Symbol.for("naos.formControl")] = { formAssociated: true, internals: this.#internals, sync: () => this.#syncFormValue(null) };
+    this[Symbol.for("naos.formControl")] = { formAssociated: true, internals: this.#internals, sync: () => this.#syncFormValue(null), isValueDirty: () => this.#currentValue !== void 0 };
+    if (Object.hasOwn(this, "defaultChecked")) {
+      const value = this.defaultChecked;
+      delete this.defaultChecked;
+      this.toggleAttribute("checked", Boolean(value));
+    }
+    if (Object.hasOwn(this, "checked")) {
+      const value = this.checked;
+      delete this.checked;
+      this.#currentValue = Boolean(value);
+    }
     const kernel = __naosCreateKernel(this, {
       ...__naosComponentSpec,
       mount: () => this.#mount(),
@@ -37,6 +51,34 @@ var SwitchElement = class extends (globalThis.HTMLElement ?? class {
   }
   disconnectedCallback() {
     __naosDisconnect(this[__naosKernel]);
+  }
+  attributeChangedCallback(name, oldValue, newValue) {
+    if (name === "checked") {
+      if (oldValue !== newValue && this.#currentValue === void 0) this.#syncModel();
+      return;
+    }
+    __naosAttrChanged(this[__naosKernel], name, oldValue, newValue);
+  }
+  get defaultChecked() {
+    return this.hasAttribute("checked");
+  }
+  set defaultChecked(value) {
+    this.toggleAttribute("checked", Boolean(value));
+  }
+  get checked() {
+    return this.#currentValue ?? this.defaultChecked;
+  }
+  set checked(value) {
+    const next = Boolean(value);
+    if (next === this.#currentValue) return;
+    this.#currentValue = next;
+    this.#syncModel();
+  }
+  #syncModel() {
+    const kernel = this[__naosKernel];
+    __naosMarkAllDirty(kernel);
+    if (kernel.mounted) __naosFlushSync(kernel);
+    else this.#syncFormValue(null);
   }
   get form() {
     return this.#internals.form;
@@ -87,14 +129,15 @@ var SwitchElement = class extends (globalThis.HTMLElement ?? class {
       else internals.setValidity({});
     })(this.#internals);
     if (this.#customError) this.#internals.setValidity({ customError: true }, this.#customError, __naosAnchor?.nodeType === 1 ? __naosAnchor : void 0);
+    (() => host().element[presentValidity]())(this.#internals);
   }
   formResetCallback() {
+    this.#currentValue = void 0;
     const { form, host } = this.#createBindings();
-    (() => {
-      formField(host().element)[resetField]();
-    })();
+    (() => host().element.removeAttribute("data-touched"))();
     __naosMarkAllDirty(this[__naosKernel]);
     __naosFlushSync(this[__naosKernel]);
+    if (!this[__naosKernel].mounted) this.#syncFormValue(null);
   }
   formStateRestoreCallback(__naosSavedState, __naosRestoreMode) {
     const { form, host } = this.#createBindings();

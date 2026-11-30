@@ -23,7 +23,7 @@ export function formField(element: HTMLElement): FieldModel {
 
 /** Naos owns the single ElementInternals and synchronizes it on demand, even before connection. */
 const formControlKey = Symbol.for("naos.formControl");
-type FormHandle = { internals: ElementInternals; sync(): void };
+type FormHandle = { isValueDirty?(): boolean; internals: ElementInternals; sync(): void };
 
 export function formHandle(element: HTMLElement): FormHandle {
   return (element as HTMLElement & { [formControlKey]: FormHandle })[formControlKey];

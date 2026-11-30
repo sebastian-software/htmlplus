@@ -1,5 +1,13 @@
 import { For, formControl, host, onConnected, onDisconnected, state } from "@naos-ui/core";
-import { formField, submitValue, saveState, validateField, resetField, restoreField } from "./naos-form.js";
+import {
+  formField,
+  submitValue,
+  saveState,
+  presentValidity,
+  validateField,
+  resetField,
+  restoreField,
+} from "./naos-form.js";
 import type { HPlusChoice } from "./choice.js";
 import { renderChoiceRows, type ChoiceRow } from "./choice-rows.js";
 import { choiceStyle } from "./choice-style.js";
@@ -18,11 +26,13 @@ export function Choice() {
     delete (host().element as HPlusChoice)[renderChoiceRows];
   });
   const form = formControl({
+    model: "value",
     value: () => formField(host().element)[submitValue](),
     state: () => formField(host().element)[saveState](),
     validate: (internals) => {
       return formField(host().element)[validateField](internals);
     },
+    afterValidate: () => (host().element as HPlusChoice)[presentValidity](),
     reset: () => {
       formField(host().element)[resetField]();
     },

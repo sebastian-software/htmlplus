@@ -1,7 +1,15 @@
 import { renderChoiceRows, type ChoiceRow, type InteractiveOption } from "./choice-rows.js";
 import ChoiceView from "./choice.generated.js";
 import { prepareShadow } from "./naos.js";
-import { formHandle, submitValue, saveState, validateField, resetField, restoreField } from "./naos-form.js";
+import {
+  formHandle,
+  submitValue,
+  saveState,
+  presentValidity,
+  validateField,
+  resetField,
+  restoreField,
+} from "./naos-form.js";
 import { bindLayer, createListbox, createTypeahead, definePrimitive, isTypeaheadKey } from "@ui-sdk/core";
 import { interactionId } from "./interaction.js";
 import { LabelContext, fieldLabel, referencedText } from "./field-label.js";
@@ -52,10 +60,8 @@ export abstract class HPlusChoice extends ChoiceView {
   #dismiss?: () => void;
   #announcement?: HTMLElement;
   #options: InteractiveOption[] = [];
-  #selected = "";
   #query = "";
   #filtering = false;
-  #dirty = false;
   #formDisabled = false;
   #composing = false;
   #observer = new MutationObserver(() => this.#readOptions());
@@ -126,7 +132,7 @@ export abstract class HPlusChoice extends ChoiceView {
     trackTouched(this, () => this.#sync());
   }
   protected get upgradedProperties(): readonly string[] {
-    return ["value"];
+    return [];
   }
   override connectedCallback(): void {
     this.#navigation = choiceNavigation({ id: interactionId("choice") });
@@ -158,33 +164,24 @@ export abstract class HPlusChoice extends ChoiceView {
     this.#navigation = undefined;
   }
   attributeChangedCallback(name: string): void {
-    if (name === "value" && !this.#dirty) {
-      this.#selected = this.defaultValue;
+    if (name === "value" && !formHandle(this).isValueDirty?.()) {
       this.#query = this.#selectedOption?.label ?? "";
       this.#filtering = false;
     }
     this.#sync();
   }
-  get value(): string {
+  override get value(): string {
     return this.#selectedOption?.value ?? "";
   }
-  set value(value: string) {
-    this.#dirty = true;
-    if (this.#input && isEditing(this.#input) && textValue(value) === this.value) {
-      this.#sync();
-      return;
-    }
-    this.#selected = textValue(value);
+  override set value(value: string) {
+    const next = textValue(value);
+    const keepDraft = this.#input && isEditing(this.#input) && next === this.value;
+    super.value = keepDraft ? super.value : next;
+    if (keepDraft) return;
     this.#query = this.#selectedOption?.label ?? "";
     this.#filtering = false;
     this.#close();
     this.#sync();
-  }
-  get defaultValue(): string {
-    return this.getAttribute("value") ?? "";
-  }
-  set defaultValue(value: string) {
-    this.setAttribute("value", String(value));
   }
   get name(): string {
     return this.getAttribute("name") ?? "";
@@ -216,11 +213,7 @@ export abstract class HPlusChoice extends ChoiceView {
   set placeholder(value: string) {
     this.setAttribute("placeholder", value);
   }
-  override setCustomValidity(message: string): void {
-    super.setCustomValidity(message);
-    this.#updateInvalidPresentation();
-  }
-  #updateInvalidPresentation(): void {
+  [presentValidity](): void {
     (this.#input ?? this.#trigger).setAttribute("aria-invalid", String(visiblyInvalid(this)));
   }
   override focus(options?: FocusOptions): void {
@@ -233,10 +226,9 @@ export abstract class HPlusChoice extends ChoiceView {
     return this.#query;
   }
   protected set queryText(value: string) {
-    this.#dirty = true;
     this.#query = textValue(value);
     this.#filtering = true;
-    if (this.#query !== this.#selectedOption?.label) this.#selected = "";
+    super.value = this.#query === this.#selectedOption?.label ? super.value : "";
     this.#sync();
   }
   override formDisabledCallback(disabled: boolean): void {
@@ -244,8 +236,6 @@ export abstract class HPlusChoice extends ChoiceView {
     this.#sync();
   }
   [resetField](): void {
-    this.#dirty = false;
-    this.#selected = this.defaultValue;
     this.#query = this.#selectedOption?.label ?? "";
     this.#filtering = false;
     this.#composing = false;
@@ -271,7 +261,7 @@ export abstract class HPlusChoice extends ChoiceView {
     return this.disabled || this.#formDisabled;
   }
   get #selectedOption(): Choice | undefined {
-    return enabledChoice(this.#options, this.#selected);
+    return enabledChoice(this.#options, super.value);
   }
   get #visibleOptions(): Choice[] {
     const query = this.#query.trim().toLocaleLowerCase();
@@ -317,9 +307,8 @@ export abstract class HPlusChoice extends ChoiceView {
   #choose(value: string): void {
     if (this.#disabled || this.readOnly) return;
     const before = this.value;
-    this.#selected = value;
+    super.value = value;
     this.#query = this.#selectedOption?.label ?? "";
-    this.#dirty = true;
     this.#filtering = false;
     this.#sync();
     if (this.value !== before) this.#emitCommit();
@@ -329,9 +318,8 @@ export abstract class HPlusChoice extends ChoiceView {
     if (this.#disabled || this.readOnly) return;
     const before = this.value;
     this.#query = this.#input!.value;
-    this.#selected = "";
+    super.value = "";
     this.#filtering = true;
-    this.#dirty = true;
     this.#sync();
     this.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
     if (before) this.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
@@ -454,7 +442,6 @@ export abstract class HPlusChoice extends ChoiceView {
     target.removeAttribute("aria-labelledby");
     target.setAttribute("aria-label", label);
     target.setAttribute("aria-description", referencedText(this, "aria-describedby"));
-    this.#updateInvalidPresentation();
     target.setAttribute("aria-required", String(this.required));
     target.setAttribute("aria-readonly", String(this.readOnly));
     this.#content.removeAttribute("aria-labelledby");

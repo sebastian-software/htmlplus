@@ -5,7 +5,7 @@ export class HPlusCombobox extends HPlusChoice {
     super(true);
   }
   protected override get upgradedProperties(): readonly string[] {
-    return ["value", "query"];
+    return ["query"];
   }
   get query(): string {
     return this.queryText;

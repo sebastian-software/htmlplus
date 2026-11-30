@@ -416,6 +416,33 @@ test.describe("properties assigned before upgrade", () => {
     });
   }
 
+  test("native models replay defaults and equal live writes, then follow defaults again after reset", async ({
+    page,
+  }) => {
+    await load(
+      page,
+      `<form><hplus-switch id="flag" checked name="flag"></hplus-switch><hplus-select id="pick" name="pick">${fruit}</hplus-select><hplus-combobox id="search" name="search">${fruit}</hplus-combobox></form>
+      <script>flag.defaultChecked = true; flag.checked = true; pick.defaultValue = "a"; pick.value = "a"; search.defaultValue = "a"; search.value = "a";</script>`,
+    );
+    const snapshots = await page.evaluate(() => {
+      const [flag, pick, search] = document.forms[0].elements;
+      const snapshot = () => [flag.checked, pick.value, search.value, [...new FormData(document.forms[0]).values()]];
+      flag.defaultChecked = false;
+      pick.defaultValue = search.defaultValue = "b";
+      const dirty = snapshot();
+      document.forms[0].reset();
+      const reset = snapshot();
+      flag.defaultChecked = true;
+      pick.defaultValue = search.defaultValue = "a";
+      return [dirty, reset, snapshot()];
+    });
+    expect(snapshots).toEqual([
+      [true, "a", "a", ["on", "a", "a"]],
+      [false, "b", "b", ["b", "b"]],
+      [true, "a", "a", ["on", "a", "a"]],
+    ]);
+  });
+
   test("state properties and the visible editor follow too", async ({ page }) => {
     await load(
       page,

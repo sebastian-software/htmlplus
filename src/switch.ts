@@ -1,14 +1,11 @@
 import SwitchElement from "./switch.generated.js";
 import { prepareShadow } from "./naos.js";
-import { formHandle, resetField } from "./naos-form.js";
-import { upgradeProperties } from "./upgrade.js";
+import { formHandle, presentValidity } from "./naos-form.js";
 import { trackTouched, visiblyInvalid } from "./touched.js";
 
 export class HPlusSwitch extends SwitchElement {
   static observedAttributes = ["checked", "disabled", "required", "value"];
   #internals = formHandle(this).internals;
-  #checked = false;
-  #dirty = false;
   #formDisabled = false;
 
   constructor() {
@@ -30,26 +27,10 @@ export class HPlusSwitch extends SwitchElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    upgradeProperties(this, ["checked"]);
     this.#sync();
   }
-  attributeChangedCallback(name: string): void {
-    if (name === "checked" && !this.#dirty) this.#checked = this.hasAttribute("checked");
+  attributeChangedCallback(): void {
     this.#sync();
-  }
-  get checked(): boolean {
-    return this.#checked;
-  }
-  set checked(value: boolean) {
-    this.#dirty = true;
-    this.#checked = Boolean(value);
-    this.#sync();
-  }
-  get defaultChecked(): boolean {
-    return this.hasAttribute("checked");
-  }
-  set defaultChecked(value: boolean) {
-    this.toggleAttribute("checked", Boolean(value));
   }
   get value(): string {
     return this.getAttribute("value") ?? "on";
@@ -75,32 +56,23 @@ export class HPlusSwitch extends SwitchElement {
   set required(value: boolean) {
     this.toggleAttribute("required", Boolean(value));
   }
-  override setCustomValidity(message: string): void {
-    super.setCustomValidity(message);
-    this.#internals.ariaInvalid = String(visiblyInvalid(this));
-  }
   override formDisabledCallback(disabled: boolean): void {
     this.#formDisabled = disabled;
     super.formDisabledCallback(disabled);
     this.#sync();
   }
-  [resetField](): void {
-    this.#dirty = false;
-    this.#checked = this.defaultChecked;
-    this.removeAttribute("data-touched");
-    this.#sync();
-  }
-
   get #isDisabled(): boolean {
     return this.disabled || this.#formDisabled;
   }
   #sync(): void {
     formHandle(this).sync();
-    this.#internals.ariaChecked = String(this.#checked);
+  }
+  [presentValidity](): void {
+    this.#internals.ariaChecked = String(this.checked);
     this.#internals.ariaDisabled = String(this.#isDisabled);
     this.#internals.ariaRequired = String(this.required);
     this.tabIndex = this.#isDisabled ? -1 : 0;
-    if (this.#checked) this.#internals.states.add("checked");
+    if (this.checked) this.#internals.states.add("checked");
     else this.#internals.states.delete("checked");
 
     this.#internals.ariaInvalid = String(visiblyInvalid(this));

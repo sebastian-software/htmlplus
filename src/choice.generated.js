@@ -1,6 +1,14 @@
-// Generated from src/choice.wc.tsx by npm run compile:components (sha256: 9f0946f0d7ef93c24aaba946a8b7d6faa85827ee1f5a67dbbca752cd8175466a).
-import { K as __naosKernel, connect as __naosConnect, findHydrationMarker as __naosFindHydrationMarker, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, stateAccessor as __naosStateAccessor, hostApi as __naosHostApi, shouldUpdate as __naosShouldUpdate, listen as __naosListen, createRowRef as __naosCreateRowRef, reconcileKeyed as __naosReconcileKeyed, setAttr as __naosSetAttr, flushSync as __naosFlushSync, markAllDirty as __naosMarkAllDirty, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
-import { formField, submitValue, saveState, validateField, resetField, restoreField } from "./naos-form.js";
+// Generated from src/choice.wc.tsx by npm run compile:components (sha256: f4a2b6b3eeee182a693b2870b798cedbdf3bfa484efaeca84cdd00babb4e22ab).
+import { K as __naosKernel, connect as __naosConnect, findHydrationMarker as __naosFindHydrationMarker, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, attrChanged as __naosAttrChanged, stateAccessor as __naosStateAccessor, hostApi as __naosHostApi, shouldUpdate as __naosShouldUpdate, listen as __naosListen, createRowRef as __naosCreateRowRef, reconcileKeyed as __naosReconcileKeyed, setAttr as __naosSetAttr, flushSync as __naosFlushSync, markAllDirty as __naosMarkAllDirty, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
+import {
+  formField,
+  submitValue,
+  saveState,
+  presentValidity,
+  validateField,
+  resetField,
+  restoreField
+} from "./naos-form.js";
 import { renderChoiceRows } from "./choice-rows.js";
 import { choiceStyle } from "./choice-style.js";
 var __naosComponentStyles = __naosLazySheet([choiceStyle]);
@@ -14,7 +22,11 @@ var __naosComponentSpec = {
 var ChoiceElement = class extends (globalThis.HTMLElement ?? class {
 }) {
   static formAssociated = true;
+  static get observedAttributes() {
+    return ["value"];
+  }
   #root;
+  #currentValue;
   #customError = "";
   #internals;
   #formDisabled = false;
@@ -36,7 +48,17 @@ var ChoiceElement = class extends (globalThis.HTMLElement ?? class {
   constructor() {
     super();
     this.#internals = this.attachInternals();
-    this[Symbol.for("naos.formControl")] = { formAssociated: true, internals: this.#internals, sync: () => this.#syncFormValue(null) };
+    this[Symbol.for("naos.formControl")] = { formAssociated: true, internals: this.#internals, sync: () => this.#syncFormValue(null), isValueDirty: () => this.#currentValue !== void 0 };
+    if (Object.hasOwn(this, "defaultValue")) {
+      const value = this.defaultValue;
+      delete this.defaultValue;
+      this.setAttribute("value", String(value));
+    }
+    if (Object.hasOwn(this, "value")) {
+      const value = this.value;
+      delete this.value;
+      this.#currentValue = String(value ?? "");
+    }
     const hasDeclarativeRoot = Boolean(this.shadowRoot);
     if (!hasDeclarativeRoot) this.attachShadow({ mode: "open", delegatesFocus: true });
     const kernel = __naosCreateKernel(this, {
@@ -62,6 +84,13 @@ var ChoiceElement = class extends (globalThis.HTMLElement ?? class {
   disconnectedCallback() {
     __naosDisconnect(this[__naosKernel]);
   }
+  attributeChangedCallback(name, oldValue, newValue) {
+    if (name === "value") {
+      if (oldValue !== newValue && this.#currentValue === void 0) this.#syncModel();
+      return;
+    }
+    __naosAttrChanged(this[__naosKernel], name, oldValue, newValue);
+  }
   #runConnectedCallbacks() {
     const { rows, form, host } = this.#createBindings();
     const field = host().element;
@@ -76,6 +105,27 @@ var ChoiceElement = class extends (globalThis.HTMLElement ?? class {
   }
   #initializeState() {
     this.#state.rows = [];
+  }
+  get defaultValue() {
+    return this.getAttribute("value") ?? "";
+  }
+  set defaultValue(value) {
+    this.setAttribute("value", String(value));
+  }
+  get value() {
+    return this.#currentValue ?? this.defaultValue;
+  }
+  set value(value) {
+    const next = String(value ?? "");
+    if (next === this.#currentValue) return;
+    this.#currentValue = next;
+    this.#syncModel();
+  }
+  #syncModel() {
+    const kernel = this[__naosKernel];
+    __naosMarkAllDirty(kernel);
+    if (kernel.mounted) __naosFlushSync(kernel);
+    else this.#syncFormValue(null);
   }
   get form() {
     return this.#internals.form;
@@ -117,14 +167,17 @@ var ChoiceElement = class extends (globalThis.HTMLElement ?? class {
       return formField(host().element)[validateField](internals);
     })(this.#internals);
     if (this.#customError) this.#internals.setValidity({ customError: true }, this.#customError, __naosAnchor?.nodeType === 1 ? __naosAnchor : void 0);
+    (() => host().element[presentValidity]())(this.#internals);
   }
   formResetCallback() {
+    this.#currentValue = void 0;
     const { rows, form, host } = this.#createBindings();
     (() => {
       formField(host().element)[resetField]();
     })();
     __naosMarkAllDirty(this[__naosKernel]);
     __naosFlushSync(this[__naosKernel]);
+    if (!this[__naosKernel].mounted) this.#syncFormValue(null);
   }
   formStateRestoreCallback(__naosSavedState, __naosRestoreMode) {
     const { rows, form, host } = this.#createBindings();
