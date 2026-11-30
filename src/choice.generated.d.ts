@@ -1,8 +1,1 @@
-export default class Choice extends HTMLElement {
-  static readonly formAssociated: true;
-  formDisabledCallback(disabled: boolean): void;
-  formResetCallback(): void;
-  formStateRestoreCallback(state: string | File | FormData, mode?: "restore" | "autocomplete"): void;
-  connectedCallback(): void;
-  disconnectedCallback(): void;
-}
+export { NaosField as default } from "./naos-form.js";

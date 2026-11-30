@@ -7,27 +7,27 @@ The last column is the share of minified bytes from files in this repository. Th
 | Element | Minified | Gzipped | Own code |
 | --- | ---: | ---: | ---: |
 | `hplus-field` | 9.7 KB | 3.4 KB | 100% |
-| `hplus-switch` | 13.1 KB | 4.5 KB | 100% |
-| `hplus-segmented` | 16.1 KB | 5.5 KB | 100% |
-| `hplus-bic` | 16.7 KB | 5.9 KB | 100% |
-| `hplus-interval` | 17.4 KB | 6.1 KB | 100% |
-| `hplus-duration` | 17.3 KB | 6.2 KB | 100% |
-| `hplus-iban` | 21.6 KB | 7.4 KB | 100% |
-| `hplus-tags` | 22.3 KB | 7.5 KB | 100% |
-| `hplus-otp` | 24.9 KB | 8.1 KB | 100% |
-| `hplus-toggle` | 30.8 KB | 11.3 KB | 50% |
-| `hplus-password-input` | 38.1 KB | 13.4 KB | 54% |
-| `hplus-checkbox` | 42.4 KB | 15.1 KB | 42% |
+| `hplus-switch` | 13.3 KB | 4.6 KB | 100% |
+| `hplus-segmented` | 16.7 KB | 5.6 KB | 100% |
+| `hplus-bic` | 17.2 KB | 6.0 KB | 100% |
+| `hplus-interval` | 17.9 KB | 6.2 KB | 100% |
+| `hplus-duration` | 17.8 KB | 6.3 KB | 100% |
+| `hplus-iban` | 22.2 KB | 7.5 KB | 100% |
+| `hplus-tags` | 22.9 KB | 7.6 KB | 100% |
+| `hplus-otp` | 25.4 KB | 8.2 KB | 100% |
+| `hplus-toggle` | 31.3 KB | 11.4 KB | 51% |
+| `hplus-password-input` | 38.6 KB | 13.5 KB | 55% |
+| `hplus-checkbox` | 42.9 KB | 15.2 KB | 43% |
 | `hplus-accordion` | 46.4 KB | 17.4 KB | 35% |
 | `hplus-tabs` | 53.5 KB | 19.7 KB | 28% |
-| `hplus-select` | 56.6 KB | 20.1 KB | 57% |
-| `hplus-combobox` | 56.8 KB | 20.2 KB | 57% |
-| `hplus-rating` | 56.6 KB | 20.3 KB | 37% |
-| `hplus-slider` | 59.3 KB | 21.4 KB | 37% |
-| `hplus-range-slider` | 59.7 KB | 21.5 KB | 37% |
-| `hplus-toggle-group` | 62.7 KB | 22.1 KB | 38% |
-| `hplus-radio-group` | 63.0 KB | 22.2 KB | 38% |
-| `hplus-number-input` | 70.9 KB | 24.5 KB | 36% |
-| `hplus-date-picker` | 98.0 KB | 34.4 KB | 40% |
-| `hplus-date-range-picker` | 100.5 KB | 35.1 KB | 42% |
-| All elements | 383.5 KB | 112.6 KB | 56% |
+| `hplus-select` | 56.9 KB | 20.2 KB | 57% |
+| `hplus-combobox` | 57.0 KB | 20.2 KB | 57% |
+| `hplus-rating` | 57.2 KB | 20.5 KB | 37% |
+| `hplus-slider` | 59.8 KB | 21.6 KB | 37% |
+| `hplus-range-slider` | 60.2 KB | 21.6 KB | 37% |
+| `hplus-toggle-group` | 63.3 KB | 22.3 KB | 38% |
+| `hplus-radio-group` | 63.5 KB | 22.3 KB | 38% |
+| `hplus-number-input` | 71.4 KB | 24.6 KB | 37% |
+| `hplus-date-picker` | 98.5 KB | 34.5 KB | 41% |
+| `hplus-date-range-picker` | 101.0 KB | 35.2 KB | 42% |
+| All elements | 391.2 KB | 113.4 KB | 57% |

@@ -21,7 +21,7 @@ export function Choice() {
     value: () => formField(host().element)[submitValue](),
     state: () => formField(host().element)[saveState](),
     validate: (internals) => {
-      formField(host().element)[validateField](internals);
+      return formField(host().element)[validateField](internals);
     },
     reset: () => {
       formField(host().element)[resetField]();

@@ -1,4 +1,4 @@
-// Generated from src/choice.wc.tsx by npm run compile:components (sha256: d8fcb2625d58efc2d9d0a55a59290e44edb24f7a209051e1fee3618acceb7718).
+// Generated from src/choice.wc.tsx by npm run compile:components (sha256: 9f0946f0d7ef93c24aaba946a8b7d6faa85827ee1f5a67dbbca752cd8175466a).
 import { K as __naosKernel, connect as __naosConnect, findHydrationMarker as __naosFindHydrationMarker, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, stateAccessor as __naosStateAccessor, hostApi as __naosHostApi, shouldUpdate as __naosShouldUpdate, listen as __naosListen, createRowRef as __naosCreateRowRef, reconcileKeyed as __naosReconcileKeyed, setAttr as __naosSetAttr, flushSync as __naosFlushSync, markAllDirty as __naosMarkAllDirty, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
 import { formField, submitValue, saveState, validateField, resetField, restoreField } from "./naos-form.js";
 import { renderChoiceRows } from "./choice-rows.js";
@@ -15,6 +15,7 @@ var ChoiceElement = class extends (globalThis.HTMLElement ?? class {
 }) {
   static formAssociated = true;
   #root;
+  #customError = "";
   #internals;
   #formDisabled = false;
   #state = {};
@@ -76,14 +77,46 @@ var ChoiceElement = class extends (globalThis.HTMLElement ?? class {
   #initializeState() {
     this.#state.rows = [];
   }
+  get form() {
+    return this.#internals.form;
+  }
+  get labels() {
+    return this.#internals.labels;
+  }
+  get validity() {
+    return this.#internals.validity;
+  }
+  get validationMessage() {
+    return this.#internals.validationMessage;
+  }
+  get willValidate() {
+    return this.#internals.willValidate;
+  }
+  checkValidity() {
+    return this.#internals.checkValidity();
+  }
+  reportValidity() {
+    return this.#internals.reportValidity();
+  }
+  setCustomValidity(message) {
+    const next = String(message);
+    if (!next && this.#customError) this.#internals.setValidity({});
+    this.#customError = next;
+    this.#validateForm();
+  }
   #syncFormValue(dirtySources) {
     const { rows, form, host } = this.#createBindings();
     if (__naosShouldUpdate(null, dirtySources)) {
       this.#internals.setFormValue(formField(host().element)[submitValue](), formField(host().element)[saveState]());
     }
-    ((internals) => {
-      formField(host().element)[validateField](internals);
+    this.#validateForm();
+  }
+  #validateForm() {
+    const { rows, form, host } = this.#createBindings();
+    const __naosAnchor = ((internals) => {
+      return formField(host().element)[validateField](internals);
     })(this.#internals);
+    if (this.#customError) this.#internals.setValidity({ customError: true }, this.#customError, __naosAnchor?.nodeType === 1 ? __naosAnchor : void 0);
   }
   formResetCallback() {
     const { rows, form, host } = this.#createBindings();

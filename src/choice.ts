@@ -57,7 +57,6 @@ export abstract class HPlusChoice extends ChoiceView {
   #filtering = false;
   #dirty = false;
   #formDisabled = false;
-  #customError = "";
   #composing = false;
   #observer = new MutationObserver(() => this.#readOptions());
   #labelContext = new LabelContext(this, () => this.#render());
@@ -217,30 +216,12 @@ export abstract class HPlusChoice extends ChoiceView {
   set placeholder(value: string) {
     this.setAttribute("placeholder", value);
   }
-  get form(): HTMLFormElement | null {
-    return this.#internals.form;
+  override setCustomValidity(message: string): void {
+    super.setCustomValidity(message);
+    this.#updateInvalidPresentation();
   }
-  get labels(): NodeList {
-    return this.#internals.labels;
-  }
-  get validity(): ValidityState {
-    return this.#internals.validity;
-  }
-  get validationMessage(): string {
-    return this.#internals.validationMessage;
-  }
-  get willValidate(): boolean {
-    return this.#internals.willValidate;
-  }
-  checkValidity(): boolean {
-    return this.#internals.checkValidity();
-  }
-  reportValidity(): boolean {
-    return this.#internals.reportValidity();
-  }
-  setCustomValidity(message: string): void {
-    this.#customError = String(message);
-    this.#sync();
+  #updateInvalidPresentation(): void {
+    (this.#input ?? this.#trigger).setAttribute("aria-invalid", String(visiblyInvalid(this)));
   }
   override focus(options?: FocusOptions): void {
     (this.#input ?? this.#trigger).focus(options);
@@ -431,14 +412,11 @@ export abstract class HPlusChoice extends ChoiceView {
   [saveState](): string {
     return JSON.stringify([this.value, this.#query]);
   }
-  [validateField](internals: ElementInternals): void {
-    const value = this.value;
-    const message = this.#customError || (this.required && !value ? "Choose an option." : "");
-    internals.setValidity(
-      message ? (this.#customError ? { customError: true } : { valueMissing: true }) : {},
-      message,
-      this.#input ?? this.#trigger,
-    );
+  [validateField](internals: ElementInternals): HTMLElement {
+    const anchor = this.#input ?? this.#trigger;
+    if (this.required && !this.value) internals.setValidity({ valueMissing: true }, "Choose an option.", anchor);
+    else internals.setValidity({});
+    return anchor;
   }
   #sync(): void {
     formHandle(this).sync();
@@ -476,7 +454,7 @@ export abstract class HPlusChoice extends ChoiceView {
     target.removeAttribute("aria-labelledby");
     target.setAttribute("aria-label", label);
     target.setAttribute("aria-description", referencedText(this, "aria-describedby"));
-    target.setAttribute("aria-invalid", String(visiblyInvalid(this)));
+    this.#updateInvalidPresentation();
     target.setAttribute("aria-required", String(this.required));
     target.setAttribute("aria-readonly", String(this.readOnly));
     this.#content.removeAttribute("aria-labelledby");

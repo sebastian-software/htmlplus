@@ -1,6 +1,6 @@
 import SwitchElement from "./switch.generated.js";
 import { prepareShadow } from "./naos.js";
-import { formHandle, validateField, resetField } from "./naos-form.js";
+import { formHandle, resetField } from "./naos-form.js";
 import { upgradeProperties } from "./upgrade.js";
 import { trackTouched, visiblyInvalid } from "./touched.js";
 
@@ -10,7 +10,6 @@ export class HPlusSwitch extends SwitchElement {
   #checked = false;
   #dirty = false;
   #formDisabled = false;
-  #customError = "";
 
   constructor() {
     super();
@@ -76,30 +75,9 @@ export class HPlusSwitch extends SwitchElement {
   set required(value: boolean) {
     this.toggleAttribute("required", Boolean(value));
   }
-  get form(): HTMLFormElement | null {
-    return this.#internals.form;
-  }
-  get labels(): NodeList {
-    return this.#internals.labels;
-  }
-  get validity(): ValidityState {
-    return this.#internals.validity;
-  }
-  get validationMessage(): string {
-    return this.#internals.validationMessage;
-  }
-  get willValidate(): boolean {
-    return this.#internals.willValidate;
-  }
-  checkValidity(): boolean {
-    return this.#internals.checkValidity();
-  }
-  reportValidity(): boolean {
-    return this.#internals.reportValidity();
-  }
-  setCustomValidity(message: string): void {
-    this.#customError = String(message);
-    this.#sync();
+  override setCustomValidity(message: string): void {
+    super.setCustomValidity(message);
+    this.#internals.ariaInvalid = String(visiblyInvalid(this));
   }
   override formDisabledCallback(disabled: boolean): void {
     this.#formDisabled = disabled;
@@ -115,12 +93,6 @@ export class HPlusSwitch extends SwitchElement {
 
   get #isDisabled(): boolean {
     return this.disabled || this.#formDisabled;
-  }
-  [validateField](internals: ElementInternals): void {
-    if (this.#customError) internals.setValidity({ customError: true }, this.#customError);
-    else if (this.required && !this.#checked)
-      internals.setValidity({ valueMissing: true }, "Turn on this option to continue.");
-    else internals.setValidity({});
   }
   #sync(): void {
     formHandle(this).sync();

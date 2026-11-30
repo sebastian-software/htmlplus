@@ -14,6 +14,7 @@ var SegmentedElement = class extends (globalThis.HTMLElement ?? class {
 }) {
   static formAssociated = true;
   #root;
+  #customError = "";
   #internals;
   #formDisabled = false;
   #node0;
@@ -44,14 +45,46 @@ var SegmentedElement = class extends (globalThis.HTMLElement ?? class {
   disconnectedCallback() {
     __naosDisconnect(this[__naosKernel]);
   }
+  get form() {
+    return this.#internals.form;
+  }
+  get labels() {
+    return this.#internals.labels;
+  }
+  get validity() {
+    return this.#internals.validity;
+  }
+  get validationMessage() {
+    return this.#internals.validationMessage;
+  }
+  get willValidate() {
+    return this.#internals.willValidate;
+  }
+  checkValidity() {
+    return this.#internals.checkValidity();
+  }
+  reportValidity() {
+    return this.#internals.reportValidity();
+  }
+  setCustomValidity(message) {
+    const next = String(message);
+    if (!next && this.#customError) this.#internals.setValidity({});
+    this.#customError = next;
+    this.#validateForm();
+  }
   #syncFormValue(dirtySources) {
     const { form, host } = this.#createBindings();
     if (__naosShouldUpdate(null, dirtySources)) {
       this.#internals.setFormValue(formField(host().element)[submitValue](), formField(host().element)[saveState]());
     }
-    ((internals) => {
+    this.#validateForm();
+  }
+  #validateForm() {
+    const { form, host } = this.#createBindings();
+    const __naosAnchor = ((internals) => {
       formField(host().element)[validateField](internals);
     })(this.#internals);
+    if (this.#customError) this.#internals.setValidity({ customError: true }, this.#customError, __naosAnchor?.nodeType === 1 ? __naosAnchor : void 0);
   }
   formResetCallback() {
     const { form, host } = this.#createBindings();

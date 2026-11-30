@@ -27,6 +27,55 @@ async function load(page, body, lang = "en-US") {
 const submits = (page) => page.evaluate(() => window.submits);
 const entries = (page) => page.evaluate(() => [...new FormData(document.forms[0])]);
 
+for (const tag of ["hplus-switch", "hplus-select", "hplus-combobox"]) {
+  test(`${tag} preserves a custom message across reset and restores its own constraints immediately`, async ({
+    page,
+  }) => {
+    await load(
+      page,
+      `<form><label for="field">Choice</label><${tag} id="field" name="choice" required></${tag}></form>`,
+    );
+    const field = page.locator("#field");
+    const result = await field.evaluate((host) => {
+      const events = [];
+      for (const type of ["input", "change"]) host.addEventListener(type, () => events.push(type));
+      const requiredMessage = host.validationMessage;
+      host.setCustomValidity("Review this choice.");
+      host.form.reset();
+      const custom = [
+        host.validity.customError,
+        host.validity.valueMissing,
+        host.validationMessage,
+        host.reportValidity(),
+      ];
+      host.setCustomValidity("");
+      const required = [
+        host.validity.customError,
+        host.validity.valueMissing,
+        host.validationMessage,
+        host.checkValidity(),
+      ];
+      host.required = false;
+      return { requiredMessage, custom, required, valid: host.validity.valid, events };
+    });
+    expect(result.requiredMessage).not.toBe("");
+    expect(result.custom).toEqual([true, false, "Review this choice.", false]);
+    expect(result.required).toEqual([false, true, result.requiredMessage, false]);
+    expect(result.valid).toBe(true);
+    expect(result.events).toEqual([]);
+    if (tag !== "hplus-switch") {
+      await expect(field.getByRole("combobox")).toHaveAttribute("aria-invalid", "false");
+      await field.evaluate((host) => host.setCustomValidity("Review again."));
+      await expect(field.getByRole("combobox")).toHaveAttribute("aria-invalid", "true");
+      await field.evaluate((host) => {
+        host.shadowRoot.activeElement?.blur();
+        host.reportValidity();
+      });
+      await expect(field.getByRole("combobox")).toBeFocused();
+    }
+  });
+}
+
 test.describe("implicit submission", () => {
   for (const external of [false, true]) {
     test(`Enter activates the first image submitter${external ? " outside the form" : ""}`, async ({ page }) => {

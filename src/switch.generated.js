@@ -1,6 +1,6 @@
-// Generated from src/switch.wc.tsx by npm run compile:components (sha256: d264c86b07306a3df00abf44aa6edfa2cba011c8ec10974a36f6f9f93a38c21f).
+// Generated from src/switch.wc.tsx by npm run compile:components (sha256: 2ac6dd05c1cd59898c7f97607ee2446f7263fc8c8af0f5f5e57c0dc3acca6762).
 import { K as __naosKernel, connect as __naosConnect, findHydrationMarker as __naosFindHydrationMarker, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, hostApi as __naosHostApi, shouldUpdate as __naosShouldUpdate, flushSync as __naosFlushSync, markAllDirty as __naosMarkAllDirty, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
-import { formField, validateField, resetField } from "./naos-form.js";
+import { formField, resetField } from "./naos-form.js";
 import { switchStyle } from "./switch-style.js";
 var __naosComponentStyles = __naosLazySheet([switchStyle]);
 var __naosComponentSpec = {
@@ -14,6 +14,7 @@ var SwitchElement = class extends (globalThis.HTMLElement ?? class {
 }) {
   static formAssociated = true;
   #root;
+  #customError = "";
   #internals;
   #formDisabled = false;
   #node0;
@@ -37,6 +38,33 @@ var SwitchElement = class extends (globalThis.HTMLElement ?? class {
   disconnectedCallback() {
     __naosDisconnect(this[__naosKernel]);
   }
+  get form() {
+    return this.#internals.form;
+  }
+  get labels() {
+    return this.#internals.labels;
+  }
+  get validity() {
+    return this.#internals.validity;
+  }
+  get validationMessage() {
+    return this.#internals.validationMessage;
+  }
+  get willValidate() {
+    return this.#internals.willValidate;
+  }
+  checkValidity() {
+    return this.#internals.checkValidity();
+  }
+  reportValidity() {
+    return this.#internals.reportValidity();
+  }
+  setCustomValidity(message) {
+    const next = String(message);
+    if (!next && this.#customError) this.#internals.setValidity({});
+    this.#customError = next;
+    this.#validateForm();
+  }
   #syncFormValue(dirtySources) {
     const { form, host } = this.#createBindings();
     if (__naosShouldUpdate([], dirtySources)) {
@@ -48,9 +76,17 @@ var SwitchElement = class extends (globalThis.HTMLElement ?? class {
         return field.checked ? "checked" : "unchecked";
       })());
     }
-    ((internals) => {
-      formField(host().element)[validateField](internals);
+    this.#validateForm();
+  }
+  #validateForm() {
+    const { form, host } = this.#createBindings();
+    const __naosAnchor = ((internals) => {
+      const field = host().element;
+      if (field.required && !field.checked)
+        internals.setValidity({ valueMissing: true }, "Turn on this option to continue.");
+      else internals.setValidity({});
     })(this.#internals);
+    if (this.#customError) this.#internals.setValidity({ customError: true }, this.#customError, __naosAnchor?.nodeType === 1 ? __naosAnchor : void 0);
   }
   formResetCallback() {
     const { form, host } = this.#createBindings();

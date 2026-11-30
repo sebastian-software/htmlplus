@@ -10,7 +10,7 @@ type FormValue = string | File | FormData | null;
 interface FieldModel {
   [submitValue](): FormValue;
   [saveState](): FormValue;
-  [validateField](internals: ElementInternals): void;
+  [validateField](internals: ElementInternals): HTMLElement | void;
   [resetField](): void;
   [restoreField](state: Exclude<FormValue, null>, mode: "restore" | "autocomplete"): void;
 }
@@ -31,6 +31,14 @@ export function formHandle(element: HTMLElement): FormHandle {
 export declare class NaosField extends HTMLElement {
   static readonly formAssociated: true;
   static readonly observedAttributes: string[];
+  get form(): HTMLFormElement | null;
+  get labels(): NodeList;
+  get validity(): ValidityState;
+  get validationMessage(): string;
+  get willValidate(): boolean;
+  checkValidity(): boolean;
+  reportValidity(): boolean;
+  setCustomValidity(message: string): void;
   connectedCallback(): void;
   disconnectedCallback(): void;
   formResetCallback(): void;

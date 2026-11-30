@@ -44,6 +44,7 @@ var TagsElement = class extends (globalThis.HTMLElement ?? class {
     return ["name", "disabled", "required", "read-only"];
   }
   #root;
+  #customError = "";
   #internals;
   #formDisabled = false;
   #props = {
@@ -86,14 +87,46 @@ var TagsElement = class extends (globalThis.HTMLElement ?? class {
   attributeChangedCallback(name, oldValue, newValue) {
     __naosAttrChanged(this[__naosKernel], name, oldValue, newValue);
   }
+  get form() {
+    return this.#internals.form;
+  }
+  get labels() {
+    return this.#internals.labels;
+  }
+  get validity() {
+    return this.#internals.validity;
+  }
+  get validationMessage() {
+    return this.#internals.validationMessage;
+  }
+  get willValidate() {
+    return this.#internals.willValidate;
+  }
+  checkValidity() {
+    return this.#internals.checkValidity();
+  }
+  reportValidity() {
+    return this.#internals.reportValidity();
+  }
+  setCustomValidity(message) {
+    const next = String(message);
+    if (!next && this.#customError) this.#internals.setValidity({});
+    this.#customError = next;
+    this.#validateForm();
+  }
   #syncFormValue(dirtySources) {
     const { value, name, disabled, required, readOnly, form, host } = this.#createBindings();
     if (__naosShouldUpdate(null, dirtySources)) {
       this.#internals.setFormValue(tagEntries(name, value), JSON.stringify(value));
     }
-    ((internals) => {
+    this.#validateForm();
+  }
+  #validateForm() {
+    const { value, name, disabled, required, readOnly, form, host } = this.#createBindings();
+    const __naosAnchor = ((internals) => {
       tagField(host().element)[validateTags](internals, required, disabled);
     })(this.#internals);
+    if (this.#customError) this.#internals.setValidity({ customError: true }, this.#customError, __naosAnchor?.nodeType === 1 ? __naosAnchor : void 0);
   }
   formResetCallback() {
     const { value, name, disabled, required, readOnly, form, host } = this.#createBindings();
