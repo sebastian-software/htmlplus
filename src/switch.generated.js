@@ -1,15 +1,8 @@
 // Generated from src/switch.wc.tsx by npm run compile:components (sha256: f7e40b79dbb32e7074cc9ceff0bbf6ff2adcea1c4a4a17f2f3ab5d02b7aa86f7).
-import { K as __naosKernel, connect as __naosConnect, findHydrationMarker as __naosFindHydrationMarker, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, attrChanged as __naosAttrChanged, hostApi as __naosHostApi, shouldUpdate as __naosShouldUpdate, flushSync as __naosFlushSync, markAllDirty as __naosMarkAllDirty, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
+import { createStaticShadow as __naosCreateStaticShadow, prepareShadow as __naosPrepareShadow, lazySheet as __naosLazySheet, reportElementError as __naosReportElementError } from "./naos-static-shadow.generated.js";
 import { presentValidity } from "./naos-form.js";
 import { switchStyle } from "./switch-style.js";
 var __naosComponentStyles = __naosLazySheet([switchStyle]);
-var __naosComponentSpec = {
-  shadow: true,
-  defaults: {},
-  props: {},
-  attrs: {},
-  styles: __naosComponentStyles
-};
 var SwitchElement = class extends (globalThis.HTMLElement ?? class {
 }) {
   static formAssociated = true;
@@ -20,9 +13,8 @@ var SwitchElement = class extends (globalThis.HTMLElement ?? class {
   #currentValue;
   #customError = "";
   #internals;
-  #formDisabled = false;
-  #node0;
-  #node1;
+  #mounted = false;
+  #retryForm = false;
   constructor() {
     super();
     this.#internals = this.attachInternals();
@@ -37,27 +29,31 @@ var SwitchElement = class extends (globalThis.HTMLElement ?? class {
       delete this.checked;
       this.#currentValue = Boolean(value);
     }
-    const kernel = __naosCreateKernel(this, {
-      ...__naosComponentSpec,
-      mount: () => this.#mount(),
-      hydrate: () => this.#hydrate(),
-      syncFormValue: (_kernel, dirtySources) => this.#syncFormValue(dirtySources)
-    });
-    this.#root = kernel.root;
-    this[__naosKernel] = kernel;
+    this.#root = __naosCreateStaticShadow(this, __naosComponentStyles, false, () => this.#mount(), 2, import.meta.env?.DEV ?? true);
   }
   connectedCallback() {
-    __naosConnect(this[__naosKernel]);
+    __naosPrepareShadow(this);
+    this.#mounted = true;
+    this.#flushForm(true);
   }
   disconnectedCallback() {
-    __naosDisconnect(this[__naosKernel]);
+  }
+  #flushForm(full) {
+    if (!this.#mounted) return;
+    const refresh = full || this.#retryForm;
+    this.#retryForm = false;
+    try {
+      this.#syncFormValue(refresh ? null : false);
+    } catch (error) {
+      this.#retryForm = true;
+      __naosReportElementError(this, error);
+    }
   }
   attributeChangedCallback(name, oldValue, newValue) {
     if (name === "checked") {
       if (oldValue !== newValue && this.#currentValue === void 0) this.#syncModel();
       return;
     }
-    __naosAttrChanged(this[__naosKernel], name, oldValue, newValue);
   }
   get defaultChecked() {
     return this.hasAttribute("checked");
@@ -75,9 +71,7 @@ var SwitchElement = class extends (globalThis.HTMLElement ?? class {
     this.#syncModel();
   }
   #syncModel() {
-    const kernel = this[__naosKernel];
-    __naosMarkAllDirty(kernel);
-    if (kernel.mounted) __naosFlushSync(kernel);
+    if (this.#mounted) this.#flushForm(true);
     else this.#syncFormValue(null);
   }
   get form() {
@@ -108,8 +102,8 @@ var SwitchElement = class extends (globalThis.HTMLElement ?? class {
     this.#validateForm();
   }
   #syncFormValue(dirtySources) {
-    const { form, host } = this.#createBindings();
-    if (__naosShouldUpdate([], dirtySources)) {
+    const host = () => ({ element: this });
+    if (dirtySources === null) {
       this.#internals.setFormValue((() => {
         const field = host().element;
         return field.checked ? field.value : null;
@@ -121,7 +115,7 @@ var SwitchElement = class extends (globalThis.HTMLElement ?? class {
     this.#validateForm();
   }
   #validateForm() {
-    const { form, host } = this.#createBindings();
+    const host = () => ({ element: this });
     const __naosAnchor = ((internals) => {
       const field = host().element;
       if (field.required && !field.checked)
@@ -133,82 +127,29 @@ var SwitchElement = class extends (globalThis.HTMLElement ?? class {
   }
   formResetCallback() {
     this.#currentValue = void 0;
-    const { form, host } = this.#createBindings();
+    const host = () => ({ element: this });
     (() => host().element.removeAttribute("data-touched"))();
-    __naosMarkAllDirty(this[__naosKernel]);
-    __naosFlushSync(this[__naosKernel]);
-    if (!this[__naosKernel].mounted) this.#syncFormValue(null);
+    this.#syncModel();
   }
   formStateRestoreCallback(__naosSavedState, __naosRestoreMode) {
-    const { form, host } = this.#createBindings();
+    const host = () => ({ element: this });
     ((state, _mode) => {
       const field = host().element;
       field.checked = state === "checked";
     })(__naosSavedState, __naosRestoreMode);
-    __naosMarkAllDirty(this[__naosKernel]);
-    __naosFlushSync(this[__naosKernel]);
+    this.#flushForm(true);
   }
   formDisabledCallback(disabled) {
-    __naosFlushSync(this[__naosKernel]);
+    this.#flushForm(false);
   }
   #mount() {
     const node0 = document.createElement("span");
-    this.#node0 = node0;
     node0.setAttribute("part", "track");
     node0.setAttribute("aria-hidden", "true");
     const node1 = document.createElement("span");
-    this.#node1 = node1;
     node1.setAttribute("part", "thumb");
     node0.append(node1);
     this.#root.append(node0);
-  }
-  #hydrate() {
-    try {
-      this.#node0 = this.#requiredHydrationElement("node0");
-      this.#node1 = this.#requiredHydrationElement("node1");
-    } catch (error) {
-      if (this.#isDevelopment()) {
-        throw error;
-      }
-      this.#remount();
-    }
-  }
-  #remount() {
-    this.#root.replaceChildren();
-    this.#mount();
-  }
-  #requiredHydrationElement(marker) {
-    const node = __naosFindHydrationMarker(this.#root, `[data-naos-node="${marker}"]`);
-    if (!(node instanceof Element)) {
-      throw this.#hydrationError(`missing [data-naos-node="${marker}"]`);
-    }
-    return node;
-  }
-  #requiredHydrationText(marker) {
-    const markerElement = __naosFindHydrationMarker(this.#root, `[data-naos-text="${marker}"]`);
-    if (!(markerElement instanceof Element)) {
-      throw this.#hydrationError(`missing [data-naos-text="${marker}"]`);
-    }
-    let node = markerElement.firstChild;
-    if (!node) {
-      node = document.createTextNode("");
-      markerElement.append(node);
-    }
-    if (node.nodeType !== Node.TEXT_NODE) {
-      throw this.#hydrationError(`expected text for [data-naos-text="${marker}"]`);
-    }
-    return node;
-  }
-  #hydrationError(reason) {
-    return new Error(`Naos hydration mismatch for <${this.localName}>: ${reason}.`);
-  }
-  #isDevelopment() {
-    return import.meta.env?.DEV ?? true;
-  }
-  #createBindings() {
-    const form = this[Symbol.for("naos.formControl")];
-    const host = __naosHostApi(this[__naosKernel]);
-    return { form, host };
   }
 };
 var stdin_default = SwitchElement;

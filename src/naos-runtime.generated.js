@@ -27,7 +27,8 @@ function scheduleNaosUpdate(callback) {
   }
   Promise.resolve().then(callback);
 }
-var K = Symbol("naos.kernel");
+import { K, reportElementError } from "./naos-shadow.generated.js";
+import { K as K2, lazySheet, prepareShadow } from "./naos-shadow.generated.js";
 function findHydrationMarker(root, selector) {
   const match = root.querySelector(selector);
   if (match) return match;
@@ -75,6 +76,7 @@ function createKernel(element, spec) {
   const root = usesShadowRoot ? existingRoot ?? element.attachShadow({ mode: "open" }) : element;
   return {
     element,
+    prepare: prepareDom,
     spec,
     root,
     usesDeclarativeRoot: spec.usesDeclarativeRoot ?? Boolean(existingRoot),
@@ -129,31 +131,25 @@ function attrChanged(kernel, name, oldValue, newValue) {
   markDirty(kernel, definition.prop);
   flushSync(kernel);
 }
-function prepareDom(kernel) {
-  if (kernel.domPrepared) return;
-  if (!kernel.stylesAdopted) {
-    adoptStyles(kernel);
-    kernel.stylesAdopted = true;
+function prepareDom() {
+  if (this.domPrepared) return;
+  if (!this.stylesAdopted) {
+    adoptStyles(this);
+    this.stylesAdopted = true;
   }
-  kernel.spec.initState?.(kernel);
-  if (kernel.usesDeclarativeRoot) {
-    kernel.spec.hydrate?.(kernel);
+  this.spec.initState?.(this);
+  if (this.usesDeclarativeRoot) {
+    this.spec.hydrate?.(this);
   } else {
-    kernel.spec.mount?.(kernel);
+    this.spec.mount?.(this);
   }
-  kernel.spec.initFormActions?.(kernel);
-  kernel.domPrepared = true;
-}
-function prepareShadow(element) {
-  const kernel = requiredKernel(element);
-  if (!(kernel.root instanceof ShadowRoot)) throw new Error("Expected a compiled shadow component.");
-  prepareDom(kernel);
-  return kernel.root;
+  this.spec.initFormActions?.(this);
+  this.domPrepared = true;
 }
 function connect(kernel) {
   if (!kernel.mounted) {
     ensureHostId(kernel);
-    prepareDom(kernel);
+    kernel.prepare();
     kernel.mounted = true;
   } else {
     markAllDirty(kernel);
@@ -532,16 +528,6 @@ function eventNameFromSpreadKey(name) {
   const eventName = name.slice(2).replace(/([A-Z])/g, "-$1").replace(/^-/, "").toLowerCase();
   return compoundDomEvents.has(eventName) ? eventName.replaceAll("-", "") : eventName;
 }
-function lazySheet(sources) {
-  let sheet;
-  return () => {
-    if (!sheet) {
-      sheet = new CSSStyleSheet();
-      sheet.replaceSync(sources.join("\n"));
-    }
-    return sheet;
-  };
-}
 function createRowRef(kernel, node) {
   let active;
   function release() {
@@ -753,15 +739,7 @@ function cleanupEffect(kernel, index) {
   kernel.effectCleanups[index] = void 0;
 }
 function reportError(kernel, error) {
-  kernel.element.dispatchEvent(createNaosEvent("naos-error", { error }));
-  const reporter = globalThis.reportError;
-  if (typeof reporter === "function") {
-    reporter.call(globalThis, error);
-    return;
-  }
-  setTimeout(() => {
-    throw error;
-  }, 0);
+  reportElementError(kernel.element, error);
 }
 function ensureHostId(kernel) {
   if (kernel.hostId) return;
@@ -811,7 +789,7 @@ function runKeyedBindings(kernel, dirty) {
   }
 }
 export {
-  K,
+  K2 as K,
   applySpreadAttributes,
   applyStyleValue,
   attrChanged,

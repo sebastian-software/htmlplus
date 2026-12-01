@@ -16,8 +16,9 @@ const limits = {
   select: 40_000,
   combobox: 40_000,
   iban: 8_000,
-  // The standalone Switch now includes the shared Naos runtime.
-  switch: 5_000,
+  // Static shadow fields should stay independent of the reactive runtime.
+  field: 2_400,
+  switch: 3_700,
 };
 
 async function measure(entry) {

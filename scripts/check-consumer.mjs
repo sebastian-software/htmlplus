@@ -1,4 +1,5 @@
 // Installs the real tarball into a Vite and React 19 app, so the package contract is tested as users get it.
+import { build } from "esbuild";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -8,7 +9,7 @@ import { gzipSync } from "node:zlib";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const consumer = join(root, "test/consumer");
-const singleElementLimit = 6_000;
+const singleElementLimit = 3_800;
 
 function run(command, args, cwd, env = {}) {
   const result = spawnSync(command, args, { cwd, stdio: "inherit", env: { ...process.env, ...env } });
@@ -56,3 +57,35 @@ if (size > singleElementLimit) {
 }
 writeFileSync(join(consumer, "dist-switch/size.txt"), String(size));
 console.log(`Consumer app works; htmlplus/switch adds ${size.toLocaleString("en-US")} bytes gzipped in Vite.`);
+
+// A browser loading the shipped ESM files fetches whole chunks, independently compressed.
+const browserPackage = join(consumer, "node_modules/htmlplus");
+for (const [name, limit] of [
+  ["field", 3_600],
+  ["switch", 4_900],
+]) {
+  const entry = `browser/elements/${name}.js`;
+  const { metafile } = await build({
+    absWorkingDir: browserPackage,
+    entryPoints: [entry],
+    bundle: true,
+    write: false,
+    format: "esm",
+    metafile: true,
+  });
+  const loaded = new Set();
+  function load(file) {
+    if (loaded.has(file)) return;
+    loaded.add(file);
+    for (const dependency of metafile.inputs[file].imports) {
+      if (dependency.kind === "import-statement") load(dependency.path);
+    }
+  }
+  load(entry);
+  const bytes = [...loaded].reduce(
+    (total, file) => total + gzipSync(readFileSync(join(browserPackage, file))).length,
+    0,
+  );
+  if (bytes > limit) throw new Error(`Direct ${name} import is ${bytes} bytes gzipped. Limit: ${limit}.`);
+  console.log(`Direct ${name} import: ${bytes} bytes gzipped across ${loaded.size} modules.`);
+}

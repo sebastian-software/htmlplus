@@ -1,1 +1,1 @@
-export { prepareShadow } from "./naos-runtime.generated.js";
+export { prepareShadow } from "./naos-shadow.generated.js";

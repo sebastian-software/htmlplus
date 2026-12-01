@@ -6,28 +6,28 @@ The last column is the share of minified bytes from files in this repository. Th
 
 | Element | Minified | Gzipped | Own code |
 | --- | ---: | ---: | ---: |
-| `hplus-field` | 9.7 KB | 3.4 KB | 100% |
-| `hplus-switch` | 13.7 KB | 4.8 KB | 100% |
+| `hplus-field` | 5.8 KB | 2.1 KB | 100% |
+| `hplus-switch` | 9.3 KB | 3.3 KB | 100% |
 | `hplus-segmented` | 16.4 KB | 5.6 KB | 100% |
-| `hplus-bic` | 16.8 KB | 6.0 KB | 100% |
+| `hplus-bic` | 16.9 KB | 6.0 KB | 100% |
 | `hplus-interval` | 17.6 KB | 6.2 KB | 100% |
-| `hplus-duration` | 17.5 KB | 6.2 KB | 100% |
-| `hplus-iban` | 21.8 KB | 7.5 KB | 100% |
-| `hplus-tags` | 22.6 KB | 7.6 KB | 100% |
+| `hplus-duration` | 17.5 KB | 6.3 KB | 100% |
+| `hplus-iban` | 21.9 KB | 7.5 KB | 100% |
+| `hplus-tags` | 22.7 KB | 7.7 KB | 100% |
 | `hplus-otp` | 25.1 KB | 8.1 KB | 100% |
 | `hplus-toggle` | 31.0 KB | 11.4 KB | 50% |
 | `hplus-password-input` | 38.3 KB | 13.5 KB | 55% |
-| `hplus-checkbox` | 42.6 KB | 15.2 KB | 43% |
-| `hplus-accordion` | 46.4 KB | 17.4 KB | 35% |
-| `hplus-tabs` | 53.5 KB | 19.7 KB | 28% |
-| `hplus-rating` | 56.8 KB | 20.4 KB | 37% |
-| `hplus-select` | 57.5 KB | 20.4 KB | 58% |
-| `hplus-combobox` | 57.6 KB | 20.5 KB | 58% |
+| `hplus-checkbox` | 42.7 KB | 15.2 KB | 43% |
+| `hplus-accordion` | 46.5 KB | 17.4 KB | 35% |
+| `hplus-tabs` | 53.6 KB | 19.7 KB | 28% |
+| `hplus-rating` | 56.9 KB | 20.4 KB | 37% |
+| `hplus-select` | 57.6 KB | 20.4 KB | 58% |
+| `hplus-combobox` | 57.7 KB | 20.5 KB | 58% |
 | `hplus-slider` | 59.6 KB | 21.5 KB | 37% |
-| `hplus-range-slider` | 59.9 KB | 21.6 KB | 37% |
-| `hplus-toggle-group` | 62.9 KB | 22.2 KB | 38% |
-| `hplus-radio-group` | 63.2 KB | 22.2 KB | 38% |
-| `hplus-number-input` | 71.0 KB | 24.5 KB | 36% |
+| `hplus-range-slider` | 60.0 KB | 21.6 KB | 37% |
+| `hplus-toggle-group` | 63.0 KB | 22.2 KB | 38% |
+| `hplus-radio-group` | 63.3 KB | 22.3 KB | 38% |
+| `hplus-number-input` | 71.1 KB | 24.5 KB | 36% |
 | `hplus-date-picker` | 98.3 KB | 34.5 KB | 40% |
 | `hplus-date-range-picker` | 100.8 KB | 35.2 KB | 42% |
-| All elements | 388.4 KB | 113.6 KB | 56% |
+| All elements | 387.3 KB | 113.6 KB | 56% |

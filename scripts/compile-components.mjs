@@ -55,23 +55,41 @@ async function emit(output, contents) {
 }
 
 // Every component and its handwritten subclass must use the same runtime instance.
-const runtime = await build({
-  entryPoints: [join(naos, "packages/runtime/src/internal.ts")],
-  bundle: true,
-  write: false,
-  format: "esm",
-  target: "es2022",
-  platform: "browser",
-});
-const { code: runtimeCode } = await transform(runtime.outputFiles[0].text, {
-  format: "esm",
-  target: "es2022",
-  legalComments: "none",
-});
-await emit(
-  join(root, "src/naos-runtime.generated.js"),
-  `// Generated from @naos-ui/runtime (Apache-2.0).\n${runtimeCode}`,
-);
+const sharedShadow = "./naos-shadow.generated.js";
+const staticRuntime = "./naos-static-shadow.generated.js";
+const runtimeImports = new Map([
+  ["@naos-ui/runtime/internal", "./naos-runtime.generated.js"],
+  ["@naos-ui/runtime/static-shadow", staticRuntime],
+]);
+
+for (const [source, output] of [
+  ["shadow", sharedShadow],
+  ["static-shadow", staticRuntime],
+  ["internal", "./naos-runtime.generated.js"],
+]) {
+  const runtime = await build({
+    entryPoints: [join(naos, `packages/runtime/src/${source}.ts`)],
+    bundle: true,
+    write: false,
+    format: "esm",
+    target: "es2022",
+    platform: "browser",
+    plugins: [
+      {
+        name: "shared-shadow-runtime",
+        setup(builder) {
+          builder.onResolve({ filter: /^\.\/shadow\.js$/ }, () => ({ path: sharedShadow, external: true }));
+        },
+      },
+    ],
+  });
+  const { code } = await transform(runtime.outputFiles[0].text, {
+    format: "esm",
+    target: "es2022",
+    legalComments: "none",
+  });
+  await emit(join(root, "src", output), `// Generated from @naos-ui/runtime (Apache-2.0).\n${code}`);
+}
 
 for (const { file, source, output, header } of components) {
   const compiled = transformComponent({ filename: file, source });
@@ -86,7 +104,7 @@ for (const { file, source, output, header } of components) {
         name: "component-imports",
         setup(builder) {
           builder.onResolve({ filter: /.*/ }, ({ path }) => ({
-            path: path === "@naos-ui/runtime/internal" ? "./naos-runtime.generated.js" : path,
+            path: runtimeImports.get(path) ?? path,
             external: true,
           }));
         },
