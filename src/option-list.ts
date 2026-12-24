@@ -79,6 +79,8 @@ export class OptionList {
     if (this.#windowed && Boolean(this.#driver) !== this.#onScreen) this.#restart();
   });
   #watching = false;
+  /** Waits until the row that was scrolled to has its real size. */
+  #settling?: ResizeObserver;
 
   constructor(
     private readonly scroller: HTMLElement,
@@ -127,8 +129,28 @@ export class OptionList {
       if (index === undefined) return false;
       this.#driver.scrollToIndex(index, { align: "nearest" });
       if (!this.#rows.has(value)) this.#render();
+      this.#settle(value);
       return true;
     }
+    return this.#scrollToRow(value);
+  }
+
+  /**
+   * The driver scrolls by estimated sizes and gives up on the option when the list could not scroll far enough
+   * at first. This observer starts after the driver's, so it runs once the rows around the option are measured.
+   */
+  #settle(value: string): void {
+    this.#settling?.disconnect();
+    const row = this.#rows.get(value)?.node;
+    if (!row) return;
+    this.#settling = new ResizeObserver(() => {
+      this.#settling?.disconnect();
+      if (this.#driver) this.#scrollToRow(value);
+    });
+    this.#settling.observe(row);
+  }
+
+  #scrollToRow(value: string): boolean {
     const node = this.#rows.get(value)?.node;
     if (!node || !this.#onScreen) return false;
     const { scroller } = this;
@@ -221,6 +243,7 @@ export class OptionList {
     return true;
   }
   #stopWindow(): void {
+    this.#settling?.disconnect();
     if (!this.#driver) return;
     this.#driver.destroy();
     this.#driver = undefined;

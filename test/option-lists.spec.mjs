@@ -632,6 +632,27 @@ test.describe("listbox", () => {
     });
   }
 
+  for (const orientation of ["vertical", "horizontal"])
+    test(`a ${orientation} virtual list reaches an option before its rows are measured`, async ({ page }) => {
+      await load(page, field("hplus-listbox", `orientation="${orientation}" virtual`));
+      await setItems(page, "hplus-listbox", 10);
+      await expect.poll(() => rowCount(page, "hplus-listbox")).toBeGreaterThan(5);
+      await listbox(page).focus();
+      for (const [key, value] of [
+        ["End", "v1999"],
+        ["Home", "v0"],
+      ]) {
+        // The key arrives in the same task as the new rows, so their real size is still unknown.
+        await listbox(page).evaluate((list, key) => {
+          const { host } = list.getRootNode();
+          host.items = [];
+          host.items = makeItems(2_000);
+          list.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, composed: true }));
+        }, key);
+        await expect.poll(() => active(page, "hplus-listbox")).toEqual(shown(value));
+      }
+    });
+
   test("a press selects the option under the pointer without scrolling first", async ({ page }) => {
     await load(page, field("hplus-listbox", 'value="v90"'), {
       before: 'document.querySelector("hplus-listbox").items = makeItems(100);',
