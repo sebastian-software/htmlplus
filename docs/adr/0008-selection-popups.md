@@ -14,7 +14,7 @@ Use the UI SDK listbox, typeahead and dismissal APIs. Options come from direct `
 
 `ElementInternals` owns submission, constraints, disabled fieldsets, reset and restoration. The native query editor is unnamed.
 
-In WebKit, Select and Listbox hold the browser's validation message on an empty element that covers the field and passes focus on. On Linux, WebKit puts the message into a shadow root of its anchor, which permanently hides the anchor's own children: anchored to the list, a failed submission would empty it. Combobox can use its input, which has no children. Other engines anchor the message to the focus target itself, because Firefox ignores repeated reports when an anchor passes focus on.
+In WebKit, Select and Listbox hold the browser's validation message on the empty anchor described in [ADR-0001](0001-native-form-contract.md#validation-message-anchor). Combobox uses its input.
 
 A Combobox query is separate from its selected identifier. Editing clears the selection. Only choosing an option commits its identifier. The native editor retains its text, caret, composition and undo.
 
@@ -86,3 +86,5 @@ Revisit on changes to SDK listbox behavior, Popover API behavior, focus/dismissa
 - 2026-12-24: Added Listbox, multiple selection, options as data, virtual lists, and paging on one shared engine. This replaces the single-selection limit and the earlier exclusion of virtualization.
 
 - 2026-12-24: Moved the validation message of Select and Listbox to an empty anchor in WebKit, which stopped drawing their content on Linux.
+
+- 2026-12-24: Moved the anchor rule to ADR-0001, because every control whose focus target has children needs it.

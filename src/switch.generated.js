@@ -1,6 +1,6 @@
-// Generated from src/switch.wc.tsx by npm run compile:components (sha256: f7e40b79dbb32e7074cc9ceff0bbf6ff2adcea1c4a4a17f2f3ab5d02b7aa86f7).
+// Generated from src/switch.wc.tsx by npm run compile:components (sha256: 3e984ff8bf7ceb29859034796949f1124b3f0a7f7f29e69687a3bc29fb110523).
 import { K as __naosKernel, connect as __naosConnect, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, attrChanged as __naosAttrChanged, hostApi as __naosHostApi, flushSync as __naosFlushSync, markAllDirty as __naosMarkAllDirty, flushPropChange as __naosFlushPropChange, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
-import { presentValidity } from "./naos-form.js";
+import { presentValidity, validateField } from "./naos-form.js";
 import { switchStyle } from "./switch-style.js";
 var __naosComponentStyles = __naosLazySheet([switchStyle]);
 var __naosComponentSpec = {
@@ -121,14 +121,9 @@ var SwitchElement = class _SwitchElement extends (globalThis.HTMLElement ?? clas
     this.#validateForm();
   }
   #validateForm() {
-    const __naosAnchor = ((internals) => {
-      const field = this.#host().element;
-      if (field.required && !field.checked)
-        internals.setValidity({ valueMissing: true }, "Turn on this option to continue.");
-      else internals.setValidity({});
-    })(this.#internals);
+    const __naosAnchor = ((internals) => this.#host().element[validateField](internals))(this.#internals);
     if (this.#customError) this.#internals.setValidity({ customError: true }, this.#customError, __naosAnchor?.nodeType === 1 ? __naosAnchor : void 0);
-    (() => this.#host().element[presentValidity]())(this.#internals);
+    ((internals) => this.#host().element[presentValidity](internals))(this.#internals);
   }
   formResetCallback() {
     this.#currentValue = void 0;
@@ -139,8 +134,7 @@ var SwitchElement = class _SwitchElement extends (globalThis.HTMLElement ?? clas
   }
   formStateRestoreCallback(__naosSavedState, __naosRestoreMode) {
     ((state, _mode) => {
-      const field = this.#host().element;
-      field.checked = state === "checked";
+      this.#host().element.checked = state === "checked";
     })(__naosSavedState, __naosRestoreMode);
     __naosMarkAllDirty(this[__naosKernel]);
     __naosFlushSync(this[__naosKernel]);
@@ -151,7 +145,6 @@ var SwitchElement = class _SwitchElement extends (globalThis.HTMLElement ?? clas
   #mount() {
     const node0 = document.createElement("span");
     node0.setAttribute("part", "track");
-    node0.setAttribute("aria-hidden", "true");
     const node1 = document.createElement("span");
     node1.setAttribute("part", "thumb");
     node0.append(node1);

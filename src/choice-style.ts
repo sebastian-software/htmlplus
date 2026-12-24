@@ -7,7 +7,6 @@ export const choiceStyle = `
   :host { min-width: 0; }
   [hidden] { display: none !important; }
   [part=root] { position: relative; }
-  [data-validation-anchor] { position: absolute; inset: 0; outline: none; pointer-events: none; }
   button, input { font: inherit; color: inherit; }
   button { cursor: pointer; }
   [part=control] { display: flex; align-items: center; min-height: var(--hp-control-height, 2.5rem); border: 1px solid ${theme("input")}; border-radius: ${radius("md")}; background: ${theme("background")}; box-shadow: ${surfaceShadow("inset")}; }

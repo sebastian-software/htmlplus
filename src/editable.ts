@@ -5,6 +5,7 @@ import { setAttribute, setText } from "./dom.js";
 import { handleOwnClicks } from "./field-label.js";
 import { fillNamed, i18nText, type I18nOverrides } from "./i18n.js";
 import { visiblyInvalid } from "./touched.js";
+import { validationAnchor } from "./validation-anchor.js";
 
 export type EditableSubmitMode = "enter" | "blur" | "both" | "none";
 export type EditableActivationMode = "click" | "dblclick" | "focus";
@@ -61,6 +62,7 @@ export class HPlusEditable extends textField(EditableElement) {
   #actions = this.#control.querySelector<HTMLElement>("[part=actions]")!;
   #save = this.#button("save-button");
   #cancel = this.#button("cancel-button");
+  #anchor = validationAnchor(this, this.#control);
   #editing = false;
   /** The value that cancel returns to. */
   #before = "";
@@ -204,7 +206,7 @@ export class HPlusEditable extends textField(EditableElement) {
   override [validateField](internals: ElementInternals): HTMLElement {
     const editor = super[validateField](internals);
     // The browser can only focus and point at the part that is showing.
-    const anchor = this.#editing ? editor : this.#preview;
+    const anchor = this.#anchor(this.#editing ? editor : this.#preview);
     const { validity } = internals;
     const [key, limit] = validity.valueMissing
       ? (["required", ""] as const)

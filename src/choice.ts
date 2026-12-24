@@ -77,9 +77,6 @@ export abstract class HPlusChoice extends OptionField<ChoiceText> {
     indicator.part.add("indicator");
     if (editable) {
       this.#input = field.target = input;
-      // An input has no children to lose.
-      field.validationAnchor?.remove();
-      field.validationAnchor = undefined;
       field.activeOwners = [input];
       // Beside the editor, which keeps the query, for the labels of several selected options.
       this.#control.prepend(this.#valueText);

@@ -10,7 +10,7 @@ html+ provides framework-independent form controls and core UI primitives. Compo
 
 ## Install today
 
-No package is published yet, so build a tarball from a clone. Requires Node.js 22 or later and npm.
+No package is published yet, so build a tarball from a clone. Requires Node.js 24 or later and npm.
 
 ```sh
 git clone https://github.com/sebastian-software/htmlplus.git

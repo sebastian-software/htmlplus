@@ -1,18 +1,25 @@
 import SwitchElement from "./switch.generated.js";
 import { prepareShadow } from "./naos.js";
-import { formHandle, presentValidity } from "./naos-form.js";
+import { formHandle, presentValidity, validateField } from "./naos-form.js";
 import { trackTouched, visiblyInvalid } from "./touched.js";
+import { validationAnchor } from "./validation-anchor.js";
 
 export class HPlusSwitch extends SwitchElement {
   static observedAttributes = ["checked", "disabled", "required", "value"];
-  #internals = formHandle(this).internals;
   #formDisabled = false;
+  #anchor = validationAnchor(this, prepareShadow(this));
 
   constructor() {
     super();
-    prepareShadow(this);
-    this.#internals.role = "switch";
-    this.addEventListener("click", this.#onClick);
+    formHandle(this).internals.role = "switch";
+    this.addEventListener("click", (event) => {
+      if (this.#isDisabled) {
+        event.preventDefault();
+        return;
+      }
+      this.checked = !this.checked;
+      for (const type of ["input", "change"]) this.dispatchEvent(new Event(type, { bubbles: true, composed: true }));
+    });
     trackTouched(this, () => this.#sync());
     this.addEventListener("keydown", (event) => {
       if (event.key === " ") event.preventDefault();
@@ -25,10 +32,6 @@ export class HPlusSwitch extends SwitchElement {
     });
   }
 
-  override connectedCallback(): void {
-    super.connectedCallback();
-    this.#sync();
-  }
   attributeChangedCallback(): void {
     this.#sync();
   }
@@ -67,23 +70,18 @@ export class HPlusSwitch extends SwitchElement {
   #sync(): void {
     formHandle(this).sync();
   }
-  [presentValidity](): void {
-    this.#internals.ariaChecked = String(this.checked);
-    this.#internals.ariaDisabled = String(this.#isDisabled);
-    this.#internals.ariaRequired = String(this.required);
-    this.tabIndex = this.#isDisabled ? -1 : 0;
-    if (this.checked) this.#internals.states.add("checked");
-    else this.#internals.states.delete("checked");
-
-    this.#internals.ariaInvalid = String(visiblyInvalid(this));
+  [validateField](internals: ElementInternals): HTMLElement {
+    const anchor = this.#anchor(this);
+    const valueMissing = this.required && !this.checked;
+    internals.setValidity({ valueMissing }, "Turn on this option to continue.", anchor);
+    return anchor;
   }
-  #onClick = (event: MouseEvent): void => {
-    if (this.#isDisabled) {
-      event.preventDefault();
-      return;
-    }
-    this.checked = !this.checked;
-    this.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
-    this.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
-  };
+  [presentValidity](internals: ElementInternals): void {
+    internals.ariaChecked = String(this.checked);
+    internals.ariaDisabled = String(this.#isDisabled);
+    internals.ariaRequired = String(this.required);
+    this.tabIndex = this.#isDisabled ? -1 : 0;
+    internals.states[this.checked ? "add" : "delete"]("checked");
+    internals.ariaInvalid = String(visiblyInvalid(this));
+  }
 }

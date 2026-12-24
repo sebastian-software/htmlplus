@@ -16,6 +16,7 @@ import type { OptionField } from "./option-field.js";
 import { OptionList } from "./option-list.js";
 import { trackTouched, visiblyInvalid } from "./touched.js";
 import { textValue } from "./upgrade.js";
+import { validationAnchor } from "./validation-anchor.js";
 
 /** Built-in strings every option field has. */
 export interface OptionFieldText {
@@ -74,12 +75,6 @@ export class OptionController<Text extends OptionFieldText> {
   readonly announcement: HTMLElement;
   /** Receives focus. */
   target: HTMLElement;
-  /**
-   * An empty element that covers the field and holds the browser's validation message in WebKit. On Linux,
-   * WebKit puts the message into a shadow root of its anchor, and the anchor's own children disappear for good.
-   * Other engines use the target, because Firefox ignores repeated reports when an anchor passes focus on.
-   */
-  validationAnchor?: HTMLElement;
   /** Elements that refer to the highlighted option. */
   activeOwners: readonly HTMLElement[];
   i18n: I18nOverrides<Text> = {};
@@ -94,6 +89,7 @@ export class OptionController<Text extends OptionFieldText> {
 
   options: readonly ListOption[] = [];
   #byValue = new Map<string, ListOption>();
+  #anchor: ReturnType<typeof validationAnchor>;
   #loading: HTMLElement;
   #list: OptionList;
   #navigation?: ReturnType<ReturnType<typeof createNavigation>>;
@@ -126,12 +122,7 @@ export class OptionController<Text extends OptionFieldText> {
     this.empty = part("empty");
     this.#loading = part("loading");
     this.announcement = this.shadow.querySelector("[data-live-announcer]")!;
-    const anchor = this.shadow.querySelector<HTMLElement>("[data-validation-anchor]")!;
-    if (CSS.supports("-webkit-nbsp-mode", "space")) {
-      this.validationAnchor = anchor;
-      // Browsers focus the anchor to show the message.
-      anchor.addEventListener("focus", () => this.target.focus());
-    } else anchor.remove();
+    this.#anchor = validationAnchor(host, part("root"));
     this.content.setAttribute("role", "listbox");
     this.content.tabIndex = -1;
     this.#labelContext = new LabelContext(host, () => host[presentField]());
@@ -324,8 +315,6 @@ export class OptionController<Text extends OptionFieldText> {
   present(shown = true, status = ""): void {
     if (!this.#navigation) return;
     const { loading, multiple } = this.host;
-    // Otherwise it could take the focus that a disabled field refuses.
-    if (this.validationAnchor) this.validationAnchor.hidden = this.disabled;
     if (this.highlighted !== null && !this.#byValue.has(this.highlighted)) this.#navigation.api.highlight(null);
     setAttribute(this.content, "aria-multiselectable", multiple ? "true" : null);
     setAttribute(this.content, "aria-busy", loading ? "true" : null);
@@ -400,7 +389,7 @@ export class OptionController<Text extends OptionFieldText> {
     return data;
   }
   validate(internals: ElementInternals): HTMLElement {
-    const anchor = this.validationAnchor ?? this.target;
+    const anchor = this.#anchor(this.target);
     if (this.host.required && !this.selection().size)
       internals.setValidity({ valueMissing: true }, this.text("required"), anchor);
     else internals.setValidity({});

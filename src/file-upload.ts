@@ -18,6 +18,7 @@ import { createIcon } from "./icons.js";
 import { LocaleContext } from "./locale.js";
 import { trackTouched, visiblyInvalid } from "./touched.js";
 import { upgradeProperties } from "./upgrade.js";
+import { validationAnchor } from "./validation-anchor.js";
 
 /** Built-in strings of File Upload. Rejection messages can use every placeholder named beside them. */
 export interface FileUploadText {
@@ -119,6 +120,7 @@ export class HPlusFileUpload extends FileUploadElement {
   #clear = this.#part<HTMLButtonElement>("clear-button");
   #status = this.#part("status");
   #template = this.#root.querySelector("template")!;
+  #anchor = validationAnchor(this, this.#part("root"));
   #items = new Map<File, HTMLElement>();
   #files: File[] = [];
   #rejections: readonly FileRejection[] = [];
@@ -321,8 +323,9 @@ export class HPlusFileUpload extends FileUploadElement {
         break;
       }
     }
-    internals.setValidity(flags, message, this.#trigger);
-    return this.#trigger;
+    const anchor = this.#anchor(this.#trigger);
+    internals.setValidity(flags, message, anchor);
+    return anchor;
   }
   [presentValidity](internals: ElementInternals): void {
     internals.ariaRequired = String(this.required);

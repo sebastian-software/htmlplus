@@ -5,7 +5,7 @@ export const fileUploadStyle = `
   ${hostStyles}
   :host { min-width: 0; }
   [hidden] { display: none !important; }
-  [part=root] { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; min-width: 0; }
+  [part=root] { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; min-width: 0; }
   [part=dropzone] { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem .75rem; align-self: stretch; min-height: 6rem; padding: 1rem; border: 1px dashed ${theme("input")}; border-radius: ${radius("md")}; background: ${theme("background")}; box-shadow: ${surfaceShadow("inset")}; text-align: center; cursor: pointer; }
   [part=dropzone][data-dragging] { border-style: solid; border-color: ${theme("ring")}; background: ${theme("accent")}; color: ${theme("accent-foreground")}; }
   [part=message] { color: ${theme("muted-foreground")}; overflow-wrap: anywhere; }

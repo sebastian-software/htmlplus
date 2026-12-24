@@ -16,6 +16,7 @@ import { LabelContext, fieldLabel, referencedText } from "./field-label.js";
 import { readOptionChoices } from "./option-choices.js";
 import { textValue, upgradeProperties } from "./upgrade.js";
 import { trackTouched, visiblyInvalid } from "./touched.js";
+import { validationAnchor } from "./validation-anchor.js";
 import { direction, interactionId } from "./interaction.js";
 import { setAttribute, setText } from "./dom.js";
 
@@ -44,6 +45,7 @@ abstract class ChoiceGroup extends ChoiceGroupElement {
   protected current: string[] = [];
   #root = prepareShadow(this);
   #control: HTMLElement;
+  #anchor = validationAnchor(this, this.#root.querySelector("[part=root]")!);
   #id = interactionId("choices");
   #itemTemplate: HTMLTemplateElement;
   #items = new Map<string, Item>();
@@ -233,7 +235,7 @@ abstract class ChoiceGroup extends ChoiceGroupElement {
       (item) => !(item.input ?? (item.node as HTMLButtonElement)).disabled,
     );
     const missing = this.required && this.selected.length === 0;
-    const anchor = item?.input ?? item?.node;
+    const anchor = this.#anchor(item?.input ?? item?.node);
     if (missing) internals.setValidity({ valueMissing: true }, "Choose an option.", anchor);
     else internals.setValidity({});
     return anchor;

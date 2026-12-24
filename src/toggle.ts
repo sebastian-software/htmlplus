@@ -6,6 +6,7 @@ import { toggle } from "@ui-sdk/core/toggle";
 import { LabelContext, fieldLabel, referencedText } from "./field-label.js";
 import { upgradeProperties } from "./upgrade.js";
 import { trackTouched, visiblyInvalid } from "./touched.js";
+import { validationAnchor } from "./validation-anchor.js";
 
 export class HPlusToggle extends ToggleElement {
   static observedAttributes = [
@@ -19,6 +20,7 @@ export class HPlusToggle extends ToggleElement {
   ];
   #internals = formHandle(this).internals;
   #root = prepareShadow(this);
+  #anchor = validationAnchor(this, this.#root);
   #button: HTMLButtonElement;
   #behavior?: ReturnType<typeof toggle>;
   #id = interactionId("toggle");
@@ -131,11 +133,12 @@ export class HPlusToggle extends ToggleElement {
   [presentValidity](): void {
     this.#button.setAttribute("aria-invalid", String(visiblyInvalid(this)));
   }
-  [validateField](internals: ElementInternals): HTMLElement | undefined {
+  [validateField](internals: ElementInternals): HTMLElement {
+    const anchor = this.#anchor(this.#button);
     if (this.required && !this.#pressed)
-      internals.setValidity({ valueMissing: true }, "Select this option to continue.", this.#button);
+      internals.setValidity({ valueMissing: true }, "Select this option to continue.", anchor);
     else internals.setValidity({});
-    return this.#button;
+    return anchor;
   }
   #sync(): void {
     formHandle(this).sync();

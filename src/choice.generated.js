@@ -1,4 +1,4 @@
-// Generated from src/choice.wc.tsx by npm run compile:components (sha256: e85d1f8c6e659450453b30c6f480303f3299507e128a635ce720bba7422011ec).
+// Generated from src/choice.wc.tsx by npm run compile:components (sha256: 13aa9928582202eb6d461b8fdd51f88ab53fb572bcdee1b14e24fa2434b8a04a).
 import { K as __naosKernel, connect as __naosConnect, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, attrChanged as __naosAttrChanged, hostApi as __naosHostApi, createTemplate as __naosCreateTemplate, flushSync as __naosFlushSync, markAllDirty as __naosMarkAllDirty, flushPropChange as __naosFlushPropChange, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
 import {
   formField,
@@ -153,32 +153,32 @@ var ChoiceElement = class _ChoiceElement extends (globalThis.HTMLElement ?? clas
   #mount() {
     const node0 = document.createElement("div");
     node0.setAttribute("style", "display: contents");
-    node0.append((__naosStatic0 ??= __naosCreateTemplate`<div part="root"><div part="control"><input part="input"><button part="trigger" type="button"><span part="value-text"></span></button><button part="clear-button" type="button"></button></div><span data-validation-anchor="" tabindex="-1"></span></div><div part="positioner" popover="manual" hidden><div part="content"><div data-options="" role="presentation"></div><div part="loading" aria-hidden="true" hidden></div><div part="empty" role="status"></div></div></div>`).content.cloneNode(true));
-    const node13 = document.createElement("template");
-    node13.setAttribute("data-option", "");
-    const node14 = document.createElement("div");
-    node14.setAttribute("role", "option");
-    node14.setAttribute("aria-selected", "false");
-    node14.append((__naosStatic1 ??= __naosCreateTemplate`<span><span part="option-label"></span><span part="option-description" aria-hidden="true"></span></span>`).content.cloneNode(true));
-    const node18 = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    node18.setAttribute("part", "option-indicator");
-    node18.setAttribute("aria-hidden", "true");
-    node18.setAttribute("viewBox", "0 0 24 24");
-    node18.setAttribute("fill", "none");
-    node18.setAttribute("stroke", "currentColor");
-    node18.setAttribute("stroke-width", "2");
-    node18.setAttribute("stroke-linecap", "round");
-    node18.setAttribute("stroke-linejoin", "round");
-    const node19 = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    node19.setAttribute("d", "m5 12 4 4L19 6");
-    node18.append(node19);
-    node14.append(node18);
-    node13.content.append(node14);
-    node0.append(node13);
-    const node20 = document.createElement("span");
-    node20.setAttribute("data-live-announcer", "");
-    node20.setAttribute("role", "status");
-    node0.append(node20);
+    node0.append((__naosStatic0 ??= __naosCreateTemplate`<div part="root"><div part="control"><input part="input"><button part="trigger" type="button"><span part="value-text"></span></button><button part="clear-button" type="button"></button></div></div><div part="positioner" popover="manual" hidden><div part="content"><div data-options="" role="presentation"></div><div part="loading" aria-hidden="true" hidden></div><div part="empty" role="status"></div></div></div>`).content.cloneNode(true));
+    const node12 = document.createElement("template");
+    node12.setAttribute("data-option", "");
+    const node13 = document.createElement("div");
+    node13.setAttribute("role", "option");
+    node13.setAttribute("aria-selected", "false");
+    node13.append((__naosStatic1 ??= __naosCreateTemplate`<span><span part="option-label"></span><span part="option-description" aria-hidden="true"></span></span>`).content.cloneNode(true));
+    const node17 = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    node17.setAttribute("part", "option-indicator");
+    node17.setAttribute("aria-hidden", "true");
+    node17.setAttribute("viewBox", "0 0 24 24");
+    node17.setAttribute("fill", "none");
+    node17.setAttribute("stroke", "currentColor");
+    node17.setAttribute("stroke-width", "2");
+    node17.setAttribute("stroke-linecap", "round");
+    node17.setAttribute("stroke-linejoin", "round");
+    const node18 = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    node18.setAttribute("d", "m5 12 4 4L19 6");
+    node17.append(node18);
+    node13.append(node17);
+    node12.content.append(node13);
+    node0.append(node12);
+    const node19 = document.createElement("span");
+    node19.setAttribute("data-live-announcer", "");
+    node19.setAttribute("role", "status");
+    node0.append(node19);
     this.#root.append(node0);
   }
   #hydrate() {
