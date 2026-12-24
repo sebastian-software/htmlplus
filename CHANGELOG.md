@@ -11,6 +11,7 @@ User-visible changes to html+. No package has been published yet, so everything 
 - [Element sizes](docs/SIZES.md), generated per element.
 - Project site at the root of the Pages deployment. The playground and styling gallery moved to `/demo/`.
 - Generated [element reference](docs/ELEMENTS.md) and `custom-elements.json` manifest.
+- An `i18n` property on Select, Combobox, and Tags that replaces their built-in English strings. See [forms and validation](docs/FORMS.md#replace-the-english-messages).
 - Apache License 2.0.
 - `CONTRIBUTING.md`, `SECURITY.md`, and a [forms and validation guide](docs/FORMS.md).
 

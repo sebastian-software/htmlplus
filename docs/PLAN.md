@@ -1,6 +1,6 @@
 # Project plan
 
-Updated: 2026-11-30.
+Updated: 2026-12-24.
 
 This file holds status, open decisions, and next steps. Rationale belongs in the [living ADRs](adr/README.md), element behavior in the guides, terminology in the [glossary](../GLOSSARY.md), and user-visible changes in the [changelog](../CHANGELOG.md). Git keeps the earlier delivery notes.
 
@@ -21,7 +21,7 @@ In order; each step can change the ones after it.
 5. **Track per-element bundle size.** The current SDK-backed entries and shared bundle are measured in [Element sizes](SIZES.md). The IBAN entry still includes BIC and OTP code.
 6. **Maintain the shared interaction foundation.** Review UI SDK beta upgrades alongside Naos and verify each package against its own public contract. Align the build target with Baseline.
 7. **Extend IBAN coverage to the full registry.** The ten hand-authored profiles reject every other country. Review the registry's licensing and update process before bundling national-format data, and plan for its ongoing data management.
-8. **Add message-framework integration.** Interface labels and validation messages are English. Palamedes is the named candidate; components already accept its language through `lang` or `locale`, but no adapter exists. See [ADR-0011](adr/0011-functional-locale-context.md).
+8. **Add message-framework integration.** Interface labels and validation messages are English. Select, Combobox, and Tags accept replacements through `i18n`; extend it to the other elements. Palamedes is the named candidate; components already accept its language through `lang` or `locale`, but no adapter exists. See [ADR-0011](adr/0011-functional-locale-context.md).
 9. **Assess larger form components in separate slices:** [file picker and dropzone (#2)](https://github.com/sebastian-software/htmlplus/issues/2), [color picker (#3)](https://github.com/sebastian-software/htmlplus/issues/3), and [hierarchical selection with a Tree View (#4)](https://github.com/sebastian-software/htmlplus/issues/4).
 
 ## Open decisions

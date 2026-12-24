@@ -17,8 +17,10 @@ import { readOptionChoices, enabledChoice } from "./option-choices.js";
 import { textValue, upgradeProperties } from "./upgrade.js";
 import { trackTouched, visiblyInvalid } from "./touched.js";
 import { createIcon } from "./icons.js";
+import { setText } from "./dom.js";
 import { isEditing } from "./editing.js";
 import { enableImplicitSubmission } from "./implicit-submission.js";
+import { fillText, hostLocale, i18nText, pluralText, type I18nOverrides, type PluralText } from "./i18n.js";
 
 type Choice = ReturnType<typeof readOptionChoices>[number];
 
@@ -28,6 +30,38 @@ const choiceNavigation = definePrimitive({
   api: (context) => createListbox(context, { key: "highlighted", focus: "virtual" }),
   slots: () => ({}),
 });
+
+/** Built-in strings of Select and Combobox. `{label}` stands for the field's name, `{count}` for a number. */
+export interface ChoiceText {
+  /** Name of a field without a label. */
+  label: string;
+  /** Used without a `placeholder` attribute. */
+  placeholder: string;
+  /** Validation message of a required field without a selection. */
+  required: string;
+  /** Shown when no option matches. */
+  empty: string;
+  clear: string;
+  /** Combobox only: the button that opens the list. */
+  showOptions: string;
+  /** Name of the option list. */
+  options: string;
+  /** Combobox only: announces how many options match, by plural category. */
+  optionCount: PluralText;
+}
+export type ChoiceI18n = I18nOverrides<ChoiceText>;
+
+const choiceText: ChoiceText = {
+  label: "Choose an option",
+  placeholder: "Choose an option…",
+  required: "Choose an option.",
+  empty: "No options found.",
+  clear: "Clear {label}",
+  showOptions: "Show options for {label}",
+  options: "{label} options",
+  optionCount: { one: "{count} option", other: "{count} options" },
+};
+const comboboxText: ChoiceText = { ...choiceText, placeholder: "Search options…" };
 
 /** Both controls share option navigation and submit one selected identifier. */
 export abstract class HPlusChoice extends ChoiceView {
@@ -61,6 +95,7 @@ export abstract class HPlusChoice extends ChoiceView {
   #announcement?: HTMLElement;
   #options: InteractiveOption[] = [];
   #query = "";
+  #i18n: ChoiceI18n = {};
   #filtering = false;
   #formDisabled = false;
   #composing = false;
@@ -139,7 +174,7 @@ export abstract class HPlusChoice extends ChoiceView {
     super.connectedCallback();
     this.#labelContext.connect();
     this.#readOptions();
-    upgradeProperties(this, this.upgradedProperties);
+    upgradeProperties(this, ["i18n", ...this.upgradedProperties]);
     this.#observer.observe(this, {
       childList: true,
       subtree: true,
@@ -208,10 +243,21 @@ export abstract class HPlusChoice extends ChoiceView {
     this.toggleAttribute("required", Boolean(value));
   }
   get placeholder(): string {
-    return this.getAttribute("placeholder") ?? (this.#editable ? "Search options…" : "Choose an option…");
+    return this.getAttribute("placeholder") ?? this.#text("placeholder");
   }
   set placeholder(value: string) {
     this.setAttribute("placeholder", value);
+  }
+  /** Replaces built-in English strings. Assign a new object to change them; omitted entries stay English. */
+  get i18n(): ChoiceI18n {
+    return this.#i18n;
+  }
+  set i18n(value: ChoiceI18n | null | undefined) {
+    this.#i18n = value ?? {};
+    this.#sync();
+  }
+  #text<Key extends keyof ChoiceText>(key: Key): ChoiceText[Key] {
+    return i18nText(this.#editable ? comboboxText : choiceText, this.#i18n, key);
   }
   [presentValidity](): void {
     (this.#input ?? this.#trigger).setAttribute("aria-invalid", String(visiblyInvalid(this)));
@@ -402,7 +448,7 @@ export abstract class HPlusChoice extends ChoiceView {
   }
   [validateField](internals: ElementInternals): HTMLElement {
     const anchor = this.#input ?? this.#trigger;
-    if (this.required && !this.value) internals.setValidity({ valueMissing: true }, "Choose an option.", anchor);
+    if (this.required && !this.value) internals.setValidity({ valueMissing: true }, this.#text("required"), anchor);
     else internals.setValidity({});
     return anchor;
   }
@@ -421,7 +467,7 @@ export abstract class HPlusChoice extends ChoiceView {
   #render(): void {
     const nav = this.#navigation;
     if (!nav) return;
-    const label = fieldLabel(this, this.labels, "Choose an option");
+    const label = fieldLabel(this, this.labels, this.#text("label"));
     const target = this.#input ?? this.#trigger;
     target.setAttribute("role", "combobox");
     target.setAttribute("aria-haspopup", "listbox");
@@ -437,7 +483,7 @@ export abstract class HPlusChoice extends ChoiceView {
       this.#input.setAttribute("aria-autocomplete", "list");
       this.#trigger.tabIndex = -1;
       if (!this.#composing && this.#input.value !== this.#query) this.#input.value = this.#query;
-      this.#trigger.setAttribute("aria-label", `Show options for ${label}`);
+      this.#trigger.setAttribute("aria-label", fillText(this.#text("showOptions"), label));
     }
     target.removeAttribute("aria-labelledby");
     target.setAttribute("aria-label", label);
@@ -445,11 +491,11 @@ export abstract class HPlusChoice extends ChoiceView {
     target.setAttribute("aria-required", String(this.required));
     target.setAttribute("aria-readonly", String(this.readOnly));
     this.#content.removeAttribute("aria-labelledby");
-    this.#content.setAttribute("aria-label", `${label} options`);
+    this.#content.setAttribute("aria-label", fillText(this.#text("options"), label));
     if (this.#valueText) this.#valueText.textContent = this.#selectedOption?.label ?? this.placeholder;
     this.#clear.hidden = !this.value && !this.#query;
     this.#clear.disabled = this.#disabled || this.readOnly;
-    this.#clear.setAttribute("aria-label", `Clear ${label}`);
+    this.#clear.setAttribute("aria-label", fillText(this.#text("clear"), label));
     const visibleOptions = this.#visibleOptions;
     const visible = new Set(visibleOptions);
     const optionId = (value: string) => `${nav.id}-option-${encodeURIComponent(value)}`;
@@ -464,6 +510,7 @@ export abstract class HPlusChoice extends ChoiceView {
         selected: selected === option.value,
       })),
     );
+    setText(this.#empty, this.#text("empty"));
     this.#empty.hidden = visible.size > 0;
     const active = nav.get().highlighted;
     if (active && enabledChoice(visibleOptions, active)) target.setAttribute("aria-activedescendant", optionId(active));
@@ -471,8 +518,9 @@ export abstract class HPlusChoice extends ChoiceView {
     if (this.#announcement) {
       this.#announcement.hidden = !this.#open;
       const count = this.#open && this.#filtering ? visible.size : 0;
-      const message = count ? count + (count === 1 ? " option" : " options") : "";
-      if (this.#announcement.textContent !== message) this.#announcement.textContent = message;
+      // The English default keeps English plural rules, whatever language surrounds the field.
+      const locale = this.#i18n.optionCount ? hostLocale(this) : "en-US";
+      setText(this.#announcement, count ? pluralText(this.#text("optionCount"), count, locale) : "");
     }
     if (this.#open && !this.#disabled && !this.readOnly && this.isConnected) {
       this.#positioner.hidden = false;

@@ -1,4 +1,4 @@
-// Generated from src/tags.wc.tsx by npm run compile:components (sha256: cd0525bd75e397d79e808d2271255e66813f41b50f43c7fe714a57b413682eb4).
+// Generated from src/tags.wc.tsx by npm run compile:components (sha256: d1c834664b99841cb99770c3c274f6c724e4878b249c7ae282bf74f9cbb9ccbf).
 import { K as __naosKernel, connect as __naosConnect, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, attrChanged as __naosAttrChanged, defineProps as __naosDefineProps, hostApi as __naosHostApi, runEffect as __naosRunEffect, delegateRows as __naosDelegateRows, ROW as __naosRow, reconcileKeyedList as __naosReconcileKeyedList, setAttr as __naosSetAttr, childText as __naosChildText, hydrationMarkers as __naosHydrationMarkers, hydrationElement as __naosHydrationElement, flushSync as __naosFlushSync, markAllDirty as __naosMarkAllDirty, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
 import { presentValidity } from "./naos-form.js";
 import {
@@ -10,9 +10,11 @@ import {
   resetTags,
   tagEntries,
   tagField,
+  tagsText,
   validateTags
 } from "./tags-behavior.js";
 import { tagsStyle } from "./tags-style.js";
+import { fillText, i18nText } from "./i18n.js";
 var __naosComponentStyles = __naosLazySheet([tagsStyle]);
 var __naosComponentSpec = {
   shadow: true,
@@ -22,14 +24,16 @@ var __naosComponentSpec = {
     name: "",
     disabled: false,
     required: false,
-    readOnly: false
+    readOnly: false,
+    i18n: {}
   },
   props: {
     value: { source: "value", attribute: "value", bit: 1, coerce: (value) => value },
     name: { source: "name", attribute: "name", bit: 2, coerce: (value) => value == null ? "" : String(value), reflect: true },
     disabled: { source: "disabled", attribute: "disabled", bit: 4, coerce: (value) => Boolean(value), reflect: true },
     required: { source: "required", attribute: "required", bit: 8, coerce: (value) => Boolean(value), reflect: true },
-    readOnly: { source: "readOnly", attribute: "read-only", bit: 16, coerce: (value) => Boolean(value) }
+    readOnly: { source: "readOnly", attribute: "read-only", bit: 16, coerce: (value) => Boolean(value) },
+    i18n: { source: "i18n", attribute: "i18n", bit: 32, coerce: (value) => value }
   },
   attrs: {
     "name": { prop: "name", bit: 2, parse: (value) => value ?? "" },
@@ -72,7 +76,8 @@ var TagsElement = class _TagsElement extends (globalThis.HTMLElement ?? class {
     name: "",
     disabled: false,
     required: false,
-    readOnly: false
+    readOnly: false,
+    i18n: {}
   };
   #h;
   #node1;
@@ -267,7 +272,7 @@ var TagsElement = class _TagsElement extends (globalThis.HTMLElement ?? class {
     const for2Value1 = for2Value1Raw == null || for2Value1Raw === false ? null : String(for2Value1Raw);
     node2Record.for2Value1 = for2Value1;
     if (for2Value1 !== null) node2Record.for2Node3.setAttribute("data-index", for2Value1);
-    const for2Value2Raw = `Remove ${tag}`;
+    const for2Value2Raw = fillText(i18nText(tagsText, this.#props.i18n, "remove"), tag);
     const for2Value2 = for2Value2Raw == null ? null : String(for2Value2Raw);
     node2Record.for2Value2 = for2Value2;
     if (for2Value2 !== null) node2Record.for2Node3.setAttribute("aria-label", for2Value2);
@@ -293,13 +298,13 @@ var TagsElement = class _TagsElement extends (globalThis.HTMLElement ?? class {
         if (for2Value1 === null) node2Record.for2Node3.removeAttribute("data-index");
         else node2Record.for2Node3.setAttribute("data-index", for2Value1);
       }
-      const for2Value2Raw = `Remove ${tag}`;
-      const for2Value2 = for2Value2Raw == null ? null : String(for2Value2Raw);
-      if (for2Value2 !== node2Record.for2Value2) {
-        node2Record.for2Value2 = for2Value2;
-        if (for2Value2 === null) node2Record.for2Node3.removeAttribute("aria-label");
-        else node2Record.for2Node3.setAttribute("aria-label", for2Value2);
-      }
+    }
+    const for2Value2Raw = fillText(i18nText(tagsText, this.#props.i18n, "remove"), tag);
+    const for2Value2 = for2Value2Raw == null ? null : String(for2Value2Raw);
+    if (for2Value2 !== node2Record.for2Value2) {
+      node2Record.for2Value2 = for2Value2;
+      if (for2Value2 === null) node2Record.for2Node3.removeAttribute("aria-label");
+      else node2Record.for2Node3.setAttribute("aria-label", for2Value2);
     }
     if (dirty & 20) {
       const for2Node3_disabled_value = this.#props.disabled || this.#formDisabled || this.#props.readOnly;

@@ -1,37 +1,9 @@
 import { CalendarDate, startOfWeek } from "@internationalized/date";
+import { ancestors, hostLocale } from "./i18n.js";
 
-/** Explicit locale overrides inherited HTML language, including across shadow roots. */
-function ancestors(element: HTMLElement): HTMLElement[] {
-  const result: HTMLElement[] = [];
-  let current: HTMLElement | null = element;
-  while (current) {
-    result.push(current);
-    const root = current.getRootNode();
-    current =
-      current.assignedSlot ?? current.parentElement ?? (root instanceof ShadowRoot ? (root.host as HTMLElement) : null);
-  }
-  return result;
-}
-
-function usable(language: string | null | undefined): language is string {
-  if (!language) return false;
-  try {
-    return Intl.DateTimeFormat.supportedLocalesOf([language]).length > 0;
-  } catch {
-    return false;
-  }
-}
-
-/** Only an explicit locale can fail: inherited language was not authored for this control. */
+/** Explicit locale overrides inherited HTML language. Only it can fail: inherited language was not authored for this control. */
 export function resolvedLocale(element: HTMLElement): string {
-  const explicit = element.getAttribute("locale")?.trim();
-  if (explicit) return explicit;
-  for (const node of ancestors(element)) {
-    const language = node.getAttribute("lang")?.trim();
-    if (usable(language)) return language;
-  }
-  const fallbacks = [element.ownerDocument.documentElement.lang, element.ownerDocument.defaultView?.navigator.language];
-  return fallbacks.find(usable) ?? "en-US";
+  return element.getAttribute("locale")?.trim() || hostLocale(element);
 }
 
 /** Observe only the language context, rather than every mutation in the document. */

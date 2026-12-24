@@ -90,7 +90,7 @@ Add and remove tags that submit as repeated entries. [Guide](../README.md#curren
 
 - **Submits through its host:** yes
 - **Attributes:** `aria-describedby`, `aria-label`, `aria-labelledby`, `disabled`, `name`, `placeholder`, `readonly`, `required`, `value`
-- **Properties:** `defaultValue`, `disabled`, `form`, `labels`, `name`, `readOnly`, `required`, `validationMessage`, `validity`, `value`, `willValidate`
+- **Properties:** `defaultValue`, `disabled`, `form`, `i18n`, `labels`, `name`, `readOnly`, `required`, `validationMessage`, `validity`, `value`, `willValidate`
 - **Methods:** `checkValidity`, `focus`, `reportValidity`, `setCustomValidity`
 - **Parts:** `control`, `input`, `tokens`
 
@@ -160,7 +160,7 @@ Single selection from supplied options in a top-layer listbox. [Guide](SELECTION
 
 - **Submits through its host:** yes
 - **Attributes:** `aria-describedby`, `aria-label`, `aria-labelledby`, `dir`, `disabled`, `name`, `placeholder`, `readonly`, `required`, `value`
-- **Properties:** `defaultValue`, `disabled`, `form`, `labels`, `name`, `placeholder`, `queryText`, `readOnly`, `required`, `upgradedProperties`, `validationMessage`, `validity`, `value`, `willValidate`
+- **Properties:** `defaultValue`, `disabled`, `form`, `i18n`, `labels`, `name`, `placeholder`, `queryText`, `readOnly`, `required`, `upgradedProperties`, `validationMessage`, `validity`, `value`, `willValidate`
 - **Methods:** `checkValidity`, `clear`, `focus`, `reportValidity`, `setCustomValidity`
 - **Parts:** `clear-button`, `content`, `control`, `empty`, `indicator`, `option`, `option-indicator`, `option-label`, `positioner`, `root`, `selected-option`, `trigger`, `value-text`
 
@@ -170,7 +170,7 @@ Searchable selection that keeps query and selected identifier apart. [Guide](SEL
 
 - **Submits through its host:** yes
 - **Attributes:** `aria-describedby`, `aria-label`, `aria-labelledby`, `dir`, `disabled`, `name`, `placeholder`, `readonly`, `required`, `value`
-- **Properties:** `defaultValue`, `disabled`, `form`, `labels`, `name`, `placeholder`, `query`, `queryText`, `readOnly`, `required`, `upgradedProperties`, `validationMessage`, `validity`, `value`, `willValidate`
+- **Properties:** `defaultValue`, `disabled`, `form`, `i18n`, `labels`, `name`, `placeholder`, `query`, `queryText`, `readOnly`, `required`, `upgradedProperties`, `validationMessage`, `validity`, `value`, `willValidate`
 - **Methods:** `checkValidity`, `clear`, `focus`, `reportValidity`, `setCustomValidity`
 - **Parts:** `clear-button`, `content`, `control`, `empty`, `indicator`, `input`, `option`, `option-indicator`, `option-label`, `positioner`, `root`, `selected-option`, `trigger`
 

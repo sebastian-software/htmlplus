@@ -1,5 +1,26 @@
 import { createIcon } from "./icons.js";
 import type { HPlusTags } from "./tags.js";
+import type { I18nOverrides } from "./i18n.js";
+
+/** Built-in strings of Tags. `{tag}` stands for the tag's text. */
+export interface TagsText {
+  /** Name of a field without a label. */
+  label: string;
+  /** Used without a `placeholder` attribute. */
+  placeholder: string;
+  /** Validation message of a required field without tags. */
+  required: string;
+  /** Name of a tag's remove button. */
+  remove: string;
+}
+export type TagsI18n = I18nOverrides<TagsText>;
+
+export const tagsText: TagsText = {
+  label: "Tags",
+  placeholder: "Add a tag…",
+  required: "Add at least one tag.",
+  remove: "Remove {tag}",
+};
 
 export const resetTags = Symbol("resetTags");
 export const validateTags = Symbol("validateTags");

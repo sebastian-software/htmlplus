@@ -2,6 +2,8 @@ import { define } from "../define.js";
 import { HPlusCombobox } from "../combobox.js";
 
 export { HPlusCombobox };
+export type { ChoiceI18n, ChoiceText } from "../choice.js";
+export type { PluralText } from "../i18n.js";
 
 define("hplus-combobox", HPlusCombobox);
 
