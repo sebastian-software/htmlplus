@@ -99,6 +99,8 @@ export class OptionController<Text extends OptionFieldText> {
   /** The options `loadmore` was last sent for, so each page is requested once. */
   #requestedFor?: readonly ListOption[];
   #mayRetry = false;
+  /** Where the list was last seen. Only moving on toward the end from there retries a failed page. */
+  #position = 0;
   #labelContext: LabelContext;
   #observer = new MutationObserver(() => {
     if (!this.items) this.readOptions();
@@ -130,14 +132,12 @@ export class OptionController<Text extends OptionFieldText> {
         this.presentHighlight(true);
       },
     );
-    let position = 0;
     this.content.addEventListener(
       "scroll",
       () => {
-        // Hiding the loading row can push the list back. Only a scroll toward the end asks again.
-        const last = position;
-        position = Math.abs(this.horizontal ? this.content.scrollLeft : this.content.scrollTop);
-        this.requestMore(position > last);
+        const last = this.#position;
+        this.#position = this.#scrollPosition;
+        this.requestMore(this.#position > last);
       },
       { passive: true },
     );
@@ -192,6 +192,8 @@ export class OptionController<Text extends OptionFieldText> {
     // A failed request leaves the same options. The next scroll may ask again.
     if (name === "loading") this.#mayRetry = newValue === null;
     this.sync();
+    // Scroll events arrive late. One for a scroll before this moment, or for the loading row going away, is no retry.
+    if (name === "loading" && newValue === null && this.host.hasMore) this.#position = this.#scrollPosition;
   }
 
   text<Key extends keyof Text>(key: Key): Text[Key] {
@@ -356,6 +358,9 @@ export class OptionController<Text extends OptionFieldText> {
     return `${this.#navigation?.id}-option-${encodeURIComponent(value)}`;
   }
 
+  get #scrollPosition(): number {
+    return Math.abs(this.horizontal ? this.content.scrollLeft : this.content.scrollTop);
+  }
   /** Asks for the next page once per set of options; again after a failure, when a person keeps scrolling. */
   requestMore(scrolled = false): void {
     const { host, options } = this;
