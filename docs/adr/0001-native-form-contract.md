@@ -4,7 +4,7 @@
 - Created: 2026-10-22
 - Updated: 2026-11-02
 - Lifecycle: living
-- Implementation: twenty-one form controls, three companion elements, a native Button family, and a live playground
+- Implementation: twenty-one form controls, six companion elements, a native Button family, and a live playground
 
 ## Context and decision
 

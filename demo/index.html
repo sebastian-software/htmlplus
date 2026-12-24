@@ -214,13 +214,28 @@
               <p class="feedback" id="reference-feedback">The real input owns its value, validation, and form entry. The wrapper supplies its base style.</p>
             </div>
             <div class="field">
-              <div class="field-heading"><label for="message">Message</label></div>
-              <hplus-field><textarea id="message" name="message" rows="3">Please leave the parcel at reception.</textarea></hplus-field>
+              <div class="field-heading"><span class="component-label">Optional details</span><a class="recipe-link" href="./styling.html#hplus-collapsible" aria-label="Style hplus-collapsible"><code>&lt;hplus-collapsible&gt;</code></a></div>
+              <hplus-collapsible id="message-details" label="Add a message" open>
+                <div class="field-heading"><label for="message">Message</label></div>
+                <hplus-field><textarea id="message" name="message" rows="3">Please leave the parcel at reception.</textarea></hplus-field>
+              </hplus-collapsible>
+              <p class="feedback">Closing the section keeps the message in the form data.</p>
             </div>
             <div class="field">
               <div class="field-heading"><label for="reply-via">Reply via</label></div>
               <hplus-field><select id="reply-via" name="reply_via"><option value="email" selected>Email</option><option value="phone">Phone</option><option value="none">No reply needed</option></select></hplus-field>
               <p class="feedback">A native select keeps its platform picker. Appearance follows the same theme.</p>
+            </div>
+            <p class="field-section">09 <span>Status around the form</span></p>
+            <div class="field">
+              <div class="field-heading"><span class="component-label" id="upload-heading">Photo upload</span><a class="recipe-link" href="./styling.html#hplus-progress" aria-label="Style hplus-progress"><code>&lt;hplus-progress&gt;</code></a></div>
+              <hplus-progress id="upload-progress" value="64" show-value aria-labelledby="upload-heading"></hplus-progress>
+              <p class="feedback">The percentage follows the locale. Progress is a display, so it adds no form entry.</p>
+            </div>
+            <div class="field">
+              <div class="field-heading"><span class="component-label">Order contact</span><a class="recipe-link" href="./styling.html#hplus-avatar" aria-label="Style hplus-avatar"><code>&lt;hplus-avatar&gt;</code></a></div>
+              <p class="avatar-line"><hplus-avatar alt="" fallback="AL"></hplus-avatar> Ada Lovelace</p>
+              <p class="feedback">The initials stand in until an image loads. The name is beside them, so the avatar is decorative.</p>
             </div>
           </fieldset>
 

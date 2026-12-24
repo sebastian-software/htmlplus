@@ -2,7 +2,7 @@
 
 The twenty-one form controls are form-associated custom elements, so they use the same validation API as native fields: `validity`, `validationMessage`, `willValidate`, `checkValidity()`, `reportValidity()`, and `setCustomValidity()`. An invalid control blocks submission, and `form.reportValidity()` or a submit attempt shows the browser's validation UI.
 
-Accordion, Tabs, and Native Field have no validity of their own. Accordion and Tabs reveal the section holding the first invalid field; see the [interaction guide](INTERACTIONS.md#validation-styling-and-evidence). Inside `hplus-field`, the native control validates itself and its invalid border follows `:user-invalid` or `aria-invalid="true"`; see [native fields](NATIVE-FIELDS.md#boundaries).
+Accordion, Tabs, Collapsible, Progress, Avatar, and Native Field have no validity of their own. Accordion, Tabs, and Collapsible reveal the section holding the first invalid field; see the [interaction guide](INTERACTIONS.md#validation-styling-and-evidence). Inside `hplus-field`, the native control validates itself and its invalid border follows `:user-invalid` or `aria-invalid="true"`; see [native fields](NATIVE-FIELDS.md#boundaries).
 
 ## When errors appear
 
@@ -92,7 +92,7 @@ Clearing a custom error doesn't clear format errors. They come back as soon as t
 
 Built-in messages are US English. Interval is the exception for its native-input errors, which carry the browser's own message; its ordering message is still English.
 
-Select, Combobox, and Tags accept replacements through their `i18n` property, for validation messages and interface labels alike:
+Select, Combobox, Tags, and Progress accept replacements through their `i18n` property, for validation messages and interface labels alike:
 
 ```js
 document.querySelector("hplus-select").i18n = {
@@ -111,8 +111,9 @@ document.querySelector("hplus-tags").i18n = {
 | `hplus-select`, `hplus-combobox` | `label`, `placeholder`, `required`, `empty`, `clear` (`{label}`), `options` (`{label}`) |
 | `hplus-combobox` only | `showOptions` (`{label}`), `optionCount` (`{count}`) |
 | `hplus-tags` | `label`, `placeholder`, `required`, `remove` (`{tag}`) |
+| `hplus-progress` | `label`, `indeterminate` |
 
-Each string fills in the placeholder shown beside its key. `optionCount` takes one string per plural category, such as `{ one: "{count} Treffer", other: "{count} Treffer" }`, chosen by the element's inherited `lang`. Omitted, `null`, and empty entries stay English. A `placeholder` attribute, a label, and `aria-label` take precedence. Assign a new object to change strings later; mutating the assigned one has no effect. TypeScript types are exported as `ChoiceI18n` and `TagsI18n`.
+Each string fills in the placeholder shown beside its key. `optionCount` takes one string per plural category, such as `{ one: "{count} Treffer", other: "{count} Treffer" }`, chosen by the element's inherited `lang`. Omitted, `null`, and empty entries stay English. A `placeholder` attribute, a label, and `aria-label` take precedence. Assign a new object to change strings later; mutating the assigned one has no effect. TypeScript types are exported as `ChoiceI18n`, `TagsI18n`, and `ProgressI18n`.
 
 For the other elements, read the flags and supply your own text through `setCustomValidity`. Because a custom error hides the other flags, clear it before reading them:
 
@@ -143,7 +144,7 @@ html+ has no framework adapters. React 19 is tested through a real Vite app that
 - **Boolean attributes work by presence.** `disabled="false"` still disables. Remove the attribute, or set the property, such as `.disabled = false`.
 - **Assignment order is safe.** Value and state properties assigned before the element upgrades are applied when it connects.
 - **Standard events report user changes.** Read the new state from `input` and `change`, which bubble and are composed, so one listener on the form covers its controls. Assigning a property emits nothing, so a controlled update can't loop through these events.
-- **Two elements add their own events.** Accordion and Tabs emit a bubbling, composed `valuechange` with `detail.value`. Password Input emits `visibilitychange` with `detail.visible`, only on the host; it doesn't bubble.
+- **Some elements add their own events.** Accordion and Tabs emit a bubbling, composed `valuechange` with `detail.value`. Collapsible emits a bubbling, composed `openchange` with `detail.open`. Password Input emits `visibilitychange` with `detail.visible`, only on the host; it doesn't bubble.
 - **Forms read values directly.** `new FormData(form)` includes each control's entries, so a framework doesn't need its own hidden inputs.
 - **Types:** the package ships declarations, and each entry adds its element to `HTMLElementTagNameMap`.
 

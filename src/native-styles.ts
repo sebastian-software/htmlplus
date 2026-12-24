@@ -1,6 +1,16 @@
 import { theme, radius, surfaceShadow } from "./theme.js";
 import { nativeFieldStyles } from "./native-field-styles.js";
 
+/** Squares the corners between neighbors and overlaps their borders. A toggle's button sits behind its part. */
+function joinedButtons(orientation: string, axis: "inline" | "block", trailing: string[], leading: string[]): string {
+  const group = `.hp-button-group${orientation}`;
+  const square = (corners: string[]) => corners.map((corner) => `border-${corner}-radius: 0;`).join(" ");
+  return `  ${group} > .hp-button:not(:last-child), ${group} > hplus-toggle:not(:last-child)::part(button) { ${square(trailing)} }
+  ${group} > .hp-button:not(:first-child), ${group} > hplus-toggle:not(:first-child)::part(button) { ${square(leading)} }
+  ${group} > :is(.hp-button, hplus-toggle):not(:first-child) { margin-${axis}-start: -1px; }
+  ${group} > .hp-button:is(:not([data-variant]), [data-variant=destructive]):not(:first-child) { border-${axis}-start-color: color-mix(in srgb, currentColor 35%, transparent); }`;
+}
+
 /** Optional styling for native elements; browser semantics remain intact. */
 export const nativeStyles = `
 @layer hp-native {
@@ -30,6 +40,14 @@ export const nativeStyles = `
   .hp-button[data-size=icon] { width: var(--hp-control-height, 2.5rem); padding: .5rem; }
   .hp-button svg { width: 1rem; height: 1rem; flex: none; }
   .hp-button[aria-busy=true]::before { content: ""; width: .875rem; height: .875rem; flex: none; border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%; animation: hp-spin .8s linear infinite; }
+  .hp-button-group { display: inline-flex; isolation: isolate; vertical-align: middle; }
+  .hp-button-group[data-orientation=vertical] { flex-direction: column; }
+  .hp-button-group > :is(.hp-button, hplus-toggle) { position: relative; }
+  .hp-button-group > hplus-toggle::part(button) { flex: 1; }
+  .hp-button-group > hplus-toggle:state(pressed), .hp-button-group > :is(.hp-button, hplus-toggle):hover { z-index: 1; }
+  .hp-button-group > .hp-button:focus-visible, .hp-button-group > hplus-toggle:focus-within { z-index: 2; }
+${joinedButtons(":not([data-orientation=vertical])", "inline", ["start-end", "end-end"], ["start-start", "end-start"])}
+${joinedButtons("[data-orientation=vertical]", "block", ["end-start", "end-end"], ["start-start", "start-end"])}
   @keyframes hp-spin { to { transform: rotate(1turn); } }
   @media (prefers-reduced-motion: reduce) { .hp-button[aria-busy=true]::before { animation: none; } }
   @media (forced-colors: active) { .hp-button { box-shadow: none; border: 1px solid ButtonText; } .hp-button:disabled { color: GrayText; border-color: GrayText; } }

@@ -17,12 +17,12 @@
     { "files": ["test/**/*.mjs"], "rules": { "no-self-assign": "off" } },
     {
       "files": [
-        "src/{accordion,choice,choice-group,date-picker,date-range-picker,password-input,rating,slider,tabs,toggle}.wc.tsx"
+        "src/{accordion,choice,choice-group,collapsible,date-picker,date-range-picker,password-input,rating,slider,tabs,toggle}.wc.tsx"
       ],
       "rules": { "jsx-a11y/control-has-associated-label": "off" }
     },
     {
-      "files": ["src/{choice,slider}.wc.tsx"],
+      "files": ["src/{choice,progress,slider}.wc.tsx"],
       "rules": { "jsx-a11y/prefer-tag-over-role": "off" }
     }
   ]

@@ -124,6 +124,36 @@ Tabbed panels around ordinary form fields. [Guide](INTERACTIONS.md) | [Styling r
 - **Methods:** None
 - **Parts:** `list`, `panel`, `panels`, `root`, `selected-tab`, `tab`
 
+## `hplus-collapsible`
+
+One disclosure that opens itself around an invalid field. [Guide](INTERACTIONS.md#collapsible-one-disclosure) | [Styling recipe](https://sebastian-software.github.io/htmlplus/demo/styling.html#hplus-collapsible)
+
+- **Submits through its host:** no
+- **Attributes:** `disabled`, `label`, `open`
+- **Properties:** `disabled`, `label`, `open`
+- **Methods:** `focus`
+- **Parts:** `content`, `indicator`, `label`, `root`, `trigger`
+
+## `hplus-progress`
+
+Determinate or indeterminate progress with a localized percentage. [Guide](EVERYDAY-CONTROLS.md#progress) | [Styling recipe](https://sebastian-software.github.io/htmlplus/demo/styling.html#hplus-progress)
+
+- **Submits through its host:** no
+- **Attributes:** `aria-describedby`, `aria-label`, `aria-labelledby`, `lang`, `locale`, `max`, `min`, `orientation`, `show-value`, `value`
+- **Properties:** `i18n`, `locale`, `max`, `min`, `orientation`, `showValue`, `value`
+- **Methods:** None
+- **Parts:** `range`, `root`, `track`, `value-text`
+
+## `hplus-avatar`
+
+Profile image with a named fallback while it is missing, loading, or broken. [Guide](EVERYDAY-CONTROLS.md#avatar) | [Styling recipe](https://sebastian-software.github.io/htmlplus/demo/styling.html#hplus-avatar)
+
+- **Submits through its host:** no
+- **Attributes:** `alt`, `crossorigin`, `fallback`, `loading`, `referrerpolicy`, `src`
+- **Properties:** `alt`, `crossOrigin`, `fallback`, `loading`, `referrerPolicy`, `src`, `status`
+- **Methods:** None
+- **Parts:** `fallback`, `image`, `root`
+
 ## `hplus-slider`
 
 One bounded number chosen by pointer or keyboard. [Guide](NUMERIC-CHOICES.md) | [Styling recipe](https://sebastian-software.github.io/htmlplus/demo/styling.html#hplus-slider)

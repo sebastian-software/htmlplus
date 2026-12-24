@@ -1,6 +1,6 @@
 # Styling html+ controls
 
-The playground and styling gallery share independent Light/Dark appearances, Layered/Flat surfaces, and Neutral, Blue, Green, Orange, Rose, and custom Utility palettes. Their appearance changes through inherited `--hp-*` properties. Each of the twenty-four elements also has its own Base preview, CSS variation, actual form entries, and copyable source. Native Field uses ordinary native-control selectors; other elements expose shadow parts. Run `npm run dev`, then open [the playground](http://127.0.0.1:4173/demo/) or [the gallery](http://127.0.0.1:4173/demo/styling.html).
+The playground and styling gallery share independent Light/Dark appearances, Layered/Flat surfaces, and Neutral, Blue, Green, Orange, Rose, and custom Utility palettes. Their appearance changes through inherited `--hp-*` properties. Each of the twenty-seven elements also has its own Base preview, CSS variation, actual form entries, and copyable source. Native Field uses ordinary native-control selectors; other elements expose shadow parts. Run `npm run dev`, then open [the playground](http://127.0.0.1:4173/demo/) or [the gallery](http://127.0.0.1:4173/demo/styling.html).
 
 ## Built-in base
 
@@ -151,6 +151,9 @@ The [recipe definitions](../demo/recipes.ts) are the single source for the galle
 | `hplus-segmented` | Outlined choices with a dark selected option | `control`, `option`, `selected-option` |
 | `hplus-toggle` | Pill with a light pressed state | `button` |
 | `hplus-accordion` | Boxed disclosure sections | `root`, `item`, `heading`, `trigger`, `label`, `indicator`, `content` |
+| `hplus-collapsible` | Boxed disclosure | `root`, `trigger`, `label`, `indicator`, `content` |
+| `hplus-progress` | Tall bar | `root`, `value-text`, `track`, `range` |
+| `hplus-avatar` | Square image | `root`, `image`, `fallback` |
 | `hplus-tabs` | Underlined selected tab | `root`, `list`, `tab`, `selected-tab`, `panels`, `panel` |
 
 Target a public part directly. Shadow descendants are intentionally not a styling API:
@@ -165,13 +168,15 @@ hplus-tags.outlined::part(tag) {
 
 Toggles expose `:state(pressed)`; Tabs expose `selected-tab` alongside `tab`. Their recipes follow those live states. Accordion and Tabs project author-owned sections; native inputs inside them can use `hplus-field` for the shared base and ordinary application CSS for details. See the [interaction guide](INTERACTIONS.md).
 
+Collapsible reflects its live state in the `open` attribute. Progress exposes `:state(indeterminate)`, `:state(loading)`, and `:state(complete)`; Avatar exposes `:state(idle)`, `:state(loading)`, `:state(loaded)`, and `:state(error)`.
+
 Switches and Checkboxes expose their live checked state through `:state(checked)`; Checkboxes add `:state(indeterminate)`. Use it instead of `[checked]`, which describes the initial default. Segmented choices expose `selected-option` on the currently selected option; it moves when selection changes by pointer, keyboard, assignment, or reset. It is also an `option` part. `::part(option):checked` cannot observe the adjacent private radio input.
 
 Invalid styling waits for the host's `data-touched` attribute; use `[data-touched]:invalid` to match it, as [forms and validation](FORMS.md#when-errors-appear) describes. Stateful styles should preserve visible keyboard focus, disabled states, invalid borders, and readable text. Avoid changing a switch's geometry without adjusting its thumb travel. The default switch keeps its thumb travel in step with its root-relative track dimensions. OTP uses decorative character cells over one real input; it does not introduce multiple editors or automatic submission. Its size and gap tokens keep the native text aligned with the cells. See [formatted fields](FORMATTED-FIELDS.md).
 
 ## Verification
 
-The browser suite checks built-in styling without application CSS, typography, tag text/icon alignment, keyboard removal, long labels, 200% root text sizing, and direct overrides. Theme checks cover every element's inherited text, distinct semantic roles, nested and per-host scopes, missing shadcn values, full OKLCH colors, prefixed override precedence, radius scaling and zero radius, light/dark text and focus contrast, forced colors, surface-token inheritance and local overrides, and unchanged edited FormData while switching appearances, palettes, and finishes on mobile. Gallery tests cover all twenty-five recipes, shared displayed source, deep links, and clipboard success/failure. Native Field checks also cover original node identity, native forms and labels, overrides, and styling with JavaScript disabled. The Pages fixture loads presets and adapter from the exported artifact under `/htmlplus/`. CI covers Chromium, Firefox, and WebKit. Physical-device and manual assistive-technology coverage remain open.
+The browser suite checks built-in styling without application CSS, typography, tag text/icon alignment, keyboard removal, long labels, 200% root text sizing, and direct overrides. Theme checks cover every element's inherited text, distinct semantic roles, nested and per-host scopes, missing shadcn values, full OKLCH colors, prefixed override precedence, radius scaling and zero radius, light/dark text and focus contrast, forced colors, surface-token inheritance and local overrides, and unchanged edited FormData while switching appearances, palettes, and finishes on mobile. Gallery tests cover all twenty-nine recipes, shared displayed source, deep links, and clipboard success/failure. Native Field checks also cover original node identity, native forms and labels, overrides, and styling with JavaScript disabled. The Pages fixture loads presets and adapter from the exported artifact under `/htmlplus/`. CI covers Chromium, Firefox, and WebKit. Physical-device and manual assistive-technology coverage remain open.
 
 Select, Combobox, Date Picker, and Date Range Picker keep their popup in shadow DOM while entering the native top layer. Inherited theme tokens, the shadcn bridge, and public popup parts still apply. Use `--hp-popover` and `--hp-popover-foreground` for its surface and text, and accent tokens for highlighted options. `:state(selected)` and `:state(open)` expose current state. See the [selection guide](SELECTION-CONTROLS.md).
 
@@ -181,6 +186,6 @@ Date Range Picker shares the calendar base. Primary tokens mark the two selected
 
 ## Native Button family
 
-Load `dist/native.css` to style actual native buttons with `hp-button`. This optional stylesheet is generated from the same semantic token, radius, shadcn bridge, and surface helpers as the shadow components. Variants, sizes, icon buttons, and a caller-controlled busy indicator are demonstrated in the Button gallery recipe. Native buttons expose no shadow parts: customize them through tokens, classes, and ordinary CSS. They retain submission and reset behavior without JavaScript. See [everyday controls](EVERYDAY-CONTROLS.md#native-buttons).
+Load `dist/native.css` to style actual native buttons with `hp-button`. This optional stylesheet is generated from the same semantic token, radius, shadcn bridge, and surface helpers as the shadow components. Variants, sizes, icon buttons, and a caller-controlled busy indicator are demonstrated in the Button gallery recipe. Native buttons expose no shadow parts: customize them through tokens, classes, and ordinary CSS. They retain submission and reset behavior without JavaScript. `hp-button-group` joins buttons and toggles in a row or column with ordinary selectors, so a class or token on the group can restyle it. See [everyday controls](EVERYDAY-CONTROLS.md#native-buttons).
 
 Checkbox, Radio Group, Number Input, Password Input, and Toggle Group each include a complete built-in neutral base and an individual part-based recipe. Their appearance follows the same Light/Dark and Layered/Flat controls as the existing catalog.

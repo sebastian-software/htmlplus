@@ -59,6 +59,23 @@ const elements = {
     guide: "INTERACTIONS.md",
     markup: '<section data-value="one" data-label="One"><p>Content</p></section>',
   },
+  "hplus-collapsible": {
+    summary: "One disclosure that opens itself around an invalid field.",
+    guide: "INTERACTIONS.md#collapsible-one-disclosure",
+    markup: "<p>Content</p>",
+    attributes: 'label="Details"',
+  },
+  "hplus-progress": {
+    summary: "Determinate or indeterminate progress with a localized percentage.",
+    guide: "EVERYDAY-CONTROLS.md#progress",
+    attributes: 'value="40"',
+  },
+  "hplus-avatar": {
+    summary: "Profile image with a named fallback while it is missing, loading, or broken.",
+    guide: "EVERYDAY-CONTROLS.md#avatar",
+    // The part exists as soon as a source is requested; the broken image is never fetched.
+    attributes: 'src="data:," alt="Ada Lovelace" fallback="AL"',
+  },
   "hplus-slider": { summary: "One bounded number chosen by pointer or keyboard.", guide: "NUMERIC-CHOICES.md" },
   "hplus-range-slider": {
     summary: "Two ordered boundaries with explicitly named form entries.",

@@ -59,7 +59,7 @@ test("the project site explains the project and shows real FormData", async ({ p
   const links = await page
     .locator(".catalog-groups a")
     .evaluateAll((items) => items.map((item) => item.getAttribute("href")));
-  expect(links).toHaveLength(24);
+  expect(links).toHaveLength(27);
   expect(errors).toEqual([]);
   expect(external).toEqual([]);
 });

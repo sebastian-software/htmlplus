@@ -70,7 +70,7 @@ Load the optional generated `native.css` to get the same base before registratio
 </hplus-field>
 ```
 
-This stylesheet styles only controls directly inside `hplus-field` and the opt-in `hp-button` family. It uses the `hp-native` cascade layer, so ordinary application CSS can override it. Unwrapped inputs are unchanged. The component and standalone stylesheet are generated from the same base rules. JavaScript is not needed for the native control's form behavior in either case.
+This stylesheet styles only controls directly inside `hplus-field` and the opt-in `hp-button` family, including [`hp-button-group`](EVERYDAY-CONTROLS.md#button-group) for joined rows and columns. It uses the `hp-native` cascade layer, so ordinary application CSS can override it. Unwrapped inputs are unchanged. The component and standalone stylesheet are generated from the same base rules. JavaScript is not needed for the native control's form behavior in either case.
 
 ## Boundaries
 

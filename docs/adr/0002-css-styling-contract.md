@@ -3,7 +3,7 @@
 - Status: accepted
 - Scope: initial prototype
 - Created: 2026-10-22
-- Updated: 2026-11-02
+- Updated: 2026-12-24
 - Lifecycle: living
 
 ## Context and decision
@@ -30,7 +30,7 @@ Resolve the effects at use through `--hp-shadow-*` fallbacks and the consuming s
 
 - Theme common colors and rounding without `::part`. Keep deliberate parts and custom states for detailed component variants; do not expose arbitrary shadow descendants as API.
 - Public defaults remain consumption fallbacks, not declarations that shadow inherited tokens. The adapter's internal properties are not public API. Its current-element selector must grow with the catalog.
-- Light/Dark appearances with independently selected palettes in both demo pages use tokens for the common theme. All twenty-four elements retain an individual CSS recipe with the exact preview source available for copying; Native Field uses ordinary child selectors and other elements use public parts.
+- Light/Dark appearances with independently selected palettes in both demo pages use tokens for the common theme. All twenty-seven elements retain an individual CSS recipe with the exact preview source available for copying; Native Field uses ordinary child selectors and other elements use public parts.
 - Focus, invalid, disabled, and selected states retain visible behavior. Browser checks cover nested and host overrides, semantic role separation, adapter precedence and missing values, radius derivation, light/dark contrast, forced colors, and FormData preservation. Firefox is covered in CI.
 - `selected-option` and `selected-tab` parts follow live state; Toggle exposes pressed and Switch exposes checked custom states. Native light-DOM fields can opt into `hplus-field` for the shared base and use ordinary application CSS for details.
 - Revisit when a reasonable design requires private DOM access or a new element needs an additional semantic role. Keep exact values and the token inventory in the styling guide and stylesheet sources.
@@ -53,7 +53,7 @@ Date Range Picker uses the same popup tokens, primary boundary colors, accent sp
 - [MDN: CSS shadow parts](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/::part)
 - [MDN: custom state selectors](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:state)
 
-Native Button primitives use an optional generated `dist/native.css` and the `hp-button` class, rather than a shadow wrapper. The stylesheet shares the same token, radius, and surface helpers, preserves ordinary CSS overrides, and works without JavaScript. The gallery includes a native Button recipe alongside twenty-four element recipes. Shadow controls continue to include their complete neutral bases. Checkbox, Radio Group, Number Input, Password Input, and Toggle Group follow the existing parts and semantic-theme contract.
+Native Button primitives use an optional generated `dist/native.css` and the `hp-button` class, rather than a shadow wrapper. The stylesheet shares the same token, radius, and surface helpers, preserves ordinary CSS overrides, and works without JavaScript. The gallery includes native Button and Button Group recipes alongside twenty-seven element recipes. Joining buttons needs only layout and borders, so `hp-button-group` is a class in the same stylesheet rather than an element. Shadow controls continue to include their complete neutral bases. Checkbox, Radio Group, Number Input, Password Input, and Toggle Group follow the existing parts and semantic-theme contract.
 
 Native Field applies scoped defaults to its slotted input, textarea, or select using the same semantic tokens. It leaves the editor in light DOM: ordinary application selectors can override its base, and the control exposes no shadow part. This deliberately preserves native ownership and editable CSS at the cost of isolation from existing application input styles. The shadcn adapter resolves on both the wrapper and native child for local theme overrides.
 
@@ -87,3 +87,5 @@ Shadow DOM does not remove user-agent styling. Set the properties needed for the
 - 2026-10-29: Added targeted native-field defaults through `h6-field`, ordinary CSS overrides, and a shared optional stylesheet for operation without JavaScript. Documented the distinction between shadow encapsulation and browser default styles.
 
 - 2026-11-02: Replaced two generic change notes with ones specific to the styling contract, and dropped machine-specific test wording. The decision is unchanged.
+
+- 2026-12-24: Added `hp-button-group` to the native stylesheet, including joined Toggle buttons through their public part.

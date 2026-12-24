@@ -11,6 +11,7 @@ test("every element has two working previews, matching form values, and its own 
     "Password Input",
     "Toggle Group",
     "Button",
+    "Button Group",
     "Date Range Picker",
     "Date Picker",
     "Select",
@@ -28,6 +29,9 @@ test("every element has two working previews, matching form values, and its own 
     "Segmented choice",
     "Toggle",
     "Accordion",
+    "Collapsible",
+    "Progress",
+    "Avatar",
     "Tabs",
   ];
   await expect(navigation.getByRole("link")).toHaveCount(names.length);
@@ -39,9 +43,9 @@ test("every element has two working previews, matching form values, and its own 
       .locator(".recipe-preview form")
       .evaluateAll((forms) => forms.map((form) => [...new FormData(form)]));
     expect(values[0]).toEqual(values[1]);
-    if (name !== "Button") expect(values[0].length).toBeGreaterThan(0);
+    if (!["Button", "Progress", "Avatar"].includes(name)) expect(values[0].length).toBeGreaterThan(0);
     expect(await page.locator("#recipe-code").innerText()).toContain(
-      name === "Button" ? ".hp-button" : name === "Native Field" ? "hplus-field" : "::part(",
+      name.startsWith("Button") ? ".hp-button" : name === "Native Field" ? "hplus-field" : "::part(",
     );
     await expect(navigation.getByRole("link", { name, exact: true })).toHaveAttribute("aria-current", "page");
   }

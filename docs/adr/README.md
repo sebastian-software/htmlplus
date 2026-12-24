@@ -22,4 +22,4 @@ When a decision changes, edit the same record, update its date and change notes,
 | [0012](0012-package-entry-points.md) | accepted | One registering import per element, unbundled modules for bundlers, and React 19 without wrappers |
 | [0013](0013-platform-first.md) | accepted | Current Baseline as the browser floor, native editors and top-layer CSS positioning for SDK-backed elements |
 
-Acceptance of a design constraint is distinct from implementation completion. Twenty-one form controls, Accordion, Tabs, Native Field, a native Button family, a live playground, and a tested static export are implemented; compatibility limits are documented in the project README.
+Acceptance of a design constraint is distinct from implementation completion. Twenty-one form controls, Accordion, Tabs, Collapsible, Progress, Avatar, Native Field, a native Button family with a joined group, a live playground, and a tested static export are implemented; compatibility limits are documented in the project README.
