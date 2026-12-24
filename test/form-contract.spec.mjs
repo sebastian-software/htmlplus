@@ -12,6 +12,7 @@ const editors = [
   ["hplus-combobox", "input"],
   ["hplus-date-picker", "input"],
   ["hplus-date-range-picker", "input"],
+  ["hplus-date-input", "input"],
 ];
 
 async function load(page, body, lang = "en-US") {
@@ -402,6 +403,7 @@ test.describe("properties assigned before upgrade", () => {
     ["hplus-toggle-group", fruit, "['b']", [["field", "b"]]],
     ["hplus-tags", "", "['x']", [["field", "x"]]],
     ["hplus-date-picker", "", "'2028-02-29'", [["field", "2028-02-29"]]],
+    ["hplus-date-input", "", "'2028-02-29'", [["field", "2028-02-29"]]],
     ["hplus-rating", "", "3", [["field", "3"]]],
     ["hplus-slider", "", "7", [["field", "7"]]],
   ];
@@ -579,6 +581,7 @@ test.describe("invalid presentation waits until touched", () => {
     ["hplus-combobox", fruit],
     ["hplus-date-picker", ""],
     ["hplus-date-range-picker", ""],
+    ["hplus-date-input", ""],
     ["hplus-toggle", ""],
     ["hplus-checkbox", ""],
     ["hplus-radio-group", fruit],

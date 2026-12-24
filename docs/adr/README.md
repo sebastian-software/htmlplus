@@ -16,10 +16,10 @@ When a decision changes, edit the same record, update its date and change notes,
 | [0006](0006-project-identity.md) | accepted | html+ is the project name and `hplus-` the element prefix; htmlplus.dev is its reserved domain, not live yet |
 | [0007](0007-component-application-boundary.md) | accepted | Reusable component behavior; application-owned data, business decisions, and workflows |
 | [0008](0008-selection-popups.md) | accepted | SDK listbox navigation and shadow-local top-layer popups |
-| [0009](0009-calendar-date-picker.md) | accepted | Gregorian date-only values, native editing, and SDK calendar navigation |
+| [0009](0009-calendar-date-picker.md) | accepted | Gregorian date-only values, native editing, SDK calendar navigation, and segmented entry |
 | [0010](0010-calendar-date-ranges.md) | accepted | Two named date boundaries, visible partial state, and complete-range validation |
 | [0011](0011-functional-locale-context.md) | accepted | Inherited HTML language, Intl functional displays, and stable canonical date/number values |
 | [0012](0012-package-entry-points.md) | accepted | One registering import per element, unbundled modules for bundlers, and React 19 without wrappers |
 | [0013](0013-platform-first.md) | accepted | Current Baseline as the browser floor, native editors and top-layer CSS positioning for SDK-backed elements |
 
-Acceptance of a design constraint is distinct from implementation completion. Twenty-three form controls, Accordion, Tabs, Collapsible, Progress, Avatar, Native Field, a native Button family with a joined group, a live playground, and a tested static export are implemented; compatibility limits are documented in the project README.
+Acceptance of a design constraint is distinct from implementation completion. Twenty-four form controls, Accordion, Tabs, Collapsible, Toolbar, Progress, Avatar, Atom, Native Field, a native Button family with a joined group, a live playground, and a tested static export are implemented; compatibility limits are documented in the project README.

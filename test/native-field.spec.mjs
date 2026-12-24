@@ -153,7 +153,7 @@ test("native recipes support light/dark, mobile, text scaling, focus, and forced
 
 test("the live playground submits wrapped native values and the fieldset controls them normally", async ({ page }) => {
   await page.goto("/demo/#native-fields");
-  await expect(page.locator("#entry-count")).toHaveText("34 entries");
+  await expect(page.locator("#entry-count")).toHaveText("35 entries");
   await page.getByRole("textbox", { name: "Reference", exact: true }).fill("REF-42");
   await page.getByRole("textbox", { name: "Message", exact: true }).fill("A native text area.");
   await page.getByRole("combobox", { name: "Reply via", exact: true }).selectOption("phone");

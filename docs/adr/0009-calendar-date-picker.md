@@ -2,9 +2,9 @@
 
 - Status: accepted
 - Created: 2026-10-24
-- Updated: 2026-11-30
+- Updated: 2026-12-24
 - Lifecycle: living
-- Scope: one Gregorian calendar date; ADR-0010 defines the separate range field
+- Scope: one Gregorian calendar date, picked or typed; ADR-0010 defines the separate range field
 
 ## Context and decision
 
@@ -19,6 +19,15 @@ Follow [ADR-0011](0011-functional-locale-context.md): explicit `locale` override
 The host owns raw input, parsing, validity and commit events. UI SDK day slots handle calendar interaction. The view returns focus to the calendar trigger after a selection.
 
 Reuse ADR-0008's shadow-local manual-popover strategy, with a calendar-width surface rather than a control-width listbox. The html+ calendar view owns open state, and CSS anchor positioning places the popup under [ADR-0013](0013-platform-first.md). The native top layer preserves theme inheritance and escapes clipping. Present the popup as a nonmodal dialog containing the calendar grid. Use native editor semantics and a labeled button for opening; Alt+ArrowDown and F4 are editor shortcuts. All IDs and ARIA relationships remain in one shadow root.
+
+## Segmented entry without a calendar
+
+Offer known dates a separate element, `hplus-date-input`, instead of a mode on Date Picker. The two share the date model, locale parsing, constraints, and validity flags, so switching between them changes no submitted value. They differ in their editor: Date Picker keeps one free-text input with native undo, while Date Input has a native numeric input per segment. One element with both editors would load calendar code for a field that never shows a calendar.
+
+- **Native inputs as segments.** Each segment is an `<input>` with the `spinbutton` role rather than an editable or focusable `<span>`. Browsers then provide the numeric on-screen keyboard, composition, and clipboard events.
+- **Typed digits are kept.** An impossible date such as February 30 stays visible and reports `badInput`, following the rule above against rolling dates over. Only arrow-key stepping moves the day to the end of a shorter month, because the person did not type that day.
+- **Locale direction for layout.** Segment order and Left/Right keys follow the locale's own numeric date, not the page's `dir`. Hebrew and Persian write numeric dates from left to right even in right-to-left text.
+- **ISO on the clipboard.** Copy supplies `YYYY-MM-DD`, which any html+ date field accepts regardless of locale.
 
 ## Consequences and alternatives
 
@@ -60,3 +69,5 @@ Revisit on changes to SDK calendar navigation and focus, date-model upgrades, pa
 - 2026-11-03: CSS anchor positioning replaces Zag's Floating UI placement under ADR-0013.
 
 - 2026-11-30: Updated the interaction boundary for the UI SDK integration in ADR-0005.
+
+- 2026-12-24: Added segmented entry as the separate Date Input element, sharing the date model, constraints, and validity flags.

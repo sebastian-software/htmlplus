@@ -1617,6 +1617,85 @@
         {
           "kind": "class",
           "customElement": true,
+          "name": "HplusToolbar",
+          "tagName": "hplus-toolbar",
+          "summary": "One Tab stop and arrow-key navigation for a row of controls.",
+          "attributes": [
+            {
+              "name": "aria-label"
+            },
+            {
+              "name": "disabled"
+            },
+            {
+              "name": "orientation"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "orientation"
+            },
+            {
+              "kind": "method",
+              "name": "focus"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "root"
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "HplusAtom",
+          "tagName": "hplus-atom",
+          "summary": "Aligned icon and label for buttons, tabs, badges, and text.",
+          "attributes": [
+            {
+              "name": "aria-label"
+            },
+            {
+              "name": "aria-labelledby"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "placement"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "label"
+            },
+            {
+              "kind": "field",
+              "name": "placement"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "icon"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "root"
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "customElement": true,
           "name": "HplusSlider",
           "tagName": "hplus-slider",
           "summary": "One bounded number chosen by pointer or keyboard.",
@@ -2406,6 +2485,156 @@
             },
             {
               "name": "trigger"
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "HplusDateInput",
+          "tagName": "hplus-date-input",
+          "summary": "Date entry in locale-ordered day, month, and year segments with one ISO form entry.",
+          "attributes": [
+            {
+              "name": "aria-describedby"
+            },
+            {
+              "name": "aria-label"
+            },
+            {
+              "name": "aria-labelledby"
+            },
+            {
+              "name": "disabled"
+            },
+            {
+              "name": "lang"
+            },
+            {
+              "name": "locale"
+            },
+            {
+              "name": "max"
+            },
+            {
+              "name": "min"
+            },
+            {
+              "name": "name"
+            },
+            {
+              "name": "readonly"
+            },
+            {
+              "name": "required"
+            },
+            {
+              "name": "value"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "defaultValue"
+            },
+            {
+              "kind": "field",
+              "name": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "form"
+            },
+            {
+              "kind": "field",
+              "name": "i18n"
+            },
+            {
+              "kind": "field",
+              "name": "labels"
+            },
+            {
+              "kind": "field",
+              "name": "locale"
+            },
+            {
+              "kind": "field",
+              "name": "max"
+            },
+            {
+              "kind": "field",
+              "name": "min"
+            },
+            {
+              "kind": "field",
+              "name": "name"
+            },
+            {
+              "kind": "field",
+              "name": "readOnly"
+            },
+            {
+              "kind": "field",
+              "name": "required"
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage"
+            },
+            {
+              "kind": "field",
+              "name": "validity"
+            },
+            {
+              "kind": "field",
+              "name": "value"
+            },
+            {
+              "kind": "field",
+              "name": "willValidate"
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity"
+            },
+            {
+              "kind": "method",
+              "name": "clear"
+            },
+            {
+              "kind": "method",
+              "name": "focus"
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity"
+            },
+            {
+              "kind": "method",
+              "name": "setCustomValidity"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "control"
+            },
+            {
+              "name": "day-segment"
+            },
+            {
+              "name": "literal"
+            },
+            {
+              "name": "month-segment"
+            },
+            {
+              "name": "segment"
+            },
+            {
+              "name": "segments"
+            },
+            {
+              "name": "year-segment"
             }
           ]
         },
@@ -4237,6 +4466,22 @@
         },
         {
           "kind": "custom-element-definition",
+          "name": "hplus-toolbar",
+          "declaration": {
+            "name": "HplusToolbar",
+            "module": "lib/index.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "hplus-atom",
+          "declaration": {
+            "name": "HplusAtom",
+            "module": "lib/index.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
           "name": "hplus-slider",
           "declaration": {
             "name": "HplusSlider",
@@ -4272,6 +4517,14 @@
           "name": "hplus-combobox",
           "declaration": {
             "name": "HplusCombobox",
+            "module": "lib/index.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "hplus-date-input",
+          "declaration": {
+            "name": "HplusDateInput",
             "module": "lib/index.js"
           }
         },

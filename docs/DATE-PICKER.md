@@ -1,6 +1,6 @@
 # Date Picker
 
-`hplus-date-picker` combines a native text editor, UI SDK calendar behavior, and native form association. It selects one Gregorian calendar date without a time of day or a time zone. Applications own availability checks and the workflow around that date.
+`hplus-date-picker` combines a native text editor, UI SDK calendar behavior, and native form association. It selects one Gregorian calendar date without a time of day or a time zone. Applications own availability checks and the workflow around that date. For known dates that need no calendar, use [Date Input](DATE-INPUT.md).
 
 ```html
 <label for="delivery-date">Delivery date</label>

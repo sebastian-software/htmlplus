@@ -1,6 +1,6 @@
 # Functional locale formatting
 
-Date Picker, Date Range Picker, Number Input, and Progress resolve a BCP 47 locale from:
+Date Input, Date Picker, Date Range Picker, Number Input, and Progress resolve a BCP 47 locale from:
 
 1. A nonempty `locale` attribute on the component.
 2. The nearest nonempty HTML `lang`, starting with the component itself and walking its ancestors, including shadow hosts and assigned slots.
@@ -26,7 +26,7 @@ Components observe `lang` changes on their current ancestor chain. Moving a comp
 
 The date model remains Gregorian, even when a locale's default calendar differs. The locale's numbering system is retained, including explicit `nu` extensions. Localized numeric dates and strict ASCII ISO input are accepted; serialized values remain Gregorian `YYYY-MM-DD` using ASCII digits. These are calendar dates, not time-zone-dependent instants. See [Date Picker](DATE-PICKER.md) and [Date Range Picker](DATE-RANGE-PICKER.md).
 
-Changing locale reformats complete dates and closes an open calendar without changing values or emitting value events. Invalid and incomplete drafts remain visible and unanswered; a different field order does not reinterpret them. Reset uses the current locale. Restoration reformats canonical dates when their saved locale differs from the current context.
+Changing locale reformats complete dates and closes an open calendar without changing values or emitting value events. Invalid and incomplete drafts remain visible and unanswered; a different field order does not reinterpret them. Date Input rearranges its segments instead, and each digit stays with its day, month, or year. Reset uses the current locale. Restoration reformats canonical dates when their saved locale differs from the current context.
 
 ## Numbers and direction
 
@@ -34,13 +34,13 @@ Number Input uses `Intl.NumberFormat` and the existing internationalized number 
 
 File Upload uses the same inherited language for the file sizes it shows, and has no `locale` attribute. Its bytes, limits, and form entries don't depend on it.
 
-`lang` chooses formatting conventions. `dir` remains the independent HTML direction contract; controls respect their computed direction. Applications displaying RTL content should supply `dir="rtl"` in the appropriate scope. Calendar navigation icons mirror in RTL.
+`lang` chooses formatting conventions. `dir` remains the independent HTML direction contract; controls respect their computed direction. Applications displaying RTL content should supply `dir="rtl"` in the appropriate scope. Calendar navigation icons mirror in RTL. Date Input is the exception: its segments follow the direction in which the locale writes numeric dates, so Hebrew dates stay left to right on an RTL page. See [Date Input](DATE-INPUT.md#locale-and-direction).
 
 ## Playground
 
-The Locale picker on both pages offers `en-US`, `en-GB`, `de-DE`, `fr-FR`, `ja-JP`, and `ar-EG`. It retains the choice within the browser tab's session and applies language to the five relevant component hosts, keeping the page's English copy and document language intact. The Arabic example also supplies RTL direction. Recipe HTML records the selected `lang` and `dir` so copied examples match their previews.
+The Locale picker on both pages offers `en-US`, `en-GB`, `de-DE`, `fr-FR`, `ja-JP`, and `ar-EG`. It retains the choice within the browser tab's session and applies language to the six relevant component hosts, keeping the page's English copy and document language intact. The Arabic example also supplies RTL direction. Recipe HTML records the selected `lang` and `dir` so copied examples match their previews.
 
-This demonstrates functional formatting, not translated interface labels, validation messages, or application content. Canonical values and other form fields survive switching. Select, Combobox, Tags, Editable, File Upload, and Progress accept replacement strings through `i18n`; the other elements and a message-framework adapter remain separate work. [Forms and validation](FORMS.md#replace-the-english-messages) covers both cases.
+This demonstrates functional formatting, not translated interface labels, validation messages, or application content. Canonical values and other form fields survive switching. Date Input, Select, Combobox, Tags, Editable, File Upload, and Progress accept replacement strings through `i18n`; the other elements and a message-framework adapter remain separate work. [Forms and validation](FORMS.md#replace-the-english-messages) covers both cases.
 
 Browser checks cover initial/dynamic document language, nearest/explicit overrides, shadow-host inheritance and reconnect, regional week order, localized digits and year views, absent week-info APIs, invalid drafts, silent value preservation, reset, both pages, and narrow layouts. Device and manual assistive-technology verification remain open.
 

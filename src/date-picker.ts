@@ -11,7 +11,7 @@ import {
 } from "./naos-form.js";
 import { interactionId } from "./interaction.js";
 import type { CalendarDate } from "@internationalized/date";
-import { dateTextFormat, localToday, parseCalendarDate } from "./date-value.js";
+import { dateLimits, dateTextFormat, firstDate, lastDate, localToday, parseCalendarDate } from "./date-value.js";
 import type { DateTextFormat } from "./date-value.js";
 import { LabelContext, fieldLabel, referencedText } from "./field-label.js";
 import { textValue, upgradeProperties } from "./upgrade.js";
@@ -21,9 +21,6 @@ import { CalendarViews } from "./calendar.js";
 import { isEditing } from "./editing.js";
 import { LocaleContext, resolvedLocale, localeWeekStart } from "./locale.js";
 import { enableImplicitSubmission } from "./implicit-submission.js";
-
-const firstDate = parseCalendarDate("0001-01-01")!;
-const lastDate = parseCalendarDate("9999-12-31")!;
 
 /** Native editor and form owner around the UI SDK's calendar navigation and popup behavior. */
 export class HPlusDatePicker extends DatePickerView {
@@ -311,17 +308,8 @@ export class HPlusDatePicker extends DatePickerView {
   get #disabled(): boolean {
     return this.disabled || this.#formDisabled;
   }
-  get #config(): { min: CalendarDate; max: CalendarDate; message: string } {
-    const min = this.min ? parseCalendarDate(this.min) : firstDate,
-      max = this.max ? parseCalendarDate(this.max) : lastDate;
-    const message = !this.#localeValid
-      ? "Use a supported locale tag."
-      : !min || !max
-        ? "Use YYYY-MM-DD for minimum and maximum dates."
-        : min.compare(max) > 0
-          ? "The minimum date must not exceed the maximum."
-          : "";
-    return { min: min ?? firstDate, max: max ?? lastDate, message };
+  get #config(): ReturnType<typeof dateLimits> {
+    return dateLimits(this.min, this.max, this.#localeValid);
   }
   get #focusDate(): CalendarDate {
     const config = this.#config;

@@ -2,7 +2,7 @@ import { test, expect } from "playwright/test";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/demo/");
-  await expect(page.locator("#entry-count")).toHaveText("34 entries");
+  await expect(page.locator("#entry-count")).toHaveText("35 entries");
 });
 const entry = (page, name) => page.locator("#demo-form").evaluate((form, name) => new FormData(form).get(name), name);
 

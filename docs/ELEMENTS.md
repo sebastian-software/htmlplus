@@ -154,6 +154,26 @@ Profile image with a named fallback while it is missing, loading, or broken. [Gu
 - **Methods:** None
 - **Parts:** `fallback`, `image`, `root`
 
+## `hplus-toolbar`
+
+One Tab stop and arrow-key navigation for a row of controls. [Guide](INTERACTIONS.md#toolbar-one-tab-stop-for-a-row-of-controls) | [Styling recipe](https://sebastian-software.github.io/htmlplus/demo/styling.html#hplus-toolbar)
+
+- **Submits through its host:** no
+- **Attributes:** `aria-label`, `disabled`, `orientation`
+- **Properties:** `disabled`, `orientation`
+- **Methods:** `focus`
+- **Parts:** `root`
+
+## `hplus-atom`
+
+Aligned icon and label for buttons, tabs, badges, and text. [Guide](EVERYDAY-CONTROLS.md#atom-icon-and-label) | [Styling recipe](https://sebastian-software.github.io/htmlplus/demo/styling.html#hplus-atom)
+
+- **Submits through its host:** no
+- **Attributes:** `aria-label`, `aria-labelledby`, `label`, `placement`
+- **Properties:** `label`, `placement`
+- **Methods:** None
+- **Parts:** `icon`, `label`, `root`
+
 ## `hplus-slider`
 
 One bounded number chosen by pointer or keyboard. [Guide](NUMERIC-CHOICES.md) | [Styling recipe](https://sebastian-software.github.io/htmlplus/demo/styling.html#hplus-slider)
@@ -203,6 +223,16 @@ Searchable selection that keeps query and selected identifier apart. [Guide](SEL
 - **Properties:** `defaultValue`, `disabled`, `form`, `i18n`, `labels`, `name`, `placeholder`, `query`, `queryText`, `readOnly`, `required`, `upgradedProperties`, `validationMessage`, `validity`, `value`, `willValidate`
 - **Methods:** `checkValidity`, `clear`, `focus`, `reportValidity`, `setCustomValidity`
 - **Parts:** `clear-button`, `content`, `control`, `empty`, `indicator`, `input`, `option`, `option-indicator`, `option-label`, `positioner`, `root`, `selected-option`, `trigger`
+
+## `hplus-date-input`
+
+Date entry in locale-ordered day, month, and year segments with one ISO form entry. [Guide](DATE-INPUT.md) | [Styling recipe](https://sebastian-software.github.io/htmlplus/demo/styling.html#hplus-date-input)
+
+- **Submits through its host:** yes
+- **Attributes:** `aria-describedby`, `aria-label`, `aria-labelledby`, `disabled`, `lang`, `locale`, `max`, `min`, `name`, `readonly`, `required`, `value`
+- **Properties:** `defaultValue`, `disabled`, `form`, `i18n`, `labels`, `locale`, `max`, `min`, `name`, `readOnly`, `required`, `validationMessage`, `validity`, `value`, `willValidate`
+- **Methods:** `checkValidity`, `clear`, `focus`, `reportValidity`, `setCustomValidity`
+- **Parts:** `control`, `day-segment`, `literal`, `month-segment`, `segment`, `segments`, `year-segment`
 
 ## `hplus-date-picker`
 

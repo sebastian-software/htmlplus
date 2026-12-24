@@ -23,6 +23,8 @@ const markup = `<!doctype html><html lang="en"><head><script type="module" src="
 <hplus-collapsible label="Details" open><p>Content</p></hplus-collapsible>
 <hplus-progress value="40" aria-label="Upload"></hplus-progress>
 <hplus-avatar alt="Ada Lovelace" fallback="AL"></hplus-avatar>
+<hplus-date-input name="date" value="2028-02-29" aria-label="Date"></hplus-date-input>
+<hplus-toolbar aria-label="Actions"><button type="button">Act</button></hplus-toolbar>
 <div id="nested"><hplus-iban id="nested-iban" aria-label="Nested IBAN"></hplus-iban></div>
 </div></form></body></html>`;
 async function bare(page) {
@@ -61,6 +63,8 @@ test("public theme tokens inherit through every shadow root and allow nested and
     "password-input",
     "editable",
     "file-upload",
+    "date-input",
+    "toolbar",
   ]) {
     await expect(page.locator(`#scope > hplus-${tag}`)).toHaveCSS("color", "rgb(18, 52, 86)");
   }
@@ -189,7 +193,10 @@ test("light, dark, utility, and surface examples preserve edited form data and w
       );
       expect(await page.locator("#demo-form").evaluate((form) => [...new FormData(form)])).toEqual(before);
     }
-    await expect(page.locator("hplus-toggle button")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("button", { name: "Priority handling", exact: true })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
     await page.setViewportSize({ width: 390, height: 844 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }

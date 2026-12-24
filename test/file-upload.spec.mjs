@@ -552,14 +552,14 @@ for (const scheme of ["hp-light", "hp-dark"]) {
 
 test("the playground lists File entries with name, size, and type, and clears them on reset", async ({ page }) => {
   await page.goto("/demo/");
-  await expect(page.locator("#entry-count")).toHaveText("34 entries");
+  await expect(page.locator("#entry-count")).toHaveText("35 entries");
   await field(page)
     .locator("input")
     .setInputFiles([
       textFile("notes.txt", "x".repeat(1200)),
       { name: "plan.pdf", mimeType: "application/pdf", buffer: Buffer.from("pdf") },
     ]);
-  await expect(page.locator("#entry-count")).toHaveText("36 entries");
+  await expect(page.locator("#entry-count")).toHaveText("37 entries");
   const rows = page.locator("#entries-body tr").filter({ hasText: "attachments" });
   await expect(rows).toHaveText([
     /attachments\s*notes\.txt \(1\.2 kB, text\/plain\)/,
@@ -572,10 +572,10 @@ test("the playground lists File entries with name, size, and type, and clears th
   ];
   expect(JSON.parse(await page.locator("#json-output").textContent()).attachments).toEqual(attachments);
   await page.getByRole("button", { name: "Submit demo", exact: true }).click();
-  await expect(page.locator("#submission-status")).toContainText("Captured 36 entries");
+  await expect(page.locator("#submission-status")).toContainText("Captured 37 entries");
   expect(JSON.parse(await page.locator("#submitted-output").textContent()).attachments).toEqual(attachments);
   await page.getByRole("button", { name: "Reset form", exact: true }).click();
-  await expect(page.locator("#entry-count")).toHaveText("34 entries");
+  await expect(page.locator("#entry-count")).toHaveText("35 entries");
 });
 
 test("the gallery keeps the sample files across Light/Dark and Layered/Flat", async ({ page }) => {

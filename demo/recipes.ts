@@ -221,6 +221,26 @@ hplus-date-range-picker.date-range-outlined::part(range-end) {
 }`,
   },
   {
+    element: "hplus-date-input",
+    title: "Date Input",
+    label: "Invoice date",
+    variant: "Underlined",
+    className: "date-input-underlined",
+    description:
+      "Day, month, and year are separate numeric editors in the locale's order. Type digits, step with the arrow keys, or paste a whole date; the form receives YYYY-MM-DD.",
+    markup: '<hplus-date-input name="invoice_date" value="2026-10-01" min="2026-01-01" required></hplus-date-input>',
+    parts: ["control", "segments", "segment", "day-segment", "month-segment", "year-segment", "literal"],
+    css: `hplus-date-input.date-input-underlined::part(control) {
+  border-width: 0 0 1px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+hplus-date-input.date-input-underlined::part(year-segment) {
+  font-weight: 600;
+}`,
+  },
+  {
     element: "hplus-date-picker",
     title: "Date Picker",
     label: "Delivery date",
@@ -566,6 +586,57 @@ hplus-tabs.tabs-underline::part(tab) {
 hplus-tabs.tabs-underline::part(selected-tab) {
   border-bottom-color: var(--hp-primary, #171717);
   color: var(--hp-primary, #171717);
+}`,
+  },
+  {
+    element: "hplus-toolbar",
+    title: "Toolbar",
+    label: "Text formatting",
+    variant: "Flat",
+    className: "toolbar-flat",
+    field: false,
+    description:
+      "One Tab stop for native buttons and html+ controls. Arrow keys, Home, and End move between them, and each control keeps its own form entry.",
+    markup: `<hplus-toolbar aria-label="Text formatting">
+  <button class="hp-button" data-variant="ghost" data-size="sm" type="button">Undo</button>
+  <button class="hp-button" data-variant="ghost" data-size="sm" type="button" disabled>Redo</button>
+  <hr aria-orientation="vertical">
+  <hplus-toggle name="bold" pressed>Bold</hplus-toggle>
+  <hplus-toggle name="italic">Italic</hplus-toggle>
+</hplus-toolbar>`,
+    parts: ["root"],
+    css: `hplus-toolbar.toolbar-flat {
+  --hp-toolbar-gap: .5rem;
+}
+hplus-toolbar.toolbar-flat::part(root) {
+  width: 100%;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  background: transparent;
+}`,
+  },
+  {
+    element: "hplus-atom",
+    title: "Atom",
+    label: "Icon and label",
+    variant: "Badge",
+    className: "atom-badge",
+    field: false,
+    description:
+      "An icon and one line of text share the surrounding baseline. The atom inherits font and color, and a missing icon or label leaves no gap.",
+    markup: `<hplus-atom><svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>Approved</hplus-atom>
+<hplus-atom placement="end"><svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>Approved</hplus-atom>
+<hplus-atom>Draft</hplus-atom>`,
+    parts: ["root", "icon", "label"],
+    css: `hplus-atom.atom-badge {
+  --hp-atom-gap: .25rem;
+  padding: .125rem .5rem;
+  border: 1px solid var(--hp-border, #d4d4d4);
+  border-radius: 999px;
+  font-size: .75rem;
+}
+hplus-atom.atom-badge::part(label) {
+  font-weight: 600;
 }`,
   },
   {

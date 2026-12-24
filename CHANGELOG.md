@@ -17,7 +17,10 @@ User-visible changes to html+. No package has been published yet, so everything 
 - `hplus-progress`, with an indeterminate state, a vertical orientation, and a localized percentage. See [everyday controls](docs/EVERYDAY-CONTROLS.md#progress).
 - `hplus-avatar`, with a named fallback while its image is missing, loading, or broken. See [everyday controls](docs/EVERYDAY-CONTROLS.md#avatar).
 - `hp-button-group` in `native.css`, which joins native buttons and toggles in a row or column. See [everyday controls](docs/EVERYDAY-CONTROLS.md#button-group).
-- An `i18n` property on Select, Combobox, and Tags that replaces their built-in English strings. See [forms and validation](docs/FORMS.md#replace-the-english-messages).
+- [Date Input](docs/DATE-INPUT.md) (`hplus-date-input`), which edits a date in day, month, and year segments in the locale's order. It submits the same ISO value as Date Picker.
+- [Toolbar](docs/INTERACTIONS.md#toolbar-one-tab-stop-for-a-row-of-controls) (`hplus-toolbar`), which makes a row of native and html+ controls one Tab stop with arrow-key navigation.
+- [Atom](docs/EVERYDAY-CONTROLS.md#atom-icon-and-label) (`hplus-atom`), which lines up an icon and a label and leaves no gap when one is missing.
+- An `i18n` property on Date Input, Select, Combobox, and Tags that replaces their built-in English strings. See [forms and validation](docs/FORMS.md#replace-the-english-messages).
 - Apache License 2.0.
 - `CONTRIBUTING.md`, `SECURITY.md`, and a [forms and validation guide](docs/FORMS.md).
 

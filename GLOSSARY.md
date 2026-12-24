@@ -28,6 +28,10 @@ Terminology for form controls, their values, and specialized input fields.
 
 **Tabs:** A collection of related panels with one selected panel visible at a time; the selected panel is view state.
 
+**Toolbar:** A labeled row or column of related controls that keyboard users enter once and move through with the arrow keys.
+
+**Atom:** An icon and a one-line label arranged as one unit, where either may be missing. It has no interaction of its own.
+
 **Switch:** An on/off control representing whether a setting is enabled.
 
 **Toggle:** A button with a persistent pressed or unpressed state, such as a formatting choice or filter.
@@ -62,6 +66,8 @@ _Avoid_: uploader
 **Rating:** A person's chosen score on a declared scale. An unanswered rating is distinct from a selected score or a hover preview.
 
 **Calendar date:** A day identified by year, month, and day in a calendar, without a time of day or time zone.
+
+**Date segment:** The separately editable day, month, or year of a calendar date. Segments appear in the order of the reader's locale.
 
 **Date range:** A bounded span of calendar dates with a start date and an end date. Both boundaries are inclusive; a span may start and end on the same day.
 

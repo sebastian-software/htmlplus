@@ -18,6 +18,10 @@ const limits = {
   // Naos 2.0 adds about 1.6 KB of runtime to every element, most visible in the smallest entries.
   iban: 9_200,
   switch: 6_500,
+  // Built without the UI SDK. A jump here means an SDK behavior slipped in.
+  "date-input": 16_000,
+  toolbar: 6_500,
+  atom: 5_000,
 };
 
 async function measure(entry) {
