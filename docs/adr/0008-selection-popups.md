@@ -14,6 +14,8 @@ Use the UI SDK listbox, typeahead and dismissal APIs. Options come from direct `
 
 `ElementInternals` owns submission, constraints, disabled fieldsets, reset and restoration. The native query editor is unnamed.
 
+In WebKit, Select and Listbox hold the browser's validation message on an empty element that covers the field and passes focus on. On Linux, WebKit puts the message into a shadow root of its anchor, which permanently hides the anchor's own children: anchored to the list, a failed submission would empty it. Combobox can use its input, which has no children. Other engines anchor the message to the focus target itself, because Firefox ignores repeated reports when an anchor passes focus on.
+
 A Combobox query is separate from its selected identifier. Editing clears the selection. Only choosing an option commits its identifier. The native editor retains its text, caret, composition and undo.
 
 Keep the popup in the same shadow root as its trigger/editor. Use a native `popover="manual"` positioner for the top layer, placed with CSS anchor positioning at the control's width. It flips to another side where it fits and shrinks only when no side fits. The host owns open state and uses the SDK layer for dismissal. Mirror that state into native show/hide operations instead of introducing independent native auto-popover dismissal. Tab closes the Combobox popup without committing a suggestion. This avoids a document-body portal, clipping by ancestors, lost inherited theme tokens, and cross-root ARIA IDs.
@@ -82,3 +84,5 @@ Revisit on changes to SDK listbox behavior, Popover API behavior, focus/dismissa
 - 2026-11-30: Updated the interaction boundary for the UI SDK integration in ADR-0005.
 
 - 2026-12-24: Added Listbox, multiple selection, options as data, virtual lists, and paging on one shared engine. This replaces the single-selection limit and the earlier exclusion of virtualization.
+
+- 2026-12-24: Moved the validation message of Select and Listbox to an empty anchor in WebKit, which stopped drawing their content on Linux.

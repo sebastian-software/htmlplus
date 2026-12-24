@@ -690,6 +690,42 @@ test.describe("listbox", () => {
     expect(await entries(page)).toEqual([]);
   });
 
+  for (const tag of tags)
+    test(`${tag} keeps its content and gets focus when the browser reports an error`, async ({ page }) => {
+      await load(
+        page,
+        `<form><${tag} aria-label="Field" name="field" required>${fruit}</${tag}><button>Go</button></form>`,
+      );
+      const host = page.locator(tag);
+      const drawn = () =>
+        host.evaluate((host) =>
+          [...host.shadowRoot.querySelectorAll("*")]
+            .filter((node) => node.getClientRects().length)
+            .map((node) => node.getAttribute("part") ?? node.localName),
+        );
+      const before = await drawn();
+      await page.getByRole("button", { name: "Go", exact: true }).click();
+      await expect(host).toHaveAttribute("data-touched", "");
+      const target = tag === "hplus-listbox" ? "content" : tag === "hplus-select" ? "trigger" : "input";
+      await expect(host.locator(`[part=${target}]`)).toBeFocused();
+      // WebKit on Linux stops drawing the children of the element that holds the message.
+      await page.waitForTimeout(100);
+      expect(await drawn()).toEqual(before);
+      // Reporting the same error again returns focus to the field.
+      await host.evaluate((host) => {
+        host.shadowRoot.activeElement.blur();
+        host.reportValidity();
+      });
+      await expect(host.locator(`[part=${target}]`)).toBeFocused();
+      // A disabled field takes no focus, not even through the element that holds the message.
+      await host.evaluate((host) => {
+        document.activeElement.blur();
+        host.disabled = true;
+        host.click();
+      });
+      expect(await page.evaluate(() => document.activeElement.localName)).toBe("body");
+    });
+
   test("i18n replaces every string and restores English", async ({ page }) => {
     await load(page, '<form><hplus-listbox name="field" required loading></hplus-listbox></form>', {
       before: `document.querySelector("hplus-listbox").i18n = { label: "Auswahl", required: "Bitte wählen.", empty: "Leer", loading: "Lädt…" };`,

@@ -25,7 +25,7 @@ export class HPlusListbox extends OptionField<ListboxText> {
     super(listboxText);
     const field = this[controller];
     const { content, shadow, empty, announcement } = field;
-    shadow.querySelector("[part=root]")!.replaceChildren(content);
+    shadow.querySelector("[part=control]")!.replaceWith(content);
     shadow.querySelector("[part=positioner]")!.remove();
     // A listbox may only own options, and this one has focus itself: the live region reports an empty list.
     empty.removeAttribute("role");

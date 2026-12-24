@@ -33,9 +33,10 @@ The last column is the share of minified bytes from files in this repository. Th
 | `hplus-range-slider` | 63.3 KB | 23.3 KB | 41% |
 | `hplus-toggle-group` | 64.8 KB | 23.6 KB | 40% |
 | `hplus-radio-group` | 65.0 KB | 23.6 KB | 40% |
-| `hplus-select` | 67.2 KB | 24.4 KB | 64% |
-| `hplus-combobox` | 67.3 KB | 24.4 KB | 64% |
 | `hplus-number-input` | 73.7 KB | 25.8 KB | 38% |
+| `hplus-listbox` | 77.1 KB | 28.3 KB | 53% |
+| `hplus-select` | 87.8 KB | 31.8 KB | 54% |
+| `hplus-combobox` | 87.9 KB | 31.8 KB | 54% |
 | `hplus-date-picker` | 100.8 KB | 36.1 KB | 42% |
 | `hplus-date-range-picker` | 102.7 KB | 36.8 KB | 43% |
-| All elements | 439.9 KB | 128.8 KB | 61% |
+| All elements | 466.6 KB | 139.5 KB | 60% |

@@ -72,8 +72,14 @@ export class OptionController<Text extends OptionFieldText> {
   readonly content: HTMLElement;
   readonly empty: HTMLElement;
   readonly announcement: HTMLElement;
-  /** Receives focus and anchors validation. */
+  /** Receives focus. */
   target: HTMLElement;
+  /**
+   * An empty element that covers the field and holds the browser's validation message in WebKit. On Linux,
+   * WebKit puts the message into a shadow root of its anchor, and the anchor's own children disappear for good.
+   * Other engines use the target, because Firefox ignores repeated reports when an anchor passes focus on.
+   */
+  validationAnchor?: HTMLElement;
   /** Elements that refer to the highlighted option. */
   activeOwners: readonly HTMLElement[];
   i18n: I18nOverrides<Text> = {};
@@ -120,6 +126,12 @@ export class OptionController<Text extends OptionFieldText> {
     this.empty = part("empty");
     this.#loading = part("loading");
     this.announcement = this.shadow.querySelector("[data-live-announcer]")!;
+    const anchor = this.shadow.querySelector<HTMLElement>("[data-validation-anchor]")!;
+    if (CSS.supports("-webkit-nbsp-mode", "space")) {
+      this.validationAnchor = anchor;
+      // Browsers focus the anchor to show the message.
+      anchor.addEventListener("focus", () => this.target.focus());
+    } else anchor.remove();
     this.content.setAttribute("role", "listbox");
     this.content.tabIndex = -1;
     this.#labelContext = new LabelContext(host, () => host[presentField]());
@@ -312,6 +324,8 @@ export class OptionController<Text extends OptionFieldText> {
   present(shown = true, status = ""): void {
     if (!this.#navigation) return;
     const { loading, multiple } = this.host;
+    // Otherwise it could take the focus that a disabled field refuses.
+    if (this.validationAnchor) this.validationAnchor.hidden = this.disabled;
     if (this.highlighted !== null && !this.#byValue.has(this.highlighted)) this.#navigation.api.highlight(null);
     setAttribute(this.content, "aria-multiselectable", multiple ? "true" : null);
     setAttribute(this.content, "aria-busy", loading ? "true" : null);
@@ -386,9 +400,10 @@ export class OptionController<Text extends OptionFieldText> {
     return data;
   }
   validate(internals: ElementInternals): HTMLElement {
+    const anchor = this.validationAnchor ?? this.target;
     if (this.host.required && !this.selection().size)
-      internals.setValidity({ valueMissing: true }, this.text("required"), this.target);
+      internals.setValidity({ valueMissing: true }, this.text("required"), anchor);
     else internals.setValidity({});
-    return this.target;
+    return anchor;
   }
 }

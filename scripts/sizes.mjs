@@ -10,7 +10,8 @@ const output = new URL("../docs/SIZES.md", import.meta.url);
 
 // Gzipped bytes. Raise a limit deliberately, not by habit.
 const limits = {
-  all: 135_000,
+  // Thirty-three elements, including about 6.5 KB of windowing that only virtual lists load.
+  all: 145_000,
   "date-range-picker": 55_000,
   "date-picker": 55_000,
   select: 40_000,

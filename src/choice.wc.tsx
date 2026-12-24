@@ -39,6 +39,7 @@ export function Choice() {
           </button>
           <button part="clear-button" type="button" />
         </div>
+        <span data-validation-anchor="" tabindex="-1" />
       </div>
       <div part="positioner" popover="manual" hidden>
         <div part="content">

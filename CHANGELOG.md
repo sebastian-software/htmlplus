@@ -31,6 +31,7 @@ User-visible changes to html+. No package has been published yet, so everything 
 
 ### Fixed
 
+- In WebKit on Linux, Select lost its value text and arrow after a failed submission.
 - Tabs skip disabled tabs with the arrow keys, Home, and End. Before, focus stopped at a disabled tab, which could leave no tab reachable with the Tab key.
 
 ### Changed
