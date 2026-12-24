@@ -17,6 +17,7 @@ import { readOptionChoices } from "./option-choices.js";
 import { textValue, upgradeProperties } from "./upgrade.js";
 import { trackTouched, visiblyInvalid } from "./touched.js";
 import { direction, interactionId } from "./interaction.js";
+import { setAttribute, setText } from "./dom.js";
 
 type Choice = { value: string; label: string; description: string; disabled: boolean };
 type Item = {
@@ -266,108 +267,105 @@ abstract class ChoiceGroup extends ChoiceGroupElement {
   }
   #render(): void {
     if (!this.#radio && !this.#toggle) return;
-    if (this.#toggle) this.#bindings.apply(this.#control, this.#toggle.part("group"));
-    this.#control.setAttribute("role", this.radioMode || !this.multiple ? "radiogroup" : "group");
-    this.#control.dataset.orientation = this.orientation;
-    this.#control.removeAttribute("aria-labelledby");
-    this.#control.setAttribute("aria-label", fieldLabel(this, this.labels, this.radioMode ? "Options" : "Toggles"));
-    this.#control.setAttribute("aria-description", referencedText(this, "aria-describedby"));
-    const keep: Element[] = [this.#control];
-    const values = new Set<string>();
-    const enabled = this.#choices.filter((choice) => !choice.disabled);
+    // Every option read walks the light DOM, so one render shares one snapshot.
+    const choices = this.#choices;
+    const selected = new Set(this.selected);
+    const hostDisabled = this.#disabled;
+    const multiple = this.multiple;
+    if (this.#toggle) this.#bindings.apply(this.#control, this.#toggle.part("group"), ["role", "data-orientation"]);
+    setAttribute(this.#control, "role", this.radioMode || !multiple ? "radiogroup" : "group");
+    setAttribute(this.#control, "data-orientation", this.orientation);
+    setAttribute(this.#control, "aria-labelledby", null);
+    setAttribute(this.#control, "aria-label", fieldLabel(this, this.labels, this.radioMode ? "Options" : "Toggles"));
+    setAttribute(this.#control, "aria-description", referencedText(this, "aria-describedby"));
+    const enabled = choices.filter((choice) => !choice.disabled);
     if (!enabled.some((choice) => choice.value === this.#tabStop))
-      this.#tabStop = enabled.find((choice) => this.selected.includes(choice.value))?.value ?? enabled[0]?.value;
-    for (const choice of this.#choices) {
-      values.add(choice.value);
-      let item = this.#items.get(choice.value);
-      if (!item) {
-        const node = this.#itemTemplate.content.firstElementChild!.cloneNode(true) as HTMLElement;
-        item = {
-          node,
-          text: node.querySelector("[part=label]")!,
-          description: node.querySelector("[part=description]")!,
-        };
-        if (this.radioMode) {
-          item.input = node.querySelector("input")!;
-          item.control = node.querySelector("[part=control]")!;
-        } else {
-          node.addEventListener("focus", () => {
-            if (this.#tabStop === choice.value) return;
-            this.#tabStop = choice.value;
-            this.#render();
-          });
-          node.addEventListener("click", () => this.#toggle?.api.toggle(choice.value));
-          node.addEventListener("keydown", (event) => {
-            if (!(event instanceof KeyboardEvent)) return;
-            const keys =
-              this.orientation === "vertical"
-                ? ["ArrowUp", "ArrowDown"]
-                : direction(this) === "rtl"
-                  ? ["ArrowRight", "ArrowLeft"]
-                  : ["ArrowLeft", "ArrowRight"];
-            const step = keys.indexOf(event.key);
-            if (step < 0 && event.key !== "Home" && event.key !== "End") return;
-            event.preventDefault();
-            const enabled = this.#choices.filter((option) => !option.disabled);
-            const index = enabled.findIndex((option) => option.value === choice.value);
-            const next =
-              enabled[
-                event.key === "Home"
-                  ? 0
-                  : event.key === "End"
-                    ? enabled.length - 1
-                    : (index + (step ? 1 : -1) + enabled.length) % enabled.length
-              ];
-            if (next) this.#items.get(next.value)?.node.focus();
-          });
-        }
-        this.#items.set(choice.value, item);
+      this.#tabStop = enabled.find((choice) => selected.has(choice.value))?.value ?? enabled[0]?.value;
+    const nodes = choices.map((choice) => {
+      const item = this.#items.get(choice.value) ?? this.#createItem(choice.value);
+      const checked = selected.has(choice.value);
+      const disabled = hostDisabled || choice.disabled;
+      setText(item.text, choice.label);
+      setText(item.description, choice.description);
+      setAttribute(item.description, "id", `${this.#id}-description-${encodeURIComponent(choice.value)}`);
+      const described = choice.description ? item.description.id : null;
+      if (item.input && item.control) {
+        const { input } = item;
+        setAttribute(input, "name", this.#id);
+        setAttribute(input, "value", choice.value);
+        if (input.checked !== checked) input.checked = checked;
+        if (input.disabled !== disabled) input.disabled = disabled;
+        setAttribute(input, "aria-label", choice.label);
+        setAttribute(input, "aria-describedby", described);
+        setAttribute(item.control, "data-state", checked ? "checked" : "unchecked");
+        item.node.toggleAttribute("data-disabled", disabled);
+      } else {
+        const button = item.node as HTMLButtonElement;
+        setAttribute(button, "role", multiple ? "button" : "radio");
+        setAttribute(button, multiple ? "aria-checked" : "aria-pressed", null);
+        setAttribute(button, multiple ? "aria-pressed" : "aria-checked", String(checked));
+        if (button.disabled !== disabled) button.disabled = disabled;
+        setAttribute(button, "tabindex", !hostDisabled && this.#tabStop === choice.value ? "0" : "-1");
+        setAttribute(button, "data-state", checked ? "on" : "off");
+        setAttribute(button, "aria-describedby", described);
       }
-      // Move only when necessary: machine focus updates must keep native nodes in place.
-      if (item.node.parentNode !== this.#control) this.#control.append(item.node);
-      if (item.text.textContent !== choice.label) item.text.textContent = choice.label;
-      if (item.description.textContent !== choice.description) item.description.textContent = choice.description;
-      item.description.id = `${this.#id}-description-${encodeURIComponent(choice.value)}`;
-
-      if (this.#radio && item.input && item.control) {
-        const input = item.input;
-        input.name = this.#id;
-        input.value = choice.value;
-        input.checked = this.selected.includes(choice.value);
-        input.disabled = this.#disabled || choice.disabled;
-        input.setAttribute("aria-label", choice.label);
-        item.control.dataset.state = input.checked ? "checked" : "unchecked";
-        item.node.toggleAttribute("data-disabled", input.disabled);
-        if (choice.description) item.input!.setAttribute("aria-describedby", item.description.id);
-        else item.input!.removeAttribute("aria-describedby");
-        keep.push(item.input!, item.control!, item.text);
-      } else if (this.#toggle) {
-        item.node.setAttribute("role", this.multiple ? "button" : "radio");
-        item.node.removeAttribute(this.multiple ? "aria-checked" : "aria-pressed");
-        item.node.setAttribute(
-          this.multiple ? "aria-pressed" : "aria-checked",
-          String(this.selected.includes(choice.value)),
-        );
-        (item.node as HTMLButtonElement).disabled = this.#disabled || choice.disabled;
-        item.node.tabIndex = !this.#disabled && this.#tabStop === choice.value ? 0 : -1;
-        item.node.dataset.state = this.selected.includes(choice.value) ? "on" : "off";
-        if (choice.description) item.node.setAttribute("aria-describedby", item.description.id);
-        else item.node.removeAttribute("aria-describedby");
-      }
-      item.node.part.toggle("selected-option", this.selected.includes(choice.value));
-      keep.push(item.node);
-    }
+      item.node.part.toggle("selected-option", checked);
+      return item.node;
+    });
+    const values = new Set(choices.map((choice) => choice.value));
     for (const [value, item] of this.#items)
       if (!values.has(value)) {
         item.node.remove();
         this.#items.delete(value);
       }
-    const nodes = this.#choices.map((choice) => this.#items.get(choice.value)!.node);
+    // Move only when necessary: machine focus updates must keep native nodes in place.
     nodes.forEach((node, index) => {
       if (this.#control.children[index] !== node)
         this.#control.insertBefore(node, this.#control.children[index] ?? null);
     });
-    this.#bindings.retain(keep);
+  }
+  #createItem(value: string): Item {
+    const node = this.#itemTemplate.content.firstElementChild!.cloneNode(true) as HTMLElement;
+    const item: Item = {
+      node,
+      text: node.querySelector("[part=label]")!,
+      description: node.querySelector("[part=description]")!,
+    };
+    if (this.radioMode) {
+      item.input = node.querySelector("input")!;
+      item.control = node.querySelector("[part=control]")!;
+    } else {
+      node.addEventListener("focus", () => {
+        if (this.#tabStop === value) return;
+        this.#tabStop = value;
+        this.#render();
+      });
+      node.addEventListener("click", () => this.#toggle?.api.toggle(value));
+      node.addEventListener("keydown", (event) => {
+        const keys =
+          this.orientation === "vertical"
+            ? ["ArrowUp", "ArrowDown"]
+            : direction(this) === "rtl"
+              ? ["ArrowRight", "ArrowLeft"]
+              : ["ArrowLeft", "ArrowRight"];
+        const step = keys.indexOf(event.key);
+        if (step < 0 && event.key !== "Home" && event.key !== "End") return;
+        event.preventDefault();
+        const enabled = this.#choices.filter((option) => !option.disabled);
+        const index = enabled.findIndex((option) => option.value === value);
+        const next =
+          enabled[
+            event.key === "Home"
+              ? 0
+              : event.key === "End"
+                ? enabled.length - 1
+                : (index + (step ? 1 : -1) + enabled.length) % enabled.length
+          ];
+        if (next) this.#items.get(next.value)?.node.focus();
+      });
+    }
+    this.#items.set(value, item);
+    return item;
   }
 }
 

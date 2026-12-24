@@ -18,16 +18,16 @@ The last column is the share of minified bytes from files in this repository. Th
 | `hplus-toggle` | 32.9 KB | 12.6 KB | 53% |
 | `hplus-password-input` | 40.8 KB | 14.7 KB | 57% |
 | `hplus-checkbox` | 44.7 KB | 16.4 KB | 45% |
-| `hplus-accordion` | 46.1 KB | 17.8 KB | 34% |
-| `hplus-tabs` | 54.2 KB | 20.4 KB | 29% |
-| `hplus-rating` | 59.2 KB | 21.9 KB | 39% |
-| `hplus-slider` | 62.9 KB | 23.3 KB | 40% |
+| `hplus-accordion` | 46.3 KB | 17.9 KB | 35% |
+| `hplus-tabs` | 55.4 KB | 20.8 KB | 31% |
+| `hplus-rating` | 59.3 KB | 21.9 KB | 39% |
+| `hplus-slider` | 63.0 KB | 23.3 KB | 40% |
 | `hplus-range-slider` | 63.3 KB | 23.3 KB | 41% |
-| `hplus-toggle-group` | 65.2 KB | 23.6 KB | 40% |
-| `hplus-radio-group` | 65.4 KB | 23.6 KB | 40% |
+| `hplus-toggle-group` | 64.8 KB | 23.6 KB | 40% |
+| `hplus-radio-group` | 65.0 KB | 23.6 KB | 40% |
 | `hplus-select` | 66.1 KB | 24.0 KB | 63% |
 | `hplus-combobox` | 66.2 KB | 24.0 KB | 63% |
 | `hplus-number-input` | 73.6 KB | 25.7 KB | 38% |
-| `hplus-date-picker` | 100.5 KB | 36.0 KB | 42% |
-| `hplus-date-range-picker` | 102.4 KB | 36.6 KB | 43% |
-| All elements | 378.7 KB | 113.3 KB | 55% |
+| `hplus-date-picker` | 100.6 KB | 36.0 KB | 42% |
+| `hplus-date-range-picker` | 102.5 KB | 36.7 KB | 43% |
+| All elements | 379.3 KB | 113.6 KB | 55% |

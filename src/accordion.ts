@@ -5,6 +5,7 @@ import { accordion } from "@ui-sdk/core/accordion";
 import { upgradeProperties } from "./upgrade.js";
 import { createIcon } from "./icons.js";
 import { interactionId } from "./interaction.js";
+import { setAttribute, setInactive, setText } from "./dom.js";
 import { readSections, sectionsChanged, containsFocus, reconcileChildren } from "./sections.js";
 import type { Section } from "./sections.js";
 
@@ -151,6 +152,8 @@ export class HPlusAccordion extends AccordionView {
   #refresh(): void {
     const previous = new Map(this.#entries.map((entry) => [entry.section.element, entry]));
     const sections = readSections(this, this.#id);
+    const declaredLevel = Number(this.getAttribute("heading-level") ?? 3);
+    const level = Number.isInteger(declaredLevel) && declaredLevel >= 1 && declaredLevel <= 6 ? declaredLevel : 3;
     this.#entries = sections.map((section) => {
       let entry = previous.get(section.element);
       if (!entry) {
@@ -185,10 +188,9 @@ export class HPlusAccordion extends AccordionView {
         entry = { section, item, heading, trigger, label, indicator, content, slot };
       }
       entry.section = section;
-      entry.label.textContent = section.label;
-      entry.slot.name = section.slot;
-      const level = Number(this.getAttribute("heading-level") ?? 3);
-      entry.heading.setAttribute("aria-level", String(Number.isInteger(level) && level >= 1 && level <= 6 ? level : 3));
+      setText(entry.label, section.label);
+      setAttribute(entry.slot, "name", section.slot);
+      setAttribute(entry.heading, "aria-level", String(level));
       return entry;
     });
     this.#bindings.retain([
@@ -209,14 +211,15 @@ export class HPlusAccordion extends AccordionView {
     const api = this.#behavior;
     if (!api) return;
     this.#bindings.apply(this.#container, api.part("root"));
+    const hostDisabled = this.disabled;
     for (const entry of this.#entries) {
-      const props = { value: entry.section.value, disabled: this.disabled || entry.section.disabled };
+      const props = { value: entry.section.value, disabled: hostDisabled || entry.section.disabled };
+      const open = this.#value.includes(props.value);
       this.#bindings.apply(entry.item, api.part("item", props));
       this.#bindings.apply(entry.trigger, api.part("trigger", props));
-      entry.trigger.disabled = props.disabled;
-      entry.item.dataset.state = this.#value.includes(props.value) ? "open" : "closed";
-      entry.content.hidden = !this.#value.includes(entry.section.value);
-      entry.content.inert = !this.#value.includes(entry.section.value);
+      if (entry.trigger.disabled !== props.disabled) entry.trigger.disabled = props.disabled;
+      setAttribute(entry.item, "data-state", open ? "open" : "closed");
+      setInactive(entry.content, !open);
       this.#bindings.apply(entry.content, api.part("panel", props));
     }
   }

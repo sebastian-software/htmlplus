@@ -14,9 +14,14 @@ User-visible changes to html+. No package has been published yet, so everything 
 - Apache License 2.0.
 - `CONTRIBUTING.md`, `SECURITY.md`, and a [forms and validation guide](docs/FORMS.md).
 
+### Fixed
+
+- Tabs skip disabled tabs with the arrow keys, Home, and End. Before, focus stopped at a disabled tab, which could leave no tab reachable with the Tab key.
+
 ### Changed
 
 - Components are compiled with the published Naos 2.0 packages. Its runtime adds about 1.6 KB gzipped to the smallest entries; see [element sizes](docs/SIZES.md).
+- Tabs, Accordion, Radio Group, and Toggle Group update only the shadow nodes that a change affects.
 - HTML+ now authors its custom elements in Naos TSX. Related controls share compiled templates, including the native text editors and the choice fields.
 
 - Migrated all fifteen Zag-backed elements to Vercel UI SDK core, the interaction dependency shared with Naos. Individual imports and native form submission remain available.
