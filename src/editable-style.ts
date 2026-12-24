@@ -7,6 +7,7 @@ export const editableStyle = `
   ${inputStyles}
   :host { min-width: 0; }
   [hidden] { display: none !important; }
+  [part=control] { position: relative; }
   [part=control], [part=actions] { display: flex; align-items: center; gap: .25rem; min-width: 0; }
   input { flex: 1; width: 0; }
   button { margin: 0; border: 1px solid transparent; border-radius: ${radius("md")}; background: transparent; color: inherit; font: inherit; cursor: pointer; }

@@ -13,11 +13,13 @@ import { LabelContext, fieldLabel } from "./field-label.js";
 import { readOptionChoices, enabledChoice } from "./option-choices.js";
 import { textValue, upgradeProperties } from "./upgrade.js";
 import { trackTouched, visiblyInvalid } from "./touched.js";
+import { validationAnchor } from "./validation-anchor.js";
 
 /** A compact single choice, retaining native radio navigation inside the control. */
 export class HPlusSegmented extends SegmentedElement {
   static observedAttributes = ["value", "name", "disabled", "required", "aria-label", "aria-labelledby"];
   #internals = formHandle(this).internals;
+  #anchor: ReturnType<typeof validationAnchor>;
   #control: HTMLElement;
   #itemTemplate: HTMLTemplateElement;
   #value = "";
@@ -28,6 +30,7 @@ export class HPlusSegmented extends SegmentedElement {
   constructor() {
     super();
     const root = prepareShadow(this);
+    this.#anchor = validationAnchor(this, root);
     this.#control = root.querySelector("[part=control]")!;
     this.#itemTemplate = root.querySelector("template")!;
     this.#internals.role = "radiogroup";
@@ -159,11 +162,10 @@ export class HPlusSegmented extends SegmentedElement {
     this.#internals.ariaInvalid = String(visiblyInvalid(this));
   }
   [validateField](internals: ElementInternals): HTMLElement | undefined {
-    const anchor = this.#control.querySelector<HTMLInputElement>("input:not(:disabled)");
-    if (this.required && !this.value)
-      internals.setValidity({ valueMissing: true }, "Choose an option.", anchor ?? undefined);
+    const anchor = this.#anchor(this.#control.querySelector<HTMLInputElement>("input:not(:disabled)") ?? undefined);
+    if (this.required && !this.value) internals.setValidity({ valueMissing: true }, "Choose an option.", anchor);
     else internals.setValidity({});
-    return anchor ?? undefined;
+    return anchor;
   }
   #sync(): void {
     const options = this.#options,

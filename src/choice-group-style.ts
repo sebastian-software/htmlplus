@@ -2,7 +2,7 @@ import { hostStyles } from "./styles.js";
 import { theme, radius, surfaceShadow } from "./theme.js";
 
 export const choiceGroupStyle = `${hostStyles}
-  [part=root] { display: flex; flex-direction: column; gap: .5rem; }
+  [part=root] { position: relative; display: flex; flex-direction: column; gap: .5rem; }
   [part=root][data-orientation=horizontal] { flex-direction: row; flex-wrap: wrap; }
   [part~=option] { position: relative; display: flex; align-items: flex-start; gap: .625rem; padding: .375rem 0; cursor: pointer; }
   input { position:absolute; inset:0; width:100%; height:100%; opacity:0; margin:0; cursor:inherit; }

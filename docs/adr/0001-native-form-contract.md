@@ -50,6 +50,14 @@ Every form control must prove the following, rather than assuming it from form a
 - Native validity blocks submission, and applications can add and clear server-originated errors.
 - Companion elements demonstrate that their contained fields still submit correctly.
 
+## Validation message anchor
+
+`setValidity()` names the element that the browser's message points at and that receives focus. On Linux, WebKit puts the message into a shadow root of that element. The element's own children then disappear for good. Without an anchor the host takes its place and loses its whole shadow tree.
+
+In WebKit, an empty element that covers the field therefore holds the message and passes focus on. It is hidden while the field is disabled or has no enabled control. One shared helper, `src/validation-anchor.ts`, creates it for every control whose focus target is not an input; an input has no children to lose. Slider thumbs are empty as well and stay their own anchors.
+
+Other engines anchor the message to the focus target itself, because Firefox ignores repeated reports when an anchor passes focus on. The workaround can go once WebKit on Linux keeps the anchor's children.
+
 ## Review trigger
 
 Revisit the mechanism if a supported browser cannot provide reliable submission, validation, labels, or reset for a proposed control. Preserve the ordinary-form integration goal while changing the component's implementation strategy.
@@ -96,3 +104,5 @@ Native action buttons remain actual `<button>` elements styled by the optional `
 - 2026-12-24: Added Date Input as a form control, and Toolbar and Atom as companions that submit nothing.
 
 - 2026-12-24: Added Listbox to the form controls. The contract is unchanged.
+
+- 2026-12-24: Extended the WebKit validation anchor from Select and Listbox to Editable, File Upload, Rating, Switch, Toggle, and the option groups, which lost their content on Linux.

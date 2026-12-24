@@ -4,7 +4,7 @@ import { numericAccent, theme, radius, surfaceShadow } from "./theme.js";
 export const ratingStyle = `
   ${hostStyles}
   :host { min-width: 0; }
-  [part=root] { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .75rem; }
+  [part=root] { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .75rem; }
   [part=control] { display: flex; flex-wrap: wrap; gap: .125rem; }
   [part~=item] { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 2.25rem; height: 2.25rem; padding: .375rem; border: 1px solid transparent; font: inherit; border-radius: ${radius("sm")}; background: transparent; color: ${theme("muted-foreground")}; cursor: pointer; }
   [part~=item]:has([data-filled]) { color: ${numericAccent()}; }

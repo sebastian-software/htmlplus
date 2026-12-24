@@ -7,6 +7,7 @@ import { interactionId } from "./interaction.js";
 import { LabelContext, fieldLabel, referencedText } from "./field-label.js";
 import { upgradeProperties } from "./upgrade.js";
 import { trackTouched, visiblyInvalid } from "./touched.js";
+import { validationAnchor } from "./validation-anchor.js";
 
 export class HPlusRating extends RatingElement {
   static observedAttributes = [
@@ -29,6 +30,7 @@ export class HPlusRating extends RatingElement {
   #output: HTMLElement;
   #itemTemplate = this.#root.querySelector("template")!;
   #items: HTMLButtonElement[] = [];
+  #anchor = validationAnchor(this, this.#root.querySelector("[part=root]")!);
   #id = interactionId("rating");
   #behavior?: ReturnType<typeof rating>;
   #bindings = new SdkParts();
@@ -202,10 +204,11 @@ export class HPlusRating extends RatingElement {
     this.#control.setAttribute("aria-invalid", String(visiblyInvalid(this)));
   }
   [validateField](internals: ElementInternals): HTMLElement | undefined {
+    const anchor = this.#anchor(this.#items[0]);
     if (this.required && this.#value === null)
-      internals.setValidity({ valueMissing: true }, "Choose a rating to continue.", this.#items[0]);
+      internals.setValidity({ valueMissing: true }, "Choose a rating to continue.", anchor);
     else internals.setValidity({});
-    return this.#items[0];
+    return anchor;
   }
   #sync(): void {
     formHandle(this).sync();
