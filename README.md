@@ -50,7 +50,7 @@ import "htmlplus/switch";
 | Import | What it does |
 | --- | --- |
 | `htmlplus/<name>`, such as `htmlplus/date-picker` | Registers that element and exports its class |
-| `htmlplus` | Registers all thirty-two elements and exports their classes |
+| `htmlplus` | Registers all thirty-three elements and exports their classes |
 | `htmlplus/react` | JSX types for React 19 |
 | `htmlplus/native.css`, `themes.css`, `shadcn.css` | The optional stylesheets |
 
@@ -60,7 +60,7 @@ Each element has a built-in neutral base, so no stylesheet is required. Customiz
 
 ## Elements
 
-There are twenty-four form controls using `ElementInternals`, plus Accordion, Tabs, Collapsible, Toolbar, Progress, Avatar, Atom, and Native Field, which submit nothing themselves. Fifteen elements use the Vercel UI SDK internally and expose ordinary custom elements. [The element reference](docs/ELEMENTS.md) lists each element's attributes, properties, methods, and parts.
+There are twenty-five form controls using `ElementInternals`, plus Accordion, Tabs, Collapsible, Toolbar, Progress, Avatar, Atom, and Native Field, which submit nothing themselves. Sixteen elements use the Vercel UI SDK internally and expose ordinary custom elements. [The element reference](docs/ELEMENTS.md) lists each element's attributes, properties, methods, and parts.
 
 | Element | Behavior | Reference |
 | --- | --- | --- |
@@ -82,8 +82,9 @@ There are twenty-four form controls using `ElementInternals`, plus Accordion, Ta
 | [`hplus-segmented`](#additional-value-contracts) | Compact single selection using native radio inputs | [API](docs/ELEMENTS.md#hplus-segmented) |
 | [`hplus-radio-group`](docs/EVERYDAY-CONTROLS.md#radio-group) | One identifier with descriptions and disabled options | [API](docs/ELEMENTS.md#hplus-radio-group) |
 | [`hplus-toggle-group`](docs/EVERYDAY-CONTROLS.md#toggle-group) | Single or multiple selection with repeated form entries | [API](docs/ELEMENTS.md#hplus-toggle-group) |
-| [`hplus-select`](docs/SELECTION-CONTROLS.md) | Single selection from supplied options in a top-layer listbox | [API](docs/ELEMENTS.md#hplus-select) |
+| [`hplus-select`](docs/SELECTION-CONTROLS.md) | One or several supplied options in a top-layer listbox | [API](docs/ELEMENTS.md#hplus-select) |
 | [`hplus-combobox`](docs/SELECTION-CONTROLS.md) | Searchable selection; query text never becomes a form entry | [API](docs/ELEMENTS.md#hplus-combobox) |
+| [`hplus-listbox`](docs/SELECTION-CONTROLS.md#listbox) | An always visible list with one or several selected options | [API](docs/ELEMENTS.md#hplus-listbox) |
 | [`hplus-tags`](#current-value-contract) | Add and remove tags that submit as repeated entries | [API](docs/ELEMENTS.md#hplus-tags) |
 | [`hplus-file-upload`](docs/FILE-UPLOAD.md) | File picker and dropzone with type, size, and count rules; submits real `File` entries | [API](docs/ELEMENTS.md#hplus-file-upload) |
 | [`hplus-date-input`](docs/DATE-INPUT.md) | Day, month, and year segments in the locale's order, with strict date-only submission | [API](docs/ELEMENTS.md#hplus-date-input) |
@@ -159,11 +160,11 @@ Native Field and the Button family keep native behavior without JavaScript, and 
 Before upgrade, an element has no shadow root or layout, and child `<option>` elements can show as plain text. html+ ships no pre-upgrade CSS. Use `:defined` to reserve space and hide raw options, adjusting the selectors to the elements you use:
 
 ```css
-:is(hplus-iban, hplus-select, hplus-combobox):not(:defined) {
+:is(hplus-iban, hplus-select, hplus-combobox, hplus-listbox):not(:defined) {
   display: block;
   min-height: var(--hp-control-height, 2.5rem);
 }
-:is(hplus-select, hplus-combobox, hplus-segmented, hplus-radio-group, hplus-toggle-group):not(:defined) > option {
+:is(hplus-select, hplus-combobox, hplus-listbox, hplus-segmented, hplus-radio-group, hplus-toggle-group):not(:defined) > option {
   display: none;
 }
 ```
@@ -183,7 +184,7 @@ This is ordinary CSS and the project's tests don't exercise it.
 - [Formatted fields](docs/FORMATTED-FIELDS.md): IBAN and OTP presentation and editing.
 - [Interaction elements](docs/INTERACTIONS.md): Toggle, Accordion, Tabs, Collapsible, and Toolbar.
 - [Numeric choices](docs/NUMERIC-CHOICES.md): Slider, Range Slider, and Rating.
-- [Select and Combobox](docs/SELECTION-CONTROLS.md): identifiers, queries, options, and popups.
+- [Select, Combobox, and Listbox](docs/SELECTION-CONTROLS.md): identifiers, multiple selection, options as data, long lists, and paging.
 - [Date Input](docs/DATE-INPUT.md): date entry in day, month, and year segments.
 - [Date Picker](docs/DATE-PICKER.md) and [Date Range Picker](docs/DATE-RANGE-PICKER.md): ISO values, parsing, and calendars.
 - [Locale formatting](docs/LOCALE.md): inherited language, Intl dates and numbers, and week information.

@@ -2165,7 +2165,7 @@
           "customElement": true,
           "name": "HplusSelect",
           "tagName": "hplus-select",
-          "summary": "Single selection from supplied options in a top-layer listbox.",
+          "summary": "One or several supplied options in a top-layer listbox.",
           "attributes": [
             {
               "name": "aria-describedby"
@@ -2183,6 +2183,15 @@
               "name": "disabled"
             },
             {
+              "name": "has-more"
+            },
+            {
+              "name": "loading"
+            },
+            {
+              "name": "multiple"
+            },
+            {
               "name": "name"
             },
             {
@@ -2196,12 +2205,19 @@
             },
             {
               "name": "value"
+            },
+            {
+              "name": "virtual"
             }
           ],
           "members": [
             {
               "kind": "field",
               "name": "defaultValue"
+            },
+            {
+              "kind": "field",
+              "name": "defaultValues"
             },
             {
               "kind": "field",
@@ -2213,11 +2229,27 @@
             },
             {
               "kind": "field",
+              "name": "hasMore"
+            },
+            {
+              "kind": "field",
               "name": "i18n"
             },
             {
               "kind": "field",
+              "name": "items"
+            },
+            {
+              "kind": "field",
               "name": "labels"
+            },
+            {
+              "kind": "field",
+              "name": "loading"
+            },
+            {
+              "kind": "field",
+              "name": "multiple"
             },
             {
               "kind": "field",
@@ -2234,6 +2266,10 @@
             {
               "kind": "field",
               "name": "readOnly"
+            },
+            {
+              "kind": "field",
+              "name": "renderItem"
             },
             {
               "kind": "field",
@@ -2254,6 +2290,14 @@
             {
               "kind": "field",
               "name": "value"
+            },
+            {
+              "kind": "field",
+              "name": "values"
+            },
+            {
+              "kind": "field",
+              "name": "virtual"
             },
             {
               "kind": "field",
@@ -2297,7 +2341,13 @@
               "name": "indicator"
             },
             {
+              "name": "loading"
+            },
+            {
               "name": "option"
+            },
+            {
+              "name": "option-description"
             },
             {
               "name": "option-indicator"
@@ -2345,6 +2395,15 @@
               "name": "disabled"
             },
             {
+              "name": "has-more"
+            },
+            {
+              "name": "loading"
+            },
+            {
+              "name": "multiple"
+            },
+            {
               "name": "name"
             },
             {
@@ -2358,12 +2417,19 @@
             },
             {
               "name": "value"
+            },
+            {
+              "name": "virtual"
             }
           ],
           "members": [
             {
               "kind": "field",
               "name": "defaultValue"
+            },
+            {
+              "kind": "field",
+              "name": "defaultValues"
             },
             {
               "kind": "field",
@@ -2375,11 +2441,27 @@
             },
             {
               "kind": "field",
+              "name": "hasMore"
+            },
+            {
+              "kind": "field",
               "name": "i18n"
             },
             {
               "kind": "field",
+              "name": "items"
+            },
+            {
+              "kind": "field",
               "name": "labels"
+            },
+            {
+              "kind": "field",
+              "name": "loading"
+            },
+            {
+              "kind": "field",
+              "name": "multiple"
             },
             {
               "kind": "field",
@@ -2403,6 +2485,10 @@
             },
             {
               "kind": "field",
+              "name": "renderItem"
+            },
+            {
+              "kind": "field",
               "name": "required"
             },
             {
@@ -2420,6 +2506,14 @@
             {
               "kind": "field",
               "name": "value"
+            },
+            {
+              "kind": "field",
+              "name": "values"
+            },
+            {
+              "kind": "field",
+              "name": "virtual"
             },
             {
               "kind": "field",
@@ -2466,7 +2560,13 @@
               "name": "input"
             },
             {
+              "name": "loading"
+            },
+            {
               "name": "option"
+            },
+            {
+              "name": "option-description"
             },
             {
               "name": "option-indicator"
@@ -2485,6 +2585,188 @@
             },
             {
               "name": "trigger"
+            },
+            {
+              "name": "value-text"
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "HplusListbox",
+          "tagName": "hplus-listbox",
+          "summary": "An always visible list with one or several selected options.",
+          "attributes": [
+            {
+              "name": "aria-describedby"
+            },
+            {
+              "name": "aria-label"
+            },
+            {
+              "name": "aria-labelledby"
+            },
+            {
+              "name": "dir"
+            },
+            {
+              "name": "disabled"
+            },
+            {
+              "name": "has-more"
+            },
+            {
+              "name": "loading"
+            },
+            {
+              "name": "multiple"
+            },
+            {
+              "name": "name"
+            },
+            {
+              "name": "orientation"
+            },
+            {
+              "name": "required"
+            },
+            {
+              "name": "value"
+            },
+            {
+              "name": "virtual"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "defaultValue"
+            },
+            {
+              "kind": "field",
+              "name": "defaultValues"
+            },
+            {
+              "kind": "field",
+              "name": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "form"
+            },
+            {
+              "kind": "field",
+              "name": "hasMore"
+            },
+            {
+              "kind": "field",
+              "name": "i18n"
+            },
+            {
+              "kind": "field",
+              "name": "items"
+            },
+            {
+              "kind": "field",
+              "name": "labels"
+            },
+            {
+              "kind": "field",
+              "name": "loading"
+            },
+            {
+              "kind": "field",
+              "name": "multiple"
+            },
+            {
+              "kind": "field",
+              "name": "name"
+            },
+            {
+              "kind": "field",
+              "name": "orientation"
+            },
+            {
+              "kind": "field",
+              "name": "renderItem"
+            },
+            {
+              "kind": "field",
+              "name": "required"
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage"
+            },
+            {
+              "kind": "field",
+              "name": "validity"
+            },
+            {
+              "kind": "field",
+              "name": "value"
+            },
+            {
+              "kind": "field",
+              "name": "values"
+            },
+            {
+              "kind": "field",
+              "name": "virtual"
+            },
+            {
+              "kind": "field",
+              "name": "willValidate"
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity"
+            },
+            {
+              "kind": "method",
+              "name": "clear"
+            },
+            {
+              "kind": "method",
+              "name": "focus"
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity"
+            },
+            {
+              "kind": "method",
+              "name": "setCustomValidity"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "content"
+            },
+            {
+              "name": "empty"
+            },
+            {
+              "name": "loading"
+            },
+            {
+              "name": "option"
+            },
+            {
+              "name": "option-description"
+            },
+            {
+              "name": "option-indicator"
+            },
+            {
+              "name": "option-label"
+            },
+            {
+              "name": "root"
+            },
+            {
+              "name": "selected-option"
             }
           ]
         },
@@ -4517,6 +4799,14 @@
           "name": "hplus-combobox",
           "declaration": {
             "name": "HplusCombobox",
+            "module": "lib/index.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "hplus-listbox",
+          "declaration": {
+            "name": "HplusListbox",
             "module": "lib/index.js"
           }
         },

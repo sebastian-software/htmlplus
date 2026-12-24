@@ -398,6 +398,7 @@ test.describe("properties assigned before upgrade", () => {
     ["hplus-number-input", "", "5", [["field", "5"]]],
     ["hplus-select", fruit, "'b'", [["field", "b"]]],
     ["hplus-combobox", fruit, "'b'", [["field", "b"]]],
+    ["hplus-listbox", fruit, "'b'", [["field", "b"]]],
     ["hplus-radio-group", fruit, "'b'", [["field", "b"]]],
     ["hplus-segmented", fruit, "'b'", [["field", "b"]]],
     ["hplus-toggle-group", fruit, "['b']", [["field", "b"]]],
@@ -467,6 +468,7 @@ test.describe("field names", () => {
   for (const [tag, role] of [
     ["hplus-select", "combobox"],
     ["hplus-combobox", "combobox"],
+    ["hplus-listbox", "listbox"],
     ["hplus-radio-group", "radiogroup"],
   ]) {
     test(`a wrapping label excludes ${tag} option text`, async ({ page }) => {
@@ -479,6 +481,7 @@ test.describe("field names", () => {
     ["hplus-iban", "textbox", ""],
     ["hplus-tags", "textbox", ""],
     ["hplus-select", "combobox", fruit],
+    ["hplus-listbox", "listbox", fruit],
     ["hplus-number-input", "spinbutton", ""],
     ["hplus-slider", "slider", ""],
     ["hplus-toggle", "button", ""],
@@ -579,6 +582,7 @@ test.describe("invalid presentation waits until touched", () => {
     ["hplus-tags", ""],
     ["hplus-select", fruit],
     ["hplus-combobox", fruit],
+    ["hplus-listbox", fruit],
     ["hplus-date-picker", ""],
     ["hplus-date-range-picker", ""],
     ["hplus-date-input", ""],
@@ -645,7 +649,14 @@ test.describe("invalid presentation waits until touched", () => {
 });
 
 test.describe("shared option policy", () => {
-  for (const tag of ["hplus-select", "hplus-combobox", "hplus-radio-group", "hplus-segmented", "hplus-toggle-group"]) {
+  for (const tag of [
+    "hplus-select",
+    "hplus-combobox",
+    "hplus-listbox",
+    "hplus-radio-group",
+    "hplus-segmented",
+    "hplus-toggle-group",
+  ]) {
     const assign = (host, value) => {
       host.value = host.localName === "hplus-toggle-group" ? [value] : value;
     };
@@ -881,7 +892,7 @@ test.describe("editor and environment details", () => {
     });
   }
 
-  test("only Toggle Group observes multiple", async ({ page }) => {
+  test("of the grouped choices, only Toggle Group observes multiple", async ({ page }) => {
     await load(page, "<form></form>");
     const observes = (tag) =>
       page.evaluate((tag) => customElements.get(tag).observedAttributes.includes("multiple"), tag);
@@ -927,6 +938,7 @@ test("incompatible restoration state is ignored instead of throwing", async ({ p
       "rating",
       "select",
       "combobox",
+      "listbox",
       "date-picker",
       "date-range-picker",
       "checkbox",

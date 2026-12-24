@@ -1,6 +1,6 @@
 # Forms and validation
 
-The twenty-four form controls are form-associated custom elements, so they use the same validation API as native fields: `validity`, `validationMessage`, `willValidate`, `checkValidity()`, `reportValidity()`, and `setCustomValidity()`. An invalid control blocks submission, and `form.reportValidity()` or a submit attempt shows the browser's validation UI.
+The twenty-five form controls are form-associated custom elements, so they use the same validation API as native fields: `validity`, `validationMessage`, `willValidate`, `checkValidity()`, `reportValidity()`, and `setCustomValidity()`. An invalid control blocks submission, and `form.reportValidity()` or a submit attempt shows the browser's validation UI.
 
 Accordion, Tabs, Collapsible, Toolbar, Progress, Avatar, Atom, and Native Field have no validity of their own. Accordion, Tabs, and Collapsible reveal the section holding the first invalid field; see the [interaction guide](INTERACTIONS.md#validation-styling-and-evidence). Inside `hplus-field`, the native control validates itself and its invalid border follows `:user-invalid` or `aria-invalid="true"`; see [native fields](NATIVE-FIELDS.md#boundaries).
 
@@ -63,7 +63,7 @@ Custom errors take precedence over every other flag. While one is set, the other
 | `hplus-date-input`, `hplus-date-picker`, `hplus-date-range-picker` | `valueMissing`, `badInput`, `rangeUnderflow`, `rangeOverflow` |
 | `hplus-file-upload` | `valueMissing`, and for assigned files or later constraints `typeMismatch`, `rangeOverflow` (count or size), `rangeUnderflow` |
 | `hplus-switch`, `hplus-checkbox`, `hplus-toggle`, `hplus-tags`, `hplus-rating` | `valueMissing` |
-| `hplus-segmented`, `hplus-radio-group`, `hplus-toggle-group`, `hplus-select`, `hplus-combobox` | `valueMissing` |
+| `hplus-segmented`, `hplus-radio-group`, `hplus-toggle-group`, `hplus-select`, `hplus-combobox`, `hplus-listbox` | `valueMissing` |
 | `hplus-slider`, `hplus-range-slider` | None; a valid slider always has a number, so `required` adds nothing |
 
 Some conditions report `customError` without an application setting one, and `setCustomValidity("")` doesn't clear them:
@@ -93,7 +93,7 @@ Clearing a custom error doesn't clear format errors. They come back as soon as t
 
 Built-in messages are US English. Interval is the exception for its native-input errors, which carry the browser's own message; its ordering message is still English.
 
-Date Input, Select, Combobox, Tags, Editable, File Upload, and Progress accept replacements through their `i18n` property, for validation messages and interface labels alike:
+Date Input, Select, Combobox, Listbox, Tags, Editable, File Upload, and Progress accept replacements through their `i18n` property, for validation messages and interface labels alike:
 
 ```js
 document.querySelector("hplus-select").i18n = {
@@ -109,7 +109,8 @@ document.querySelector("hplus-tags").i18n = {
 
 | Element | Keys |
 | --- | --- |
-| `hplus-select`, `hplus-combobox` | `label`, `placeholder`, `required`, `empty`, `clear` (`{label}`), `options` (`{label}`) |
+| `hplus-select`, `hplus-combobox`, `hplus-listbox` | `label`, `required`, `empty`, `loading` |
+| `hplus-select`, `hplus-combobox` | `placeholder`, `clear` (`{label}`), `options` (`{label}`) |
 | `hplus-combobox` only | `showOptions` (`{label}`), `optionCount` (`{count}`) |
 | `hplus-tags` | `label`, `placeholder`, `required`, `remove` (`{tag}`) |
 | `hplus-editable` | `label`, `placeholder`, `edit` and `view` (`{label}`, `{value}`), `save` and `cancel` (`{label}`), `required`, `pattern`, `tooShort` and `tooLong` (`{count}`) |
@@ -117,7 +118,7 @@ document.querySelector("hplus-tags").i18n = {
 | `hplus-progress` | `label`, `indeterminate` |
 | `hplus-date-input` | `label`, `day`, `month`, `year`, `empty`, `required`, `badInput` (`{format}`), `rangeUnderflow` (`{min}`), `rangeOverflow` (`{max}`) |
 
-Each string fills in the placeholders shown beside its key. `optionCount`, `selected`, `tooMany`, and `moreRejected` take one string per plural category, such as `{ one: "{count} Treffer", other: "{count} Treffer" }`, chosen by the element's inherited `lang`. Omitted, `null`, and empty entries stay English. A `placeholder` attribute, a label, and `aria-label` take precedence. Assign a new object to change strings later; mutating the assigned one has no effect. TypeScript types are exported as `ChoiceI18n`, `TagsI18n`, `DateInputI18n`, `EditableI18n`, `FileUploadI18n`, and `ProgressI18n`.
+Each string fills in the placeholders shown beside its key. `optionCount`, `selected`, `tooMany`, and `moreRejected` take one string per plural category, such as `{ one: "{count} Treffer", other: "{count} Treffer" }`, chosen by the element's inherited `lang`. Omitted, `null`, and empty entries stay English. A `placeholder` attribute, a label, and `aria-label` take precedence. Assign a new object to change strings later; mutating the assigned one has no effect. TypeScript types are exported as `ChoiceI18n`, `ListboxI18n`, `TagsI18n`, `DateInputI18n`, `EditableI18n`, `FileUploadI18n`, and `ProgressI18n`.
 
 For the other elements, read the flags and supply your own text through `setCustomValidity`. Because a custom error hides the other flags, clear it before reading them:
 

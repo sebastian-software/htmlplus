@@ -16,6 +16,7 @@ test("every element has two working previews, matching form values, and its own 
     "Date Picker",
     "Select",
     "Combobox",
+    "Listbox",
     "Slider",
     "Range Slider",
     "Rating",
@@ -144,7 +145,7 @@ test("neutral defaults, focus, and recipe layout work on desktop and mobile", as
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: test.info().outputPath("styling-mobile.png"), fullPage: true });
   await page.getByRole("link", { name: "Form playground" }).click();
-  await expect(page.getByText("35 entries", { exact: true })).toBeVisible();
+  await expect(page.getByText("37 entries", { exact: true })).toBeVisible();
   await expect.poll(() => page.locator("#demo-form").evaluate((form) => [...new FormData(form)])).toEqual(before);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

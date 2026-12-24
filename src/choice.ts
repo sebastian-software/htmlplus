@@ -1,46 +1,27 @@
-import { renderChoiceRows, type ChoiceRow, type InteractiveOption } from "./choice-rows.js";
-import ChoiceView from "./choice.generated.js";
-import { prepareShadow } from "./naos.js";
-import {
-  formHandle,
-  submitValue,
-  saveState,
-  presentValidity,
-  validateField,
-  resetField,
-  restoreField,
-} from "./naos-form.js";
-import { bindLayer, createListbox, createTypeahead, definePrimitive, isTypeaheadKey } from "@ui-sdk/core";
-import { interactionId } from "./interaction.js";
-import { LabelContext, fieldLabel, referencedText } from "./field-label.js";
-import { readOptionChoices, enabledChoice } from "./option-choices.js";
-import { textValue, upgradeProperties } from "./upgrade.js";
-import { trackTouched, visiblyInvalid } from "./touched.js";
-import { createIcon } from "./icons.js";
-import { setText } from "./dom.js";
+import { bindLayer } from "@ui-sdk/core";
+import { setAttribute, setText } from "./dom.js";
 import { isEditing } from "./editing.js";
+import { referencedText } from "./field-label.js";
+import { fillText, hostLocale, pluralText, type I18nOverrides, type PluralText } from "./i18n.js";
+import { createIcon } from "./icons.js";
 import { enableImplicitSubmission } from "./implicit-submission.js";
-import { fillText, hostLocale, i18nText, pluralText, type I18nOverrides, type PluralText } from "./i18n.js";
-
-type Choice = ReturnType<typeof readOptionChoices>[number];
-
-const choiceNavigation = definePrimitive({
-  name: "hplus-option-navigation",
-  state: () => ({ highlighted: null as string | null }),
-  api: (context) => createListbox(context, { key: "highlighted", focus: "virtual" }),
-  slots: () => ({}),
-});
+import { resetField, restoreField, saveState } from "./naos-form.js";
+import type { ListOption } from "./option-choices.js";
+import {
+  assignSelection,
+  chooseOption,
+  optionsChanged,
+  presentField,
+  selectionChanged,
+  type OptionFieldText,
+} from "./option-controller.js";
+import { controller, OptionField } from "./option-field.js";
+import { textValue, upgradeProperties } from "./upgrade.js";
 
 /** Built-in strings of Select and Combobox. `{label}` stands for the field's name, `{count}` for a number. */
-export interface ChoiceText {
-  /** Name of a field without a label. */
-  label: string;
+export interface ChoiceText extends OptionFieldText {
   /** Used without a `placeholder` attribute. */
   placeholder: string;
-  /** Validation message of a required field without a selection. */
-  required: string;
-  /** Shown when no option matches. */
-  empty: string;
   clear: string;
   /** Combobox only: the button that opens the list. */
   showOptions: string;
@@ -56,6 +37,7 @@ const choiceText: ChoiceText = {
   placeholder: "Choose an option…",
   required: "Choose an option.",
   empty: "No options found.",
+  loading: "Loading options…",
   clear: "Clear {label}",
   showOptions: "Show options for {label}",
   options: "{label} options",
@@ -63,172 +45,100 @@ const choiceText: ChoiceText = {
 };
 const comboboxText: ChoiceText = { ...choiceText, placeholder: "Search options…" };
 
-/** Both controls share option navigation and submit one selected identifier. */
-export abstract class HPlusChoice extends ChoiceView {
-  static observedAttributes = [
-    "value",
-    "name",
-    "disabled",
-    "readonly",
-    "required",
-    "placeholder",
-    "dir",
-    "aria-label",
-    "aria-labelledby",
-    "aria-describedby",
-  ];
-  #internals = formHandle(this).internals;
-  #editable: boolean;
+/** Both controls present the shared option field in a popup. Combobox adds an editable query. */
+export abstract class HPlusChoice extends OptionField<ChoiceText> {
+  static override observedAttributes = [...OptionField.observedAttributes, "readonly", "placeholder"];
   #control: HTMLElement;
   #trigger: HTMLButtonElement;
   #input?: HTMLInputElement;
-  #valueText?: HTMLElement;
+  #valueText: HTMLElement;
   #clear: HTMLButtonElement;
   #positioner: HTMLElement;
-  declare [renderChoiceRows]?: (rows: readonly ChoiceRow[]) => void;
-  #content: HTMLElement;
-  #empty: HTMLElement;
-  #navigation?: ReturnType<typeof choiceNavigation>;
-  #search = createTypeahead();
   #open = false;
   #dismiss?: () => void;
-  #announcement?: HTMLElement;
-  #options: InteractiveOption[] = [];
   #query = "";
-  #i18n: ChoiceI18n = {};
   #filtering = false;
-  #formDisabled = false;
+  #matches?: { of: readonly ListOption[]; query: string; options: readonly ListOption[] };
   #composing = false;
-  #observer = new MutationObserver(() => this.#readOptions());
-  #labelContext = new LabelContext(this, () => this.#render());
 
   constructor(editable: boolean) {
-    super();
-    this.#editable = editable;
-    const shadow = prepareShadow(this);
+    super(editable ? comboboxText : choiceText);
+    const field = this[controller];
+    const { shadow } = field;
     this.#control = shadow.querySelector("[part=control]")!;
     this.#positioner = shadow.querySelector("[part=positioner]")!;
-    this.#content = shadow.querySelector("[part=content]")!;
-    this.#empty = shadow.querySelector("[part=empty]")!;
     this.#trigger = shadow.querySelector("[part=trigger]")!;
     this.#clear = shadow.querySelector("[part=clear-button]")!;
+    this.#valueText = shadow.querySelector("[part=value-text]")!;
     const input = shadow.querySelector("input")!;
-    const valueText = shadow.querySelector<HTMLElement>("[part=value-text]")!;
-    const announcement = shadow.querySelector<HTMLElement>("[data-live-announcer]")!;
+    field.blocked = () => field.disabled || this.readOnly;
+    field.visible = () => this.#visibleOptions;
     const indicator = createIcon("chevron-down");
     indicator.part.add("indicator");
     if (editable) {
-      this.#input = input;
-      this.#announcement = announcement;
-      valueText.remove();
-      this.#input.addEventListener("input", (event) => {
+      this.#input = field.target = input;
+      // An input has no children to lose.
+      field.validationAnchor?.remove();
+      field.validationAnchor = undefined;
+      field.activeOwners = [input];
+      // Beside the editor, which keeps the query, for the labels of several selected options.
+      this.#control.prepend(this.#valueText);
+      input.addEventListener("input", (event) => {
         this.#edit(event as InputEvent);
         if (!this.#composing) this.#show(true);
       });
       this.#trigger.className = "input-trigger";
       // A prevented selection keydown suppresses the implicit submission keypress.
-      enableImplicitSubmission(this, [this.#input]);
-      this.#input.addEventListener("keydown", (event) => {
+      enableImplicitSubmission(this, [input]);
+      input.addEventListener("keydown", (event) => {
         if (this.#composing) event.stopImmediatePropagation();
         else if (event.key === "Tab") this.#close();
       });
-      this.#input.addEventListener("compositionstart", () => {
+      input.addEventListener("compositionstart", () => {
         this.#composing = true;
       });
-      this.#input.addEventListener("compositionend", () => {
+      input.addEventListener("compositionend", () => {
         this.#composing = false;
-        this.#query = this.#input!.value;
-        this.#sync();
+        this.#query = input.value;
+        field.sync();
         this.#show(true);
       });
       // Native blur/change is query editing, not a second selection commit.
-      this.#input.addEventListener("change", (event) => event.stopPropagation());
+      input.addEventListener("change", (event) => event.stopPropagation());
+      // Pressing an option keeps the caret, and a touch keyboard, in the editor.
+      field.content.addEventListener("mousedown", (event) => {
+        if (event.target instanceof Element && event.target.closest("[role=option]")) event.preventDefault();
+      });
     } else {
-      this.#valueText = valueText;
+      field.target = this.#trigger;
+      // Focus moves into the open list, while the closed trigger is the combobox.
+      field.activeOwners = [this.#trigger, field.content];
       input.remove();
-      announcement.remove();
     }
     shadow.addEventListener("keydown", (event) => this.#key(event as KeyboardEvent));
     this.#trigger.addEventListener("click", () => (this.#open ? this.#close() : this.#show()));
     this.#trigger.append(indicator);
     this.#clear.append(createIcon("close"));
     this.#clear.addEventListener("click", () => {
-      if (this.#disabled || this.readOnly) return;
-      const changed = Boolean(this.value),
+      if (field.blocked()) return;
+      const changed = field.selection().size > 0,
         edited = Boolean(this.#query);
       this.clear();
       this.focus();
-      if (changed) this.#emitCommit();
+      if (changed) field.reportChange();
       else if (edited) this.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
     });
-    this.addEventListener("click", (event) => {
-      if (event.composedPath()[0] === this) this.focus();
-    });
-    trackTouched(this, () => this.#sync());
   }
   protected get upgradedProperties(): readonly string[] {
     return [];
   }
   override connectedCallback(): void {
-    this.#navigation = choiceNavigation({ id: interactionId("choice") });
     super.connectedCallback();
-    this.#labelContext.connect();
-    this.#readOptions();
-    upgradeProperties(this, ["i18n", ...this.upgradedProperties]);
-    this.#observer.observe(this, {
-      childList: true,
-      subtree: true,
-      characterData: true,
-      attributes: true,
-      attributeFilter: ["value", "label", "disabled"],
-    });
-    this.#content.id = `${this.#navigation.id}-options`;
-    this.#content.setAttribute("role", "listbox");
-    this.#content.tabIndex = -1;
-    this.#sync();
-    queueMicrotask(() => {
-      if (this.isConnected) this.#render();
-    });
+    upgradeProperties(this, this.upgradedProperties);
   }
   override disconnectedCallback(): void {
+    this.#close();
     super.disconnectedCallback();
-    this.#labelContext.disconnect();
-    this.#observer.disconnect();
-    this.#close();
-    this.#navigation?.destroy();
-    this.#navigation = undefined;
-  }
-  attributeChangedCallback(name: string): void {
-    if (name === "value" && !formHandle(this).isValueDirty?.()) {
-      this.#query = this.#selectedOption?.label ?? "";
-      this.#filtering = false;
-    }
-    this.#sync();
-  }
-  override get value(): string {
-    return this.#selectedOption?.value ?? "";
-  }
-  override set value(value: string) {
-    const next = textValue(value);
-    const keepDraft = this.#input && isEditing(this.#input) && next === this.value;
-    super.value = keepDraft ? super.value : next;
-    if (keepDraft) return;
-    this.#query = this.#selectedOption?.label ?? "";
-    this.#filtering = false;
-    this.#close();
-    this.#sync();
-  }
-  get name(): string {
-    return this.getAttribute("name") ?? "";
-  }
-  set name(value: string) {
-    this.setAttribute("name", value);
-  }
-  get disabled(): boolean {
-    return this.hasAttribute("disabled");
-  }
-  set disabled(value: boolean) {
-    this.toggleAttribute("disabled", Boolean(value));
   }
   get readOnly(): boolean {
     return this.hasAttribute("readonly");
@@ -236,299 +146,209 @@ export abstract class HPlusChoice extends ChoiceView {
   set readOnly(value: boolean) {
     this.toggleAttribute("readonly", Boolean(value));
   }
-  get required(): boolean {
-    return this.hasAttribute("required");
-  }
-  set required(value: boolean) {
-    this.toggleAttribute("required", Boolean(value));
-  }
   get placeholder(): string {
-    return this.getAttribute("placeholder") ?? this.#text("placeholder");
+    return this.getAttribute("placeholder") ?? this[controller].text("placeholder");
   }
   set placeholder(value: string) {
     this.setAttribute("placeholder", value);
-  }
-  /** Replaces built-in English strings. Assign a new object to change them; omitted entries stay English. */
-  get i18n(): ChoiceI18n {
-    return this.#i18n;
-  }
-  set i18n(value: ChoiceI18n | null | undefined) {
-    this.#i18n = value ?? {};
-    this.#sync();
-  }
-  #text<Key extends keyof ChoiceText>(key: Key): ChoiceText[Key] {
-    return i18nText(this.#editable ? comboboxText : choiceText, this.#i18n, key);
-  }
-  [presentValidity](): void {
-    (this.#input ?? this.#trigger).setAttribute("aria-invalid", String(visiblyInvalid(this)));
-  }
-  override focus(options?: FocusOptions): void {
-    (this.#input ?? this.#trigger).focus(options);
-  }
-  clear(): void {
-    this.value = "";
   }
   protected get queryText(): string {
     return this.#query;
   }
   protected set queryText(value: string) {
+    const field = this[controller];
     this.#query = textValue(value);
     this.#filtering = true;
-    super.value = this.#query === this.#selectedOption?.label ? super.value : "";
-    this.#sync();
+    if (!this.multiple) field.store(this.#query === field.selectedOption?.label ? field.stored() : []);
+    field.sync();
   }
-  override formDisabledCallback(disabled: boolean): void {
-    this.#formDisabled = disabled;
-    this.#sync();
-  }
-  [resetField](): void {
-    this.#query = this.#selectedOption?.label ?? "";
-    this.#filtering = false;
-    this.#composing = false;
-    this.removeAttribute("data-touched");
-    this.#close();
-    this.#sync();
-  }
-  [restoreField](state: string | File | FormData): void {
-    if (typeof state !== "string") return;
-    try {
-      const parsed: unknown = JSON.parse(state);
-      if (Array.isArray(parsed) && parsed.length === 2 && parsed.every((value) => typeof value === "string")) {
-        this.value = parsed[0]!;
-        if (this.#editable && !this.value) this.queryText = parsed[1]!;
-        return;
-      }
-    } catch {
-      /* Older state can contain only the selected identifier. */
+
+  [assignSelection](ids: string[]): void {
+    const field = this[controller];
+    // Writing back the current selection must not replace a query that is being typed.
+    if (this.#input && isEditing(this.#input) && String(ids) === String([...field.selection()])) {
+      field.store(field.stored());
+      return;
     }
-    this.value = state;
+    field.store(ids);
+    this[selectionChanged]();
+    this.#close();
+    field.sync();
   }
-  get #disabled(): boolean {
-    return this.disabled || this.#formDisabled;
-  }
-  get #selectedOption(): Choice | undefined {
-    return enabledChoice(this.#options, super.value);
-  }
-  get #visibleOptions(): Choice[] {
-    const query = this.#query.trim().toLocaleLowerCase();
-    return this.#editable && this.#filtering && query
-      ? this.#options.filter((option) => option.label.toLocaleLowerCase().includes(query))
-      : this.#options;
-  }
-  #readOptions(): void {
-    const previous = this.#selectedOption;
-    const byValue = new Map(this.#options.map((option) => [option.value, option]));
-    this.#options = readOptionChoices(this).map((option) => {
-      const current = byValue.get(option.value);
-      if (
-        current &&
-        current.label === option.label &&
-        current.disabled === option.disabled &&
-        current.description === option.description
-      )
-        return current;
-      return this.#interactiveOption(option);
-    });
-    // The stored selection stays, so it returns with its option.
-    if (previous && !this.#selectedOption && !this.#editable) this.#query = "";
-    if (this.#selectedOption && (!previous || this.#query === previous.label)) this.#query = this.#selectedOption.label;
-    this.#sync();
-  }
-  #interactiveOption(option: Choice): InteractiveOption {
-    return {
-      ...option,
-      bind: (node) => this.#navigation?.api.bind(node, { key: option.value, props: option }),
-      highlight: () => {
-        if (!this.#open || option.disabled || this.#navigation?.get().highlighted === option.value) return;
-        this.#navigation?.api.highlight(option.value);
-        this.#render();
-      },
-      choose: () => {
-        if (!this.#open || option.disabled) return;
-        this.#choose(option.value);
-        this.#close(true);
-      },
-    };
-  }
-  #choose(value: string): void {
-    if (this.#disabled || this.readOnly) return;
-    const before = this.value;
-    super.value = value;
-    this.#query = this.#selectedOption?.label ?? "";
+  /** One selection shows its label in the editor. Several leave the editor to the query. */
+  override [selectionChanged](): void {
+    this.#query = this.multiple ? "" : (this[controller].selectedOption?.label ?? "");
     this.#filtering = false;
-    this.#sync();
-    if (this.value !== before) this.#emitCommit();
+  }
+  override [optionsChanged](previous: ListOption | undefined): void {
+    if (this.multiple) return;
+    const selected = this[controller].selectedOption;
+    // The stored selection stays, so it returns with its option.
+    if (previous && !selected && !this.#input) this.#query = "";
+    if (selected && (!previous || this.#query === previous.label)) this.#query = selected.label;
+  }
+  override [chooseOption](value: string): void {
+    if (!this.#open) return;
+    const field = this[controller];
+    field.choose(value);
+    if (!this.multiple) this.#close(true);
+    else if (this.#open) {
+      // Several options can be chosen in one go. The cleared query brings back the whole list around this one.
+      field.highlight(value, true);
+      (this.#input ?? field.content).focus();
+    }
+  }
+  override [resetField](): void {
+    this.#composing = false;
+    this.#close();
+    super[resetField]();
+  }
+  override [saveState](): string {
+    return super[saveState](this.#query);
+  }
+  override [restoreField](state: string | File | FormData): string {
+    const query = super[restoreField](state);
+    if (query && this.#input && (this.multiple || !this.value)) this.queryText = query;
+    return query;
+  }
+
+  get #visibleOptions(): readonly ListOption[] {
+    const { options } = this[controller];
+    const query = this.#input && this.#filtering ? this.#query.trim().toLocaleLowerCase() : "";
+    if (!query) return options;
+    if (this.#matches?.of !== options || this.#matches.query !== query)
+      this.#matches = {
+        of: options,
+        query,
+        options: options.filter((option) => option.label.toLocaleLowerCase().includes(query)),
+      };
+    return this.#matches.options;
   }
   #edit(event: InputEvent): void {
     event.stopPropagation();
-    if (this.#disabled || this.readOnly) return;
-    const before = this.value;
+    const field = this[controller];
+    if (field.blocked()) return;
+    const replaced = !this.multiple && Boolean(this.value);
     this.#query = this.#input!.value;
-    super.value = "";
+    if (!this.multiple) field.store([]);
     this.#filtering = true;
-    this.#sync();
+    field.sync();
     this.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
-    if (before) this.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
-  }
-  #emitCommit(): void {
-    this.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
-    this.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
+    if (replaced) this.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
   }
   #close(restoreFocus = false): void {
     this.#dismiss?.();
     this.#dismiss = undefined;
     this.#open = false;
-    this.#navigation?.api.highlight(null);
-    this.#search.reset();
-    this.#hidePopup();
-    this.#render();
+    this[controller].highlight(null);
+    this[controller].resetTyping();
+    this[presentField]();
     if (restoreFocus) this.focus();
   }
   #show(editing = false): void {
-    if (!this.#navigation || this.#disabled || this.readOnly) return;
+    const field = this[controller];
+    if (!field.connected || field.blocked()) return;
     if (!editing) this.#filtering = false;
-    if (!this.#open) {
-      this.#open = true;
-      this.#navigation.api.highlight(this.value || null);
-      this.#render();
-      this.#dismiss = bindLayer(this.#content, {
-        contains: (node) => node === this || this.shadowRoot!.contains(node),
-        onDismiss: (reason) => this.#close(reason === "escape-key"),
-      });
-      (this.#input ?? this.#content).focus();
-    } else this.#render();
+    if (this.#open) {
+      this[presentField]();
+      return;
+    }
+    this.#open = true;
+    this[presentField]();
+    // Rows can only be scrolled to once the popup is visible.
+    field.highlight(this.value || null, true);
+    this.#dismiss = bindLayer(field.content, {
+      contains: (node) => node === this || field.shadow.contains(node),
+      onDismiss: (reason) => this.#close(reason === "escape-key"),
+    });
+    (this.#input ?? field.content).focus();
   }
   #key(event: KeyboardEvent): void {
-    const nav = this.#navigation;
-    if (!nav || event.defaultPrevented || this.#composing || event.isComposing || this.#disabled || this.readOnly)
-      return;
+    const field = this[controller];
+    if (!field.connected || event.defaultPrevented || this.#composing || event.isComposing || field.blocked()) return;
     if (event.composedPath().includes(this.#clear)) return;
-    const key = event.key;
+    const { key } = event;
     if (key === "Tab") {
-      if (this.#open) this.#close(!this.#editable);
-      return;
-    }
-    if (key === "Enter" || (!this.#editable && key === " " && !this.#search.active())) {
-      if (this.#editable && !this.#open) return;
+      if (this.#open) this.#close(!this.#input);
+    } else if (key === "Enter" || (!this.#input && key === " " && !field.typing)) {
+      if (this.#input && !this.#open) return;
       event.preventDefault();
+      const { highlighted } = field;
       if (!this.#open) this.#show();
-      else {
-        const value = nav.get().highlighted;
-        if (value && enabledChoice(this.#visibleOptions, value)) this.#choose(value);
-        this.#close(true);
-      }
+      else if (highlighted && field.available(highlighted)) this[chooseOption](highlighted);
+      else if (!this.multiple) this.#close(true);
     } else if (["ArrowDown", "ArrowUp", "Home", "End", "PageUp", "PageDown"].includes(key)) {
-      if (!this.#open && this.#editable && key !== "ArrowDown" && key !== "ArrowUp") return;
+      if (!this.#open && this.#input && key !== "ArrowDown" && key !== "ArrowUp") return;
       event.preventDefault();
       if (!this.#open) this.#show();
-      if (key === "Home" || key === "End") nav.api.move(key === "Home" ? "first" : "last", event);
-      else if (key === "ArrowDown" || key === "ArrowUp") nav.api.move(key === "ArrowDown" ? 1 : -1, event);
-      else nav.api.keydown(event);
-      this.#render();
-    } else if (!this.#editable && isTypeaheadKey(event)) {
-      const options = this.#visibleOptions.filter((option) => !option.disabled);
-      const index = this.#search(
-        key,
-        options.map((option) => option.label),
-        options.findIndex((option) => option.value === (nav.get().highlighted ?? this.value)),
-      );
-      const option = options[index];
-      if (!option) return;
+      if (key === "Home" || key === "End") field.move(key === "Home" ? "first" : "last", event);
+      else if (key === "ArrowDown" || key === "ArrowUp") field.move(key === "ArrowDown" ? 1 : -1, event);
+      else field.navigate(event);
+    } else if (!this.#input) {
+      const value = field.typeahead(event);
+      if (!value) return;
       event.preventDefault();
-      if (this.#open) nav.api.highlight(option.value);
-      else this.#choose(option.value);
-      this.#render();
+      if (!this.#open && !this.multiple) field.choose(value);
+      else {
+        this.#show();
+        field.highlight(value, true);
+      }
     }
-  }
-  [submitValue](): string | null {
-    return this.value || null;
-  }
-  [saveState](): string {
-    return JSON.stringify([this.value, this.#query]);
-  }
-  [validateField](internals: ElementInternals): HTMLElement {
-    const anchor = this.#input ?? this.#trigger;
-    if (this.required && !this.value) internals.setValidity({ valueMissing: true }, this.#text("required"), anchor);
-    else internals.setValidity({});
-    return anchor;
-  }
-  #sync(): void {
-    formHandle(this).sync();
-    if (this.value) this.#internals.states.add("selected");
-    else this.#internals.states.delete("selected");
-    if (this.#disabled || this.readOnly) this.#close();
-
-    this.#render();
   }
   #hidePopup(): void {
     if (this.#positioner.matches(":popover-open")) this.#positioner.hidePopover();
     this.#positioner.hidden = true;
   }
-  #render(): void {
-    const nav = this.#navigation;
-    if (!nav) return;
-    const label = fieldLabel(this, this.labels, this.#text("label"));
-    const target = this.#input ?? this.#trigger;
+  [presentField](): void {
+    const field = this[controller];
+    if (!field.connected) return;
+    if (this.#open && field.blocked()) {
+      this.#close();
+      return;
+    }
+    const label = field.label();
+    const { target, content } = field;
+    const input = this.#input;
+    const labels = field.selectedLabels();
     target.setAttribute("role", "combobox");
     target.setAttribute("aria-haspopup", "listbox");
-    target.setAttribute("aria-controls", this.#content.id);
+    target.setAttribute("aria-controls", content.id);
     target.setAttribute("aria-expanded", String(this.#open));
-    this.#trigger.disabled = this.#disabled;
-    this.#trigger.toggleAttribute("data-placeholder-shown", !this.value);
-    this.#control.toggleAttribute("data-disabled", this.#disabled);
-    if (this.#input) {
-      this.#input.disabled = this.#disabled;
-      this.#input.readOnly = this.readOnly;
-      this.#input.placeholder = this.placeholder;
-      this.#input.setAttribute("aria-autocomplete", "list");
+    this.#trigger.disabled = field.disabled;
+    this.#trigger.toggleAttribute("data-placeholder-shown", !labels);
+    this.#control.toggleAttribute("data-disabled", field.disabled);
+    if (input) {
+      input.disabled = field.disabled;
+      input.readOnly = this.readOnly;
+      input.placeholder = this.placeholder;
+      input.setAttribute("aria-autocomplete", "list");
       this.#trigger.tabIndex = -1;
-      if (!this.#composing && this.#input.value !== this.#query) this.#input.value = this.#query;
-      this.#trigger.setAttribute("aria-label", fillText(this.#text("showOptions"), label));
+      if (!this.#composing && input.value !== this.#query) input.value = this.#query;
+      this.#trigger.setAttribute("aria-label", fillText(field.text("showOptions"), label));
+      this.#valueText.hidden = !this.multiple || !labels;
     }
-    target.removeAttribute("aria-labelledby");
+    setText(this.#valueText, input ? labels : labels || this.placeholder);
+    // The editor holds only the query, so its description names the selected options.
+    const description = [input && this.multiple ? labels : "", referencedText(this, "aria-describedby")];
     target.setAttribute("aria-label", label);
-    target.setAttribute("aria-description", referencedText(this, "aria-describedby"));
+    target.setAttribute("aria-description", description.filter(Boolean).join(". "));
     target.setAttribute("aria-required", String(this.required));
     target.setAttribute("aria-readonly", String(this.readOnly));
-    this.#content.removeAttribute("aria-labelledby");
-    this.#content.setAttribute("aria-label", fillText(this.#text("options"), label));
-    if (this.#valueText) this.#valueText.textContent = this.#selectedOption?.label ?? this.placeholder;
-    this.#clear.hidden = !this.value && !this.#query;
-    this.#clear.disabled = this.#disabled || this.readOnly;
-    this.#clear.setAttribute("aria-label", fillText(this.#text("clear"), label));
-    const visibleOptions = this.#visibleOptions;
-    const visible = new Set(visibleOptions);
-    const optionId = (value: string) => `${nav.id}-option-${encodeURIComponent(value)}`;
-    const selected = this.value;
-    const highlighted = nav.get().highlighted;
-    this[renderChoiceRows]?.(
-      this.#options.map((option) => ({
-        ...option,
-        id: optionId(option.value),
-        visible: visible.has(option),
-        highlighted: highlighted === option.value,
-        selected: selected === option.value,
-      })),
-    );
-    setText(this.#empty, this.#text("empty"));
-    this.#empty.hidden = visible.size > 0;
-    const active = nav.get().highlighted;
-    if (active && enabledChoice(visibleOptions, active)) target.setAttribute("aria-activedescendant", optionId(active));
-    else target.removeAttribute("aria-activedescendant");
-    if (this.#announcement) {
-      this.#announcement.hidden = !this.#open;
-      const count = this.#open && this.#filtering ? visible.size : 0;
-      // The English default keeps English plural rules, whatever language surrounds the field.
-      const locale = this.#i18n.optionCount ? hostLocale(this) : "en-US";
-      setText(this.#announcement, count ? pluralText(this.#text("optionCount"), count, locale) : "");
-    }
-    if (this.#open && !this.#disabled && !this.readOnly && this.isConnected) {
+    setAttribute(content, "aria-label", fillText(field.text("options"), label));
+    this.#clear.hidden = !labels && !this.#query;
+    this.#clear.disabled = field.blocked();
+    this.#clear.setAttribute("aria-label", fillText(field.text("clear"), label));
+    if (this.#open && this.isConnected) {
       this.#positioner.hidden = false;
       if (!this.#positioner.matches(":popover-open")) this.#positioner.showPopover();
-      this.#internals.states.add("open");
+      field.internals.states.add("open");
     } else {
       this.#hidePopup();
-      this.#internals.states.delete("open");
+      field.internals.states.delete("open");
     }
+    // The English default keeps English plural rules, whatever language surrounds the field.
+    const locale = field.i18n.optionCount ? hostLocale(this) : "en-US";
+    const count = this.#open && this.#filtering ? field.visible().length : 0;
+    field.present(this.#open, count ? pluralText(field.text("optionCount"), count, locale) : "");
   }
 }

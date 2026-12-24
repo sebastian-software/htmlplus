@@ -16,6 +16,7 @@ export * from "./elements/range-slider.js";
 export * from "./elements/rating.js";
 export * from "./elements/select.js";
 export * from "./elements/combobox.js";
+export * from "./elements/listbox.js";
 export * from "./elements/date-picker.js";
 export * from "./elements/date-range-picker.js";
 export * from "./elements/checkbox.js";

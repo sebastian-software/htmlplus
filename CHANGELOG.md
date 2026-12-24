@@ -6,6 +6,11 @@ User-visible changes to html+. No package has been published yet, so everything 
 
 ### Added
 
+- `<hplus-listbox>`, an always visible list with one or several selected options, vertical or horizontal.
+- `multiple` on Select and Combobox. `.values` holds all selected identifiers, and each one submits its own entry.
+- Options as data on Select, Combobox, and Listbox: `.items`, with `.renderItem` for custom content.
+- `virtual` for lists with thousands of options, and `loading`, `hasMore`, and a `loadmore` event for options that arrive in pages. See the [selection guide](docs/SELECTION-CONTROLS.md).
+- `data-description` on the options of Select and Combobox.
 - `hplus-file-upload`: a native file picker and dropzone that submits real `File` entries, with `accept`, count, and size rules, a `filereject` event, and `formatFileSize`. See the [File Upload guide](docs/FILE-UPLOAD.md).
 - `hplus-editable`: text that switches to a native input in place, with save and cancel, `submit-mode`, `activation-mode`, and an `editingchange` event. See [Editable](docs/EVERYDAY-CONTROLS.md#editable).
 - One import per element, such as `htmlplus/iban`, that registers just that element. `htmlplus` registers all of them, and every entry is safe to import during server rendering.
@@ -20,16 +25,18 @@ User-visible changes to html+. No package has been published yet, so everything 
 - [Date Input](docs/DATE-INPUT.md) (`hplus-date-input`), which edits a date in day, month, and year segments in the locale's order. It submits the same ISO value as Date Picker.
 - [Toolbar](docs/INTERACTIONS.md#toolbar-one-tab-stop-for-a-row-of-controls) (`hplus-toolbar`), which makes a row of native and html+ controls one Tab stop with arrow-key navigation.
 - [Atom](docs/EVERYDAY-CONTROLS.md#atom-icon-and-label) (`hplus-atom`), which lines up an icon and a label and leaves no gap when one is missing.
-- An `i18n` property on Date Input, Select, Combobox, and Tags that replaces their built-in English strings. See [forms and validation](docs/FORMS.md#replace-the-english-messages).
+- An `i18n` property on Date Input, Select, Combobox, Listbox, and Tags that replaces their built-in English strings. See [forms and validation](docs/FORMS.md#replace-the-english-messages).
 - Apache License 2.0.
 - `CONTRIBUTING.md`, `SECURITY.md`, and a [forms and validation guide](docs/FORMS.md).
 
 ### Fixed
 
+- In WebKit on Linux, Select lost its value text and arrow after a failed submission.
 - Tabs skip disabled tabs with the arrow keys, Home, and End. Before, focus stopped at a disabled tab, which could leave no tab reachable with the Tab key.
 
 ### Changed
 
+- Moving the highlight in Select and Combobox updates only the two rows involved instead of the whole list.
 - Components are compiled with the published Naos 2.0 packages. Its runtime adds about 1.6 KB gzipped to the smallest entries; see [element sizes](docs/SIZES.md).
 - Tabs, Accordion, Radio Group, and Toggle Group update only the shadow nodes that a change affects.
 - HTML+ now authors its custom elements in Naos TSX. Related controls share compiled templates, including the native text editors and the choice fields.

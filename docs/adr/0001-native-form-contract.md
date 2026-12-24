@@ -4,7 +4,7 @@
 - Created: 2026-10-22
 - Updated: 2026-12-24
 - Lifecycle: living
-- Implementation: twenty-four form controls, eight companion elements, a native Button family, and a live playground
+- Implementation: twenty-five form controls, eight companion elements, a native Button family, and a live playground
 
 ## Context and decision
 
@@ -94,3 +94,5 @@ Native action buttons remain actual `<button>` elements styled by the optional `
 - 2026-12-24: Added File Upload, which owns its `File` entries instead of delegating to its native input, and Editable, where Enter ends the edit rather than submitting the form.
 
 - 2026-12-24: Added Date Input as a form control, and Toolbar and Atom as companions that submit nothing.
+
+- 2026-12-24: Added Listbox to the form controls. The contract is unchanged.

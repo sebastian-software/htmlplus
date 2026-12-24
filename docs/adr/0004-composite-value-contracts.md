@@ -19,7 +19,9 @@ Sliders expose a finite number, clamped/snapped to the declared step grid. Range
 
 Ratings expose a whole score or null for unanswered. Hover is separate preview state and never submitted. A committed score submits one numeric string; Clear returns to unanswered and required validation can reject it. Whole scores with 1–10 items are the first scope. The [numeric choice guide](../NUMERIC-CHOICES.md) owns exact API details.
 
-Select and Combobox use the same label/identifier distinction: an enabled selected identifier contributes one string, and an unanswered selection contributes no entry. Combobox query text remains separate; editing invalidates a prior selection, and exact label text alone does not commit. [The selection guide](../SELECTION-CONTROLS.md) owns the detailed contract.
+Select, Combobox, and Listbox use the same label/identifier distinction: an enabled selected identifier contributes one string, and an unanswered selection contributes no entry. Combobox query text remains separate; editing invalidates a prior selection, and exact label text alone does not commit. [The selection guide](../SELECTION-CONTROLS.md) owns the detailed contract.
+
+With `multiple`, these three submit one entry per selected identifier under the host `name`, in the order of selection, like Toggle Group and Tags. `values` is the array and `value` remains the first identifier as a string, so the type of `value` never depends on an attribute. The `value` attribute accepts a JSON array as the declarative default. JSON never reaches the submitted form.
 
 Date Picker uses one Gregorian `YYYY-MM-DD` string or an unanswered state, separately from localized editor text. Complete out-of-range dates retain their ISO value with range validity errors; invalid drafts have no canonical entry. [ADR-0009](0009-calendar-date-picker.md) records the locale and date-model decisions.
 
@@ -61,3 +63,5 @@ Checkbox preserves independent native checked and indeterminate booleans. Only c
 - 2026-11-30: Updated the interaction boundary for the UI SDK integration in ADR-0005.
 
 - 2026-12-24: Added the `File` entry, rejection, and restoration rules of File Upload, and the live value of Editable.
+
+- 2026-12-24: Added repeated entries and the `values` array for multiple selection in Select, Combobox, and Listbox.

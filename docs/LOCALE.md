@@ -40,7 +40,7 @@ File Upload uses the same inherited language for the file sizes it shows, and ha
 
 The Locale picker on both pages offers `en-US`, `en-GB`, `de-DE`, `fr-FR`, `ja-JP`, and `ar-EG`. It retains the choice within the browser tab's session and applies language to the six relevant component hosts, keeping the page's English copy and document language intact. The Arabic example also supplies RTL direction. Recipe HTML records the selected `lang` and `dir` so copied examples match their previews.
 
-This demonstrates functional formatting, not translated interface labels, validation messages, or application content. Canonical values and other form fields survive switching. Date Input, Select, Combobox, Tags, Editable, File Upload, and Progress accept replacement strings through `i18n`; the other elements and a message-framework adapter remain separate work. [Forms and validation](FORMS.md#replace-the-english-messages) covers both cases.
+This demonstrates functional formatting, not translated interface labels, validation messages, or application content. Canonical values and other form fields survive switching. Date Input, Select, Combobox, Listbox, Tags, Editable, File Upload, and Progress accept replacement strings through `i18n`; the other elements and a message-framework adapter remain separate work. [Forms and validation](FORMS.md#replace-the-english-messages) covers both cases.
 
 Browser checks cover initial/dynamic document language, nearest/explicit overrides, shadow-host inheritance and reconnect, regional week order, localized digits and year views, absent week-info APIs, invalid drafts, silent value preservation, reset, both pages, and narrow layouts. Device and manual assistive-technology verification remain open.
 
