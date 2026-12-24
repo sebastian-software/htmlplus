@@ -8,6 +8,10 @@ import { trackTouched, visiblyInvalid } from "./touched.js";
 import { isEditing } from "./editing.js";
 import { enableImplicitSubmission } from "./implicit-submission.js";
 
+/** Hooks for a field that names more than its editor. Symbols keep them out of the public element API. */
+export const defaultLabel = Symbol("defaultLabel");
+export const presentLabel = Symbol("presentLabel");
+
 /** A shared protected interface for specialized text editors. */
 declare class TextFieldHooks extends NaosField {
   protected readonly internals: ElementInternals;
@@ -18,6 +22,8 @@ declare class TextFieldHooks extends NaosField {
   protected markDirty(): void;
   protected presentValue(value: string): string;
   protected editorLength(length: string): string;
+  protected get [defaultLabel](): string;
+  protected [presentLabel](name: string, description: string): void;
 }
 
 export declare class TextFieldControl extends TextFieldHooks {
@@ -41,7 +47,10 @@ export declare class TextFieldControl extends TextFieldHooks {
   get defaultAutocomplete(): AutoFill;
   normalizeValue(value: string): string;
   validateValue(value: string): FieldValidation;
-  [validateField](internals: ElementInternals): HTMLInputElement;
+  [validateField](internals: ElementInternals): HTMLElement;
+  [presentValidity](internals: ElementInternals): void;
+  [resetField](): void;
+  [restoreField](state: string | File | FormData, mode: "restore" | "autocomplete"): void;
   refresh(): void;
   attributeChangedCallback(name: string): void;
 }
@@ -271,9 +280,16 @@ export function textField(layout: typeof NaosField): typeof TextFieldControl {
       this.#input.value = state;
       this.refresh();
     }
+    /** Name of a field without a label. */
+    protected get [defaultLabel](): string {
+      return "Text field";
+    }
+    protected [presentLabel](name: string, description: string): void {
+      this.#input.setAttribute("aria-label", name);
+      this.#input.setAttribute("aria-description", description);
+    }
     #label(): void {
-      this.#input.setAttribute("aria-label", fieldLabel(this, this.labels, "Text field"));
-      this.#input.setAttribute("aria-description", referencedText(this, "aria-describedby"));
+      this[presentLabel](fieldLabel(this, this.labels, this[defaultLabel]), referencedText(this, "aria-describedby"));
     }
     #onInput = (event: Event): void => {
       this.#dirty = true;

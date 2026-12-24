@@ -70,3 +70,13 @@ export class LabelContext {
     }
   }
 }
+
+/**
+ * Keeps a wrapping label from activating the control again after one of its own parts handled a click.
+ * Firefox does that because only the host, not the button inside it, is visible to the label.
+ */
+export function handleOwnClicks(host: HTMLElement): void {
+  host.addEventListener("click", (event) => {
+    if (event.composedPath()[0] !== host && host.closest("label")) event.preventDefault();
+  });
+}

@@ -14,9 +14,11 @@ Use Intl for date order, separators, numeric digits, calendar names, and regiona
 
 Locale changes are silent configuration changes. Reformat complete values from their canonical meaning, preserve invalid drafts without reinterpreting them, and close open date popups when context changes. HTML direction remains an independent `dir` contract. Calendar names come from Intl; interface messages and application labels remain separate localization inputs.
 
-Both demo pages offer a functional Locale picker, with a tab-session preference and language scoped to the four relevant component hosts. English page copy retains its own language. The Arabic example explicitly supplies RTL direction. Copied recipe markup records the same language and direction. This lets people compare formats without presenting partly translated copy as a translated application.
+Both demo pages offer a functional Locale picker, with a tab-session preference and language scoped to the five relevant component hosts. English page copy retains its own language. The Arabic example explicitly supplies RTL direction. Copied recipe markup records the same language and direction. This lets people compare formats without presenting partly translated copy as a translated application.
 
-Select, Combobox, Tags, and Progress take replacement strings through an `i18n` property. `lang` never selects a translation: html+ ships English only, and mixing a page language with untranslated strings would be unpredictable. The inherited language only picks the plural form of a replaced count message. The helpers in `src/i18n.ts` are shared so that other elements can adopt the same property.
+File Upload follows the same inherited language for displayed file sizes. It has no explicit `locale`, because nothing it parses or submits depends on one.
+
+Select, Combobox, Tags, Editable, File Upload, and Progress take replacement strings through an `i18n` property. `lang` never selects a translation: html+ ships English only, and mixing a page language with untranslated strings would be unpredictable. The inherited language only picks the plural form of a replaced count message. The helpers in `src/i18n.ts` are shared so that other elements can adopt the same property.
 
 ## Consequences and alternatives
 
@@ -46,3 +48,4 @@ Unit checks round-trip localized digits, separators, strict ISO dates, and four-
 - 2026-11-02: Unusable inherited languages now fall through to the next source instead of blocking date controls. Number Input no longer accepts group separators, which were erased on blur or misread as a larger value.
 - 2026-12-24: Added the `i18n` property for built-in strings, starting with Select, Combobox, and Tags.
 - 2026-12-24: Applied both contracts to Progress: its percentage follows the locale context, and `i18n` replaces its two built-in strings.
+- 2026-12-24: File Upload follows the inherited language for file sizes, and it and Editable adopted the `i18n` property.

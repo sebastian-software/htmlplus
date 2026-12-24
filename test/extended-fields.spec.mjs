@@ -3,7 +3,7 @@ import { test, expect } from "playwright/test";
 const data = (page) => page.evaluate(() => [...new FormData(document.querySelector("#demo-form"))]);
 test.beforeEach(async ({ page }) => {
   await page.goto("/demo/");
-  await expect(page.getByText("33 entries", { exact: true })).toBeVisible();
+  await expect(page.getByText("34 entries", { exact: true })).toBeVisible();
 });
 
 test("duration preserves native notation while validating and submitting seconds", async ({ page }) => {
@@ -18,7 +18,7 @@ test("duration preserves native notation while validating and submitting seconds
   expect(await page.locator("hplus-duration").evaluate((field) => field.checkValidity())).toBe(false);
   await input.fill("90m");
   await page.getByRole("button", { name: "Submit demo" }).click();
-  await expect(page.getByRole("status")).toContainText("Captured 33 entries");
+  await expect(page.locator("#submission-status")).toContainText("Captured 34 entries");
 });
 
 test("interval submits two explicit names and validates order, step, and missing boundaries", async ({ page }) => {
@@ -58,7 +58,7 @@ test("segmented choices use native radio keys and submit identifiers exactly onc
   await expect(page.getByText("1 field needs attention", { exact: true })).toBeVisible();
   await page.getByRole("radio", { name: "Economy", exact: true }).check();
   await page.getByRole("button", { name: "Submit demo" }).click();
-  await expect(page.getByRole("status")).toContainText("Captured 33 entries");
+  await expect(page.locator("#submission-status")).toContainText("Captured 34 entries");
 });
 
 test("extended fields reset, disable, restore state, and retain explicit errors", async ({ page }) => {

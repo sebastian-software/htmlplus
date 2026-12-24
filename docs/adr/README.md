@@ -11,7 +11,7 @@ When a decision changes, edit the same record, update its date and change notes,
 | [0001](0001-native-form-contract.md) | accepted | Ordinary HTML forms and native submission ownership, including presentation-only companions |
 | [0002](0002-css-styling-contract.md) | accepted | Semantic --hp- themes, shared surface depth, shadcn adapter, shadow parts, and opt-in native-field styling |
 | [0003](0003-specialized-native-inputs.md) | accepted | Separate canonical submission, preserve native edit history, and format IBAN/OTP presentation |
-| [0004](0004-composite-value-contracts.md) | accepted | Explicit units, boundary names, and selection identifiers |
+| [0004](0004-composite-value-contracts.md) | accepted | Explicit units, boundary names, selection identifiers, and file entries |
 | [0005](0005-headless-interaction-logic.md) | accepted | Naos-authored HTML+ elements and shared Vercel UI SDK interaction primitives |
 | [0006](0006-project-identity.md) | accepted | html+ is the project name and `hplus-` the element prefix; htmlplus.dev is its reserved domain, not live yet |
 | [0007](0007-component-application-boundary.md) | accepted | Reusable component behavior; application-owned data, business decisions, and workflows |
@@ -22,4 +22,4 @@ When a decision changes, edit the same record, update its date and change notes,
 | [0012](0012-package-entry-points.md) | accepted | One registering import per element, unbundled modules for bundlers, and React 19 without wrappers |
 | [0013](0013-platform-first.md) | accepted | Current Baseline as the browser floor, native editors and top-layer CSS positioning for SDK-backed elements |
 
-Acceptance of a design constraint is distinct from implementation completion. Twenty-one form controls, Accordion, Tabs, Collapsible, Progress, Avatar, Native Field, a native Button family with a joined group, a live playground, and a tested static export are implemented; compatibility limits are documented in the project README.
+Acceptance of a design constraint is distinct from implementation completion. Twenty-three form controls, Accordion, Tabs, Collapsible, Progress, Avatar, Native Field, a native Button family with a joined group, a live playground, and a tested static export are implemented; compatibility limits are documented in the project README.

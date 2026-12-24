@@ -4,6 +4,7 @@ import "./icons.js";
 import "../src/index.js";
 import { recipes } from "./recipes.js";
 import type { StylingRecipe } from "./recipes.js";
+import { formEntries } from "./form-data.js";
 
 const links = document.querySelector<HTMLElement>("#recipe-links")!;
 const previews = document.querySelector<HTMLElement>("#recipe-previews")!;
@@ -24,6 +25,12 @@ for (const recipe of recipes) {
   link.dataset.element = recipe.element;
   links.append(link);
 }
+
+/** Markup cannot declare files, so the File Upload previews start with the same two samples. */
+const sampleFiles = [
+  new File(["Agenda and travel notes."], "travel-notes.txt", { type: "text/plain" }),
+  new File([new Uint8Array(184_320)], "floor-plan.pdf", { type: "application/pdf" }),
+];
 
 function markup(recipe: StylingRecipe, variant: string, id: string): string {
   const selector = recipe.selector ?? recipe.element;
@@ -87,20 +94,24 @@ function render(): void {
       form.className = "recipe-form";
       // All markup comes from the static recipes above; user values are never interpolated.
       form.innerHTML = markup(current, index ? current.className : "", `preview-${index}`);
+      const upload = form.querySelector("hplus-file-upload");
       const output = document.createElement("output");
       output.setAttribute("aria-label", `${title} form data`);
       output.setAttribute("aria-live", "off");
       const update = (): void => {
-        output.textContent = JSON.stringify(Array.from(new FormData(form)));
+        output.textContent = JSON.stringify(formEntries(form));
       };
       form.addEventListener("input", update);
       form.addEventListener("change", update);
       form.addEventListener("submit", (event) => {
         event.preventDefault();
-        output.textContent = JSON.stringify(Array.from(new FormData(form, event.submitter)));
+        output.textContent = JSON.stringify(formEntries(form, event.submitter));
       });
       panel.append(heading, form, output);
-      queueMicrotask(update);
+      queueMicrotask(() => {
+        if (upload) upload.files = sampleFiles;
+        update();
+      });
       return panel;
     }),
   );

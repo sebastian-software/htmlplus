@@ -2,9 +2,9 @@
 
 - Status: accepted
 - Created: 2026-10-22
-- Updated: 2026-11-02
+- Updated: 2026-12-24
 - Lifecycle: living
-- Implementation: twenty-one form controls, six companion elements, a native Button family, and a live playground
+- Implementation: twenty-three form controls, six companion elements, a native Button family, and a live playground
 
 ## Context and decision
 
@@ -19,7 +19,7 @@ Use the platform's form mechanisms. Existing native inputs may remain the submis
 - Each field has one clearly defined submission owner and documented serialization. Collections can produce repeated names; compound values need explicit naming.
 - Form association does not implement keyboard interaction, focus, constraints, reset callbacks, or restoration behavior automatically. These remain component responsibilities where the native control does not provide them.
 - Framework convenience bindings may be added later without becoming necessary to submit a form.
-- A native editor in a shadow root has no form owner, so the browser cannot submit implicitly for it. Text editors therefore follow HTML's implicit submission: Enter activates the form's default button, including validation and the submitter value, and does nothing if that button is disabled. A form without a submit button submits only when it has at most one blocking field. This runs after the native `change` and respects `preventDefault`. Enter that already has a control-specific meaning, such as choosing a highlighted Combobox option or committing a tag, does not submit.
+- A native editor in a shadow root has no form owner, so the browser cannot submit implicitly for it. Text editors therefore follow HTML's implicit submission: Enter activates the form's default button, including validation and the submitter value, and does nothing if that button is disabled. A form without a submit button submits only when it has at most one blocking field. This runs after the native `change` and respects `preventDefault`. Enter that already has a control-specific meaning, such as choosing a highlighted Combobox option committing a tag, or saving an Editable, does not submit.
 - Compare implementations with a real HTML form before expanding the catalog. Separate current behavior from intended support claims.
 
 Accordion and Tabs are companion elements rather than submission owners. Their sections stay in light DOM so contained inputs preserve their original form association. Hidden panels retain their values and constraints. Interactive validation reveals the first invalid section; secondary hidden invalid fields suppress only their native validation UI during that attempt, not submission blocking. See the [interaction guide](../INTERACTIONS.md).
@@ -29,6 +29,10 @@ Native Field (`hplus-field`) is also a companion element. It gives a direct nati
 Select and Combobox submit only enabled selected identifiers. Query edits invalidate selection, and query-only text does not become a form value. Their form and popup contracts are recorded in [ADR-0008](0008-selection-popups.md).
 
 Date Picker submits one Gregorian ISO date independently of its localized native editor. Invalid drafts remain visible and do not submit a stale date; constraints and popup behavior follow [ADR-0009](0009-calendar-date-picker.md).
+
+File Upload is a form-associated host that contributes its files itself. The native file input in its shadow root only opens the picker and never owns the submission, because a dropped or individually removed file would otherwise need its read-only file list to be rebuilt. [ADR-0004](0004-composite-value-contracts.md) defines the entries and the rejection rules. Its picker button is the keyboard path; the dropzone is a pointer convenience, not a button around other buttons.
+
+Editable belongs to the text fields and keeps one native editor. Its preview is a real button, and native validation points at whichever of the two is visible.
 
 Date Range Picker adds two explicit ISO boundaries and visible partial state, with complete-range validation under [ADR-0010](0010-calendar-date-ranges.md).
 
@@ -84,3 +88,5 @@ Native action buttons remain actual `<button>` elements styled by the optional `
 - 2026-11-02: Aligned shared control behavior with native fields: invalid presentation waits for `data-touched`, assignment coerces like native text fields, properties set before upgrade are replayed, host `change` is composed, and format errors use specific validity states rather than `customError`.
 
 - 2026-11-02: Moved the shared form-behavior checklist here from the project plan when the plan was reduced to next steps, and replaced two generic change notes with ones specific to this decision.
+
+- 2026-12-24: Added File Upload, which owns its `File` entries instead of delegating to its native input, and Editable, where Enter ends the edit rather than submitting the form.

@@ -3,7 +3,7 @@
  * host so nested .dark scopes and local shadcn tokens are evaluated locally.
  * No palette, font, layout, or public --hp-* declarations are introduced.
  */
-:where(.hp-shadcn, .hp-shadcn :is(hplus-switch, hplus-iban, hplus-bic, hplus-otp, hplus-duration, hplus-interval, hplus-tags, hplus-segmented, hplus-toggle, hplus-accordion, hplus-collapsible, hplus-progress, hplus-avatar, hplus-tabs, hplus-slider, hplus-range-slider, hplus-rating, hplus-select, hplus-combobox, hplus-date-picker, hplus-date-range-picker, hplus-checkbox, hplus-radio-group, hplus-toggle-group, hplus-number-input, hplus-password-input, hplus-field, hplus-field > :is(input, textarea, select), .hp-button)) {
+:where(.hp-shadcn, .hp-shadcn :is(hplus-switch, hplus-iban, hplus-bic, hplus-otp, hplus-duration, hplus-interval, hplus-tags, hplus-segmented, hplus-toggle, hplus-accordion, hplus-collapsible, hplus-progress, hplus-avatar, hplus-tabs, hplus-slider, hplus-range-slider, hplus-rating, hplus-select, hplus-combobox, hplus-date-picker, hplus-date-range-picker, hplus-checkbox, hplus-radio-group, hplus-toggle-group, hplus-number-input, hplus-password-input, hplus-editable, hplus-file-upload, hplus-field, hplus-field > :is(input, textarea, select), .hp-button)) {
   --_hp-shadcn-background: var(--background);
   --_hp-shadcn-foreground: var(--foreground);
   --_hp-shadcn-card: var(--card);

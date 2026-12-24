@@ -26,3 +26,5 @@ export * from "./elements/password-input.js";
 export * from "./elements/collapsible.js";
 export * from "./elements/progress.js";
 export * from "./elements/avatar.js";
+export * from "./elements/editable.js";
+export * from "./elements/file-upload.js";

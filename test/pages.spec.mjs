@@ -7,7 +7,7 @@ test("the exported Pages artifact works under a repository subpath", async ({ pa
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(`${site}demo/`);
   await expect(page.getByText("All fields valid", { exact: true })).toBeVisible();
-  await expect(page.getByText("33 entries", { exact: true })).toBeVisible();
+  await expect(page.getByText("34 entries", { exact: true })).toBeVisible();
   expect(await page.locator("hplus-interval").evaluate((control) => control.value)).toEqual([200, 800]);
   expect(await page.locator(".inspector").evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe(
     "rgba(0, 0, 0, 0)",
@@ -54,12 +54,12 @@ test("the project site explains the project and shows real FormData", async ({ p
   await expect(rows.first()).toContainText("DE89370400440532013000");
   await page.getByRole("link", { name: "Open the playground" }).click();
   await expect(page).toHaveURL(`${site}demo/`);
-  await expect(page.getByText("33 entries", { exact: true })).toBeVisible();
+  await expect(page.getByText("34 entries", { exact: true })).toBeVisible();
   await page.goBack();
   const links = await page
     .locator(".catalog-groups a")
     .evaluateAll((items) => items.map((item) => item.getAttribute("href")));
-  expect(links).toHaveLength(27);
+  expect(links).toHaveLength(29);
   expect(errors).toEqual([]);
   expect(external).toEqual([]);
 });
