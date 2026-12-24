@@ -3,7 +3,7 @@ import { test, expect } from "playwright/test";
 const data = (page) => page.locator("#demo-form").evaluate((form) => [...new FormData(form)]);
 test.beforeEach(async ({ page }) => {
   await page.goto("/demo/");
-  await expect(page.getByText("33 entries", { exact: true })).toBeVisible();
+  await expect(page.getByText("34 entries", { exact: true })).toBeVisible();
 });
 
 test("toggle uses a native pressed button and submits one value with one user event pair", async ({ page }) => {
@@ -21,7 +21,7 @@ test("toggle uses a native pressed button and submits one value with one user ev
     ["input", true],
     ["change", true],
   ]);
-  await expect(page.getByRole("status")).toHaveText("Sample values stay in this browser.");
+  await expect(page.locator("#submission-status")).toHaveText("Sample values stay in this browser.");
   await button.press("Space");
   await expect(button).toHaveAttribute("aria-pressed", "false");
   await button.press("Enter");

@@ -128,6 +128,15 @@ const elements = {
     summary: "Native password editing and a visibility button.",
     guide: "EVERYDAY-CONTROLS.md",
   },
+  "hplus-editable": {
+    summary: "Text that switches to a native input in place, with save and cancel.",
+    guide: "EVERYDAY-CONTROLS.md#editable",
+  },
+  "hplus-file-upload": {
+    summary: "File picker and dropzone that submits real File entries.",
+    guide: "FILE-UPLOAD.md",
+    files: true,
+  },
 };
 
 const server = spawn(process.execPath, ["scripts/serve.mjs", "--port", String(port)], { cwd: root, stdio: "ignore" });
@@ -167,13 +176,23 @@ try {
       "formStateRestoreCallback",
     ]);
     const result = {};
-    for (const [tag, { markup, attributes, open }] of Object.entries(elements)) {
+    for (const [tag, { markup, attributes, open, files }] of Object.entries(elements)) {
       const holder = document.createElement("form");
       holder.innerHTML = `<${tag} name="field" ${attributes ?? ""}>${markup ?? ""}</${tag}>`;
       document.body.append(holder);
       const element = holder.firstElementChild,
         definition = customElements.get(tag);
       await new Promise((resolve) => setTimeout(resolve, 20));
+      if (files) {
+        // Items render per file, and a rejected drop shows its message.
+        element.files = [new File(["a"], "a.txt")];
+        const data = new DataTransfer();
+        data.items.add(new File(["b"], "b.txt"));
+        data.items.add(new File(["c"], "c.txt"));
+        element.shadowRoot
+          .querySelector("[part=dropzone]")
+          .dispatchEvent(new DragEvent("drop", { dataTransfer: data, bubbles: true }));
+      }
       if (open) {
         element.showPicker();
         await new Promise((resolve) => setTimeout(resolve, 50));

@@ -273,3 +273,23 @@ Native password editing and a visibility button. [Guide](EVERYDAY-CONTROLS.md) |
 - **Properties:** `defaultAutocomplete`, `defaultDisplayValue`, `defaultInputMode`, `defaultPattern`, `defaultValue`, `dirty`, `disabled`, `displayValue`, `form`, `input`, `labels`, `name`, `readOnly`, `required`, `restorationState`, `upgradedProperties`, `validationMessage`, `validity`, `value`, `visible`, `willValidate`
 - **Methods:** `checkValidity`, `editorLength`, `focus`, `markDirty`, `normalizeValue`, `presentValue`, `refresh`, `reportValidity`, `setCustomValidity`, `validateValue`
 - **Parts:** `control`, `indicator`, `input`, `visibility-trigger`
+
+## `hplus-editable`
+
+Text that switches to a native input in place, with save and cancel. [Guide](EVERYDAY-CONTROLS.md#editable) | [Styling recipe](https://sebastian-software.github.io/htmlplus/demo/styling.html#hplus-editable)
+
+- **Submits through its host:** yes
+- **Attributes:** `activation-mode`, `aria-describedby`, `aria-label`, `aria-labelledby`, `autocomplete`, `disabled`, `inputmode`, `maxlength`, `minlength`, `name`, `pattern`, `placeholder`, `readonly`, `required`, `submit-mode`, `value`
+- **Properties:** `activationMode`, `defaultAutocomplete`, `defaultDisplayValue`, `defaultInputMode`, `defaultPattern`, `defaultValue`, `dirty`, `disabled`, `displayValue`, `editing`, `form`, `i18n`, `input`, `labels`, `maxLength`, `name`, `placeholder`, `readOnly`, `required`, `restorationState`, `submitMode`, `upgradedProperties`, `validationMessage`, `validity`, `value`, `willValidate`
+- **Methods:** `cancel`, `checkValidity`, `commit`, `edit`, `editorLength`, `focus`, `markDirty`, `normalizeValue`, `presentValue`, `refresh`, `reportValidity`, `setCustomValidity`, `validateValue`
+- **Parts:** `actions`, `cancel-button`, `control`, `edit-icon`, `input`, `preview`, `preview-text`, `save-button`
+
+## `hplus-file-upload`
+
+File picker and dropzone that submits real File entries. [Guide](FILE-UPLOAD.md) | [Styling recipe](https://sebastian-software.github.io/htmlplus/demo/styling.html#hplus-file-upload)
+
+- **Submits through its host:** yes
+- **Attributes:** `accept`, `aria-describedby`, `aria-label`, `aria-labelledby`, `disabled`, `max-file-size`, `max-files`, `min-file-size`, `multiple`, `name`, `required`
+- **Properties:** `accept`, `disabled`, `files`, `form`, `i18n`, `labels`, `maxFileSize`, `maxFiles`, `minFileSize`, `multiple`, `name`, `required`, `validationMessage`, `validity`, `willValidate`
+- **Methods:** `checkValidity`, `clear`, `focus`, `removeFile`, `reportValidity`, `setCustomValidity`, `showPicker`
+- **Parts:** `clear-button`, `dropzone`, `input`, `item`, `item-name`, `item-size`, `label`, `list`, `message`, `rejection`, `remove-button`, `remove-icon`, `root`, `status`, `trigger`

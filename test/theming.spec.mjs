@@ -16,6 +16,8 @@ const markup = `<!doctype html><html lang="en"><head><script type="module" src="
 <hplus-toggle-group name="toggles" value='["a"]' aria-label="Toggles"><option value="a">A</option></hplus-toggle-group>
 <hplus-number-input name="number" value="2" aria-label="Number"></hplus-number-input>
 <hplus-password-input name="password" value="demo" aria-label="Password"></hplus-password-input>
+<hplus-editable name="title" value="Draft" aria-label="Title"></hplus-editable>
+<hplus-file-upload name="files" aria-label="Files"></hplus-file-upload>
 <hplus-tabs aria-label="Profile"><section data-value="a" data-label="Profile"><input name="display_name" value="Ada" aria-label="Name"></section></hplus-tabs>
 <hplus-accordion><section data-value="a" data-label="Details"><input name="note" value="Hello" aria-label="Note"></section></hplus-accordion>
 <hplus-collapsible label="Details" open><p>Content</p></hplus-collapsible>
@@ -57,6 +59,8 @@ test("public theme tokens inherit through every shadow root and allow nested and
     "toggle-group",
     "number-input",
     "password-input",
+    "editable",
+    "file-upload",
   ]) {
     await expect(page.locator(`#scope > hplus-${tag}`)).toHaveCSS("color", "rgb(18, 52, 86)");
   }

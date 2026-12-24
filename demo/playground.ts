@@ -3,6 +3,7 @@ import "./locale.js";
 import "./icons.js";
 import "../src/index.js";
 import type { HPlusTextField } from "../src/text-fields.js";
+import { entryText, formEntries, type Entry, type FileEntry } from "./form-data.js";
 
 const form = document.querySelector<HTMLFormElement>("#demo-form")!;
 const fields = document.querySelector<HTMLFieldSetElement>("#demo-fields")!;
@@ -34,12 +35,9 @@ syncSelection();
 let lastEvent = "Ready to edit";
 let scheduled = false;
 
-function entries(): [string, string][] {
-  return Array.from(new FormData(form), ([name, value]) => [name, typeof value === "string" ? value : value.name]);
-}
-
-function grouped(data: [string, string][]): Record<string, string | string[]> {
-  const result: Record<string, string | string[]> = Object.create(null) as Record<string, string | string[]>;
+type Grouped = Record<string, string | FileEntry | (string | FileEntry)[]>;
+function grouped(data: Entry[]): Grouped {
+  const result: Grouped = Object.create(null) as Grouped;
   for (const [name, value] of data) {
     const previous = result[name];
     if (previous === undefined) result[name] = value;
@@ -68,14 +66,14 @@ function renderJson(target: HTMLElement, value: unknown): void {
 }
 
 function render(): void {
-  const data = entries();
+  const data = formEntries(form);
   body.replaceChildren(
     ...data.map(([name, value]) => {
       const row = document.createElement("tr");
       const key = document.createElement("td");
       const content = document.createElement("td");
       key.textContent = name;
-      content.textContent = value;
+      content.textContent = entryText(value);
       row.append(key, content);
       return row;
     }),
@@ -171,7 +169,7 @@ form.addEventListener("reset", (event) =>
 );
 form.addEventListener("submit", (event) => {
   event.preventDefault();
-  const data = entries();
+  const data = formEntries(form);
   renderJson(document.querySelector<HTMLElement>("#submitted-output")!, grouped(data));
   document.querySelector<HTMLElement>("#last-submission")!.hidden = false;
   lastEvent = "Submit captured";
@@ -196,6 +194,8 @@ document.querySelector("#load-example")!.addEventListener("click", () => {
   document.querySelector("hplus-date-picker")!.value = "2026-10-28";
   document.querySelector("hplus-date-range-picker")!.value = ["2026-10-28", "2026-11-03"];
   tags.value = ["html", "web-components"];
+  document.querySelector("hplus-editable")!.value = "Quarterly report";
+  document.querySelector("hplus-file-upload")!.clear();
   updates.checked = true;
   document.querySelector("hplus-toggle")!.pressed = false;
   document.querySelector("hplus-tabs")!.value = "profile";
@@ -247,6 +247,8 @@ await Promise.all(
     "hplus-combobox",
     "hplus-date-picker",
     "hplus-date-range-picker",
+    "hplus-editable",
+    "hplus-file-upload",
   ].map((name) => customElements.whenDefined(name)),
 );
 render();

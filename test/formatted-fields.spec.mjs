@@ -2,7 +2,7 @@ import { test, expect } from "playwright/test";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/demo/");
-  await expect(page.locator("#entry-count")).toHaveText("33 entries");
+  await expect(page.locator("#entry-count")).toHaveText("34 entries");
 });
 const entry = (page, name) => page.locator("#demo-form").evaluate((form, name) => new FormData(form).get(name), name);
 
@@ -78,7 +78,7 @@ test("OTP has one native editor, six aligned visual slots, native arrows, range 
   await input.press("ControlOrMeta+Z");
   expect(await input.inputValue()).not.toBe("001234");
   await expect(input).toBeFocused();
-  await expect(page.getByRole("status")).not.toContainText("Captured");
+  await expect(page.locator("#submission-status")).not.toContainText("Captured");
 });
 
 test("formatted paste retains zeros and native undo without duplicate value events", async ({ page }) => {

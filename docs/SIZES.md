@@ -12,14 +12,16 @@ The last column is the share of minified bytes from files in this repository. Th
 | `hplus-switch` | 16.7 KB | 6.2 KB | 100% |
 | `hplus-progress` | 16.5 KB | 6.3 KB | 100% |
 | `hplus-segmented` | 18.1 KB | 6.7 KB | 100% |
-| `hplus-bic` | 19.6 KB | 7.3 KB | 100% |
-| `hplus-duration` | 20.2 KB | 7.5 KB | 100% |
+| `hplus-bic` | 19.7 KB | 7.3 KB | 100% |
+| `hplus-duration` | 20.3 KB | 7.6 KB | 100% |
 | `hplus-interval` | 20.3 KB | 7.7 KB | 100% |
-| `hplus-iban` | 24.6 KB | 8.8 KB | 100% |
-| `hplus-otp` | 28.6 KB | 9.8 KB | 100% |
+| `hplus-iban` | 24.7 KB | 8.8 KB | 100% |
+| `hplus-editable` | 27.5 KB | 9.4 KB | 100% |
+| `hplus-otp` | 28.7 KB | 9.8 KB | 100% |
 | `hplus-tags` | 30.1 KB | 10.9 KB | 100% |
+| `hplus-file-upload` | 30.1 KB | 10.9 KB | 100% |
 | `hplus-toggle` | 32.9 KB | 12.6 KB | 53% |
-| `hplus-password-input` | 40.8 KB | 14.7 KB | 57% |
+| `hplus-password-input` | 40.9 KB | 14.7 KB | 57% |
 | `hplus-checkbox` | 44.7 KB | 16.4 KB | 45% |
 | `hplus-accordion` | 46.3 KB | 17.9 KB | 35% |
 | `hplus-tabs` | 55.4 KB | 20.8 KB | 31% |
@@ -30,7 +32,7 @@ The last column is the share of minified bytes from files in this repository. Th
 | `hplus-radio-group` | 65.0 KB | 23.6 KB | 40% |
 | `hplus-select` | 67.2 KB | 24.4 KB | 64% |
 | `hplus-combobox` | 67.3 KB | 24.4 KB | 64% |
-| `hplus-number-input` | 73.6 KB | 25.7 KB | 38% |
+| `hplus-number-input` | 73.7 KB | 25.8 KB | 38% |
 | `hplus-date-picker` | 100.6 KB | 36.0 KB | 42% |
 | `hplus-date-range-picker` | 102.5 KB | 36.7 KB | 43% |
-| All elements | 392.2 KB | 117.0 KB | 57% |
+| All elements | 417.1 KB | 122.8 KB | 59% |

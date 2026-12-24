@@ -689,6 +689,81 @@ hplus-tags.tags-outlined::part(remove-icon) {
 }`,
   },
   {
+    element: "hplus-editable",
+    title: "Editable",
+    label: "Document title",
+    variant: "Heading",
+    className: "editable-heading",
+    description:
+      "Text that turns into a native input in place. Enter or leaving the field saves, Escape restores the previous text. :state(editing) follows the mode.",
+    markup: '<hplus-editable name="title" value="Quarterly report" maxlength="60" required></hplus-editable>',
+    parts: ["control", "preview", "preview-text", "edit-icon", "input", "actions", "save-button", "cancel-button"],
+    css: `hplus-editable.editable-heading {
+  --hp-font-size: 1.25rem;
+  --hp-line-height: 1.75rem;
+  --hp-control-height: 3rem;
+}
+hplus-editable.editable-heading::part(preview) {
+  padding-inline: 0;
+  font-weight: 600;
+}
+hplus-editable.editable-heading::part(input) {
+  padding-inline: 0;
+  border-width: 0 0 2px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-weight: 600;
+}`,
+  },
+  {
+    element: "hplus-file-upload",
+    title: "File Upload",
+    label: "Attachments",
+    variant: "Compact row",
+    className: "files-compact",
+    description:
+      "Choose files with the native picker or drop them. Each file is a real File entry in FormData. :state(dragging) styles a drop in progress. The two sample files are added by this page.",
+    markup:
+      '<hplus-file-upload name="attachments" multiple accept=".pdf,.txt,image/*" max-files="3" max-file-size="2000000"></hplus-file-upload>',
+    parts: [
+      "root",
+      "label",
+      "dropzone",
+      "input",
+      "message",
+      "trigger",
+      "list",
+      "item",
+      "item-name",
+      "item-size",
+      "remove-button",
+      "remove-icon",
+      "clear-button",
+      "status",
+      "rejection",
+    ],
+    css: `hplus-file-upload.files-compact::part(dropzone) {
+  justify-content: space-between;
+  min-height: 0;
+  padding: .5rem .5rem .5rem .75rem;
+  border-style: solid;
+  background: var(--hp-muted, #f5f5f5);
+  box-shadow: none;
+}
+hplus-file-upload.files-compact:state(dragging)::part(dropzone) {
+  outline: 2px dashed var(--hp-ring, #737373);
+  outline-offset: 2px;
+}
+hplus-file-upload.files-compact::part(message) {
+  color: inherit;
+}
+hplus-file-upload.files-compact::part(item) {
+  border-width: 0 0 1px;
+  border-radius: 0;
+}`,
+  },
+  {
     element: "hplus-switch",
     title: "Switch",
     label: "Product updates",

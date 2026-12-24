@@ -3692,6 +3692,426 @@
               "name": "visibility-trigger"
             }
           ]
+        },
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "HplusEditable",
+          "tagName": "hplus-editable",
+          "summary": "Text that switches to a native input in place, with save and cancel.",
+          "attributes": [
+            {
+              "name": "activation-mode"
+            },
+            {
+              "name": "aria-describedby"
+            },
+            {
+              "name": "aria-label"
+            },
+            {
+              "name": "aria-labelledby"
+            },
+            {
+              "name": "autocomplete"
+            },
+            {
+              "name": "disabled"
+            },
+            {
+              "name": "inputmode"
+            },
+            {
+              "name": "maxlength"
+            },
+            {
+              "name": "minlength"
+            },
+            {
+              "name": "name"
+            },
+            {
+              "name": "pattern"
+            },
+            {
+              "name": "placeholder"
+            },
+            {
+              "name": "readonly"
+            },
+            {
+              "name": "required"
+            },
+            {
+              "name": "submit-mode"
+            },
+            {
+              "name": "value"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "activationMode"
+            },
+            {
+              "kind": "field",
+              "name": "defaultAutocomplete"
+            },
+            {
+              "kind": "field",
+              "name": "defaultDisplayValue"
+            },
+            {
+              "kind": "field",
+              "name": "defaultInputMode"
+            },
+            {
+              "kind": "field",
+              "name": "defaultPattern"
+            },
+            {
+              "kind": "field",
+              "name": "defaultValue"
+            },
+            {
+              "kind": "field",
+              "name": "dirty"
+            },
+            {
+              "kind": "field",
+              "name": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "displayValue"
+            },
+            {
+              "kind": "field",
+              "name": "editing"
+            },
+            {
+              "kind": "field",
+              "name": "form"
+            },
+            {
+              "kind": "field",
+              "name": "i18n"
+            },
+            {
+              "kind": "field",
+              "name": "input"
+            },
+            {
+              "kind": "field",
+              "name": "labels"
+            },
+            {
+              "kind": "field",
+              "name": "maxLength"
+            },
+            {
+              "kind": "field",
+              "name": "name"
+            },
+            {
+              "kind": "field",
+              "name": "placeholder"
+            },
+            {
+              "kind": "field",
+              "name": "readOnly"
+            },
+            {
+              "kind": "field",
+              "name": "required"
+            },
+            {
+              "kind": "field",
+              "name": "restorationState"
+            },
+            {
+              "kind": "field",
+              "name": "submitMode"
+            },
+            {
+              "kind": "field",
+              "name": "upgradedProperties"
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage"
+            },
+            {
+              "kind": "field",
+              "name": "validity"
+            },
+            {
+              "kind": "field",
+              "name": "value"
+            },
+            {
+              "kind": "field",
+              "name": "willValidate"
+            },
+            {
+              "kind": "method",
+              "name": "cancel"
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity"
+            },
+            {
+              "kind": "method",
+              "name": "commit"
+            },
+            {
+              "kind": "method",
+              "name": "edit"
+            },
+            {
+              "kind": "method",
+              "name": "editorLength"
+            },
+            {
+              "kind": "method",
+              "name": "focus"
+            },
+            {
+              "kind": "method",
+              "name": "markDirty"
+            },
+            {
+              "kind": "method",
+              "name": "normalizeValue"
+            },
+            {
+              "kind": "method",
+              "name": "presentValue"
+            },
+            {
+              "kind": "method",
+              "name": "refresh"
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity"
+            },
+            {
+              "kind": "method",
+              "name": "setCustomValidity"
+            },
+            {
+              "kind": "method",
+              "name": "validateValue"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "actions"
+            },
+            {
+              "name": "cancel-button"
+            },
+            {
+              "name": "control"
+            },
+            {
+              "name": "edit-icon"
+            },
+            {
+              "name": "input"
+            },
+            {
+              "name": "preview"
+            },
+            {
+              "name": "preview-text"
+            },
+            {
+              "name": "save-button"
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "HplusFileUpload",
+          "tagName": "hplus-file-upload",
+          "summary": "File picker and dropzone that submits real File entries.",
+          "attributes": [
+            {
+              "name": "accept"
+            },
+            {
+              "name": "aria-describedby"
+            },
+            {
+              "name": "aria-label"
+            },
+            {
+              "name": "aria-labelledby"
+            },
+            {
+              "name": "disabled"
+            },
+            {
+              "name": "max-file-size"
+            },
+            {
+              "name": "max-files"
+            },
+            {
+              "name": "min-file-size"
+            },
+            {
+              "name": "multiple"
+            },
+            {
+              "name": "name"
+            },
+            {
+              "name": "required"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "accept"
+            },
+            {
+              "kind": "field",
+              "name": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "files"
+            },
+            {
+              "kind": "field",
+              "name": "form"
+            },
+            {
+              "kind": "field",
+              "name": "i18n"
+            },
+            {
+              "kind": "field",
+              "name": "labels"
+            },
+            {
+              "kind": "field",
+              "name": "maxFileSize"
+            },
+            {
+              "kind": "field",
+              "name": "maxFiles"
+            },
+            {
+              "kind": "field",
+              "name": "minFileSize"
+            },
+            {
+              "kind": "field",
+              "name": "multiple"
+            },
+            {
+              "kind": "field",
+              "name": "name"
+            },
+            {
+              "kind": "field",
+              "name": "required"
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage"
+            },
+            {
+              "kind": "field",
+              "name": "validity"
+            },
+            {
+              "kind": "field",
+              "name": "willValidate"
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity"
+            },
+            {
+              "kind": "method",
+              "name": "clear"
+            },
+            {
+              "kind": "method",
+              "name": "focus"
+            },
+            {
+              "kind": "method",
+              "name": "removeFile"
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity"
+            },
+            {
+              "kind": "method",
+              "name": "setCustomValidity"
+            },
+            {
+              "kind": "method",
+              "name": "showPicker"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "clear-button"
+            },
+            {
+              "name": "dropzone"
+            },
+            {
+              "name": "input"
+            },
+            {
+              "name": "item"
+            },
+            {
+              "name": "item-name"
+            },
+            {
+              "name": "item-size"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "list"
+            },
+            {
+              "name": "message"
+            },
+            {
+              "name": "rejection"
+            },
+            {
+              "name": "remove-button"
+            },
+            {
+              "name": "remove-icon"
+            },
+            {
+              "name": "root"
+            },
+            {
+              "name": "status"
+            },
+            {
+              "name": "trigger"
+            }
+          ]
         }
       ],
       "exports": [
@@ -3908,6 +4328,22 @@
           "name": "hplus-password-input",
           "declaration": {
             "name": "HplusPasswordInput",
+            "module": "lib/index.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "hplus-editable",
+          "declaration": {
+            "name": "HplusEditable",
+            "module": "lib/index.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "hplus-file-upload",
+          "declaration": {
+            "name": "HplusFileUpload",
             "module": "lib/index.js"
           }
         }

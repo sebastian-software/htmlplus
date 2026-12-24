@@ -1,5 +1,5 @@
 const picker = document.querySelector<HTMLSelectElement>("#locale")!;
-const localized = "hplus-date-picker, hplus-date-range-picker, hplus-number-input, hplus-progress";
+const localized = "hplus-date-picker, hplus-date-range-picker, hplus-number-input, hplus-file-upload, hplus-progress";
 const key = "htmlplus-demo-locale";
 try {
   const saved = sessionStorage.getItem(key);

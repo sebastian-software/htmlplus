@@ -322,13 +322,13 @@ test("range recipes and live playground expose two ISO entries in Light/Dark wit
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: test.info().outputPath("date-range-dark-blue-mobile.png"), fullPage: true });
   await page.goto("/demo/#date-range-example");
-  await expect(page.getByText("33 entries", { exact: true })).toBeVisible();
+  await expect(page.getByText("34 entries", { exact: true })).toBeVisible();
   await page.locator("#date-range-field [part~=end-input]").fill("11/");
-  await expect(page.getByText("32 entries", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Load example", exact: true }).click();
   await expect(page.getByText("33 entries", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Load example", exact: true }).click();
+  await expect(page.getByText("34 entries", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Submit demo", exact: true }).click();
-  await expect(page.locator("#submission-status")).toContainText("Captured 33 entries");
+  await expect(page.locator("#submission-status")).toContainText("Captured 34 entries");
 });
 
 test("date-only ranges cross DST without shifting boundaries in opposite time zones", async ({ browser }) => {
