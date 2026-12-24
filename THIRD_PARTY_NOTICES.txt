@@ -1,6 +1,6 @@
 Third-party notices for html+ browser modules
 
-@naos-ui/runtime 1.1.0 (shared Naos runtime for compiled HTML+ elements)
+@naos-ui/runtime 2.0.0 (shared Naos runtime for compiled HTML+ elements)
 @ui-sdk/core 0.1.0-beta.14 (Vercel UI SDK):
 
 

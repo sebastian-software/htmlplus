@@ -9,11 +9,20 @@ import {
   resetTags,
   tagEntries,
   tagField,
+  tagsText,
   validateTags,
+  type TagsI18n,
 } from "./tags-behavior.js";
 import { tagsStyle } from "./tags-style.js";
+import { fillText, i18nText } from "./i18n.js";
 
-export const options = { define: false, delegatesFocus: true, styles: [tagsStyle] };
+// Form lookups, page CSS, and frameworks read these attributes. HPlusTags reflects `readonly` itself.
+export const options = {
+  define: false,
+  delegatesFocus: true,
+  reflect: ["name", "disabled", "required"],
+  styles: [tagsStyle],
+};
 
 type TagsProps = {
   value?: readonly string[];
@@ -21,9 +30,17 @@ type TagsProps = {
   disabled?: boolean;
   required?: boolean;
   readOnly?: boolean;
+  i18n?: TagsI18n;
 };
 
-export function Tags({ value = [], name = "", disabled = false, required = false, readOnly = false }: TagsProps = {}) {
+export function Tags({
+  value = [],
+  name = "",
+  disabled = false,
+  required = false,
+  readOnly = false,
+  i18n = {},
+}: TagsProps = {}) {
   const form = formControl({
     value: () => tagEntries(name, value),
     state: () => JSON.stringify(value),
@@ -54,7 +71,7 @@ export function Tags({ value = [], name = "", disabled = false, required = false
                 type="button"
                 part="remove-button"
                 data-index={index}
-                aria-label={`Remove ${tag}`}
+                aria-label={fillText(i18nText(tagsText, i18n, "remove"), tag)}
                 disabled={disabled || readOnly}
                 onClick={() => {
                   removeTag(tagField(host().element), tag);

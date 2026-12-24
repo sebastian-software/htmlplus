@@ -90,9 +90,31 @@ Clearing a custom error doesn't clear format errors. They come back as soon as t
 
 ## Replace the English messages
 
-Built-in messages are hardcoded US English, and no attribute or property replaces them. Interval is the exception for its native-input errors, which carry the browser's own message; its ordering message is still English.
+Built-in messages are US English. Interval is the exception for its native-input errors, which carry the browser's own message; its ordering message is still English.
 
-To translate, read the flags and supply your own text through `setCustomValidity`. Because a custom error hides the other flags, clear it before reading them:
+Select, Combobox, and Tags accept replacements through their `i18n` property, for validation messages and interface labels alike:
+
+```js
+document.querySelector("hplus-select").i18n = {
+  required: "Bitte eine Option wählen.",
+  empty: "Keine Treffer.",
+  clear: "{label} leeren",
+};
+document.querySelector("hplus-tags").i18n = {
+  required: "Mindestens ein Thema angeben.",
+  remove: "{tag} entfernen",
+};
+```
+
+| Element | Keys |
+| --- | --- |
+| `hplus-select`, `hplus-combobox` | `label`, `placeholder`, `required`, `empty`, `clear` (`{label}`), `options` (`{label}`) |
+| `hplus-combobox` only | `showOptions` (`{label}`), `optionCount` (`{count}`) |
+| `hplus-tags` | `label`, `placeholder`, `required`, `remove` (`{tag}`) |
+
+Each string fills in the placeholder shown beside its key. `optionCount` takes one string per plural category, such as `{ one: "{count} Treffer", other: "{count} Treffer" }`, chosen by the element's inherited `lang`. Omitted, `null`, and empty entries stay English. A `placeholder` attribute, a label, and `aria-label` take precedence. Assign a new object to change strings later; mutating the assigned one has no effect. TypeScript types are exported as `ChoiceI18n` and `TagsI18n`.
+
+For the other elements, read the flags and supply your own text through `setCustomValidity`. Because a custom error hides the other flags, clear it before reading them:
 
 ```js
 const messages = {
@@ -110,7 +132,7 @@ function localize(field) {
 
 `translate` stands for your own message lookup. Run `localize` on load and on each `input`. Programmatic changes emit no user events, so also run it after assigning a value, after changing a constraint, and after a form reset. A reset listener needs a task delay, because the `reset` event fires before controls restore their defaults.
 
-Invalid configuration can't be replaced this way, but it signals a markup problem to fix rather than a message for the person filling in the form. Interface labels, such as Clear, are also English; [locale formatting](LOCALE.md) describes what is and isn't localized.
+Invalid configuration can't be replaced this way, but it signals a markup problem to fix rather than a message for the person filling in the form. Their interface labels, such as Clear, are also English; [locale formatting](LOCALE.md) describes what is and isn't localized.
 
 ## Use with a framework
 

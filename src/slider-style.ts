@@ -1,5 +1,5 @@
-import { hostStyles, numericAccent } from "./styles.js";
-import { theme, radius, surfaceShadow } from "./theme.js";
+import { hostStyles } from "./styles.js";
+import { numericAccent, theme, radius, surfaceShadow } from "./theme.js";
 
 export const sliderStyle = `
   ${hostStyles}
@@ -8,8 +8,8 @@ export const sliderStyle = `
   [part=value-text] { justify-self: end; color: ${theme("muted-foreground")}; font-size: .75rem; font-variant-numeric: tabular-nums; }
   [part=control] { position:relative; height: var(--hp-control-height, 2.5rem); min-width: 0; }
   [part=track] { width: 100%; height: .375rem; top: calc(50% - .1875rem); border-radius: ${radius("sm")}; background: ${theme("muted")}; box-shadow: ${surfaceShadow("inset")}; }
-  [part=range] { height: 100%; border-radius: inherit; background: ${numericAccent}; }
-  [part~=thumb] { top: calc(50% - .75rem); width: 1.5rem; height: 1.5rem; border: 2px solid ${numericAccent}; border-radius: 50%; background: ${theme("background")}; box-shadow: ${surfaceShadow("thumb")}; cursor: grab; touch-action: none; }
+  [part=range] { height: 100%; border-radius: inherit; background: ${numericAccent()}; }
+  [part~=thumb] { top: calc(50% - .75rem); width: 1.5rem; height: 1.5rem; border: 2px solid ${numericAccent()}; border-radius: 50%; background: ${theme("background")}; box-shadow: ${surfaceShadow("thumb")}; cursor: grab; touch-action: none; }
   [part~=thumb][data-dragging] { cursor: grabbing; }
   [part~=thumb]:focus-within { outline: 2px solid ${theme("ring")}; outline-offset: 3px; }
   [data-disabled][part=root] { opacity: .5; }

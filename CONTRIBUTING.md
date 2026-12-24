@@ -20,19 +20,17 @@ Author an element's shadow markup in `src/*.wc.tsx`. Related elements can inheri
 
 Use Naos `formControl()` for form-associated elements. It exposes the native form API and retains custom validation messages across resets. The field’s `validate` callback applies its own constraints and can return a shadow editor as the focus target for custom errors. Use `afterValidate` to update an editor’s `aria-invalid` from the final validity state.
 
-Generated modules and their shared Naos runtime are checked in. Normal builds, tarballs and consumer installations work from the HTML+ checkout alone. To regenerate after a TSX or toolchain change, use the matching Naos checkout in `../naos-ui`, or set `NAOS_ROOT`.
+Generated modules and their shared Naos runtime are checked in. Normal builds, tarballs and consumer installations work from the HTML+ checkout alone. To regenerate after a TSX or toolchain change, use the Naos packages that `npm ci` installs. They need Node.js 24 or later.
 
 ```sh
-# In the Naos checkout, with Rust and pnpm installed
-pnpm install --frozen-lockfile
-pnpm --filter @naos-ui/compiler... build
-pnpm build:native
-
-# In the HTML+ checkout
 npm ci
 npm run compile:components
 npm run compile:components -- --check
 ```
+
+To try an unreleased Naos version, build its `core`, `runtime`, and `compiler` packages and set `NAOS_ROOT` to that checkout. Commit only output from the installed packages.
+
+Naos props don't write their HTML attributes by default. List a prop in `options.reflect` when forms, page CSS, or `getAttribute()` should see values assigned from JavaScript, as in [Tags](src/tags.wc.tsx).
 
 Pass a source basename to compile one component, for example `npm run compile:components -- tags`. The generator type-checks the authored TSX before compilation. The full check reproduces every generated JS module and the shared runtime. Run `npm test` to check the public elements in their package and browser environments.
 

@@ -15,9 +15,9 @@ const limits = {
   "date-picker": 55_000,
   select: 40_000,
   combobox: 40_000,
-  iban: 8_000,
-  // The standalone Switch now includes the shared Naos runtime.
-  switch: 5_000,
+  // Naos 2.0 adds about 1.6 KB of runtime to every element, most visible in the smallest entries.
+  iban: 9_200,
+  switch: 6_500,
 };
 
 async function measure(entry) {

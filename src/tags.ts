@@ -1,7 +1,8 @@
 import { presentValidity } from "./naos-form.js";
 import Tags from "./tags.generated.js";
 import { fieldLabel, LabelContext, referencedText } from "./field-label.js";
-import { parseTags, resetTags, validateTags } from "./tags-behavior.js";
+import { parseTags, resetTags, tagsText, validateTags, type TagsI18n } from "./tags-behavior.js";
+import { i18nText } from "./i18n.js";
 import { trackTouched, visiblyInvalid } from "./touched.js";
 import { upgradeProperties } from "./upgrade.js";
 import { uniqueTags } from "./validation.js";
@@ -31,7 +32,7 @@ export class HPlusTags extends Tags {
     trackTouched(this, () => this[formControlKey].sync());
   }
   override connectedCallback(): void {
-    upgradeProperties(this, ["value"]);
+    upgradeProperties(this, ["i18n", "value"]);
     super.connectedCallback();
     this.#labelContext.connect();
     this.#label();
@@ -45,7 +46,10 @@ export class HPlusTags extends Tags {
     if (name === "value") {
       if (!this.#dirty) this.#replaceTags(this.defaultValue);
     } else if (name === "placeholder" || name.startsWith("aria-")) this.#label();
-    else super.attributeChangedCallback(name === "readonly" ? "read-only" : name, oldValue, newValue);
+    // Naos reads `disabled="false"` as false; like native fields, only the attribute's presence counts here.
+    else if (name === "readonly") super.readOnly = newValue !== null;
+    else if (name === "disabled" || name === "required") super[name] = newValue !== null;
+    else super.attributeChangedCallback(name, oldValue, newValue);
     if (!this.isConnected) this[formControlKey].sync();
   }
   override get value(): string[] {
@@ -71,6 +75,15 @@ export class HPlusTags extends Tags {
   override set readOnly(value: boolean) {
     this.toggleAttribute("readonly", Boolean(value));
   }
+  /** Replaces built-in English strings. Assign a new object to change them; omitted entries stay English. */
+  override get i18n(): TagsI18n {
+    return super.i18n;
+  }
+  override set i18n(value: TagsI18n | null | undefined) {
+    super.i18n = value ?? {};
+    this.#label();
+    this[formControlKey].sync();
+  }
   override focus(options?: FocusOptions): void {
     this.shadowRoot?.querySelector("input")?.focus(options);
   }
@@ -88,7 +101,8 @@ export class HPlusTags extends Tags {
     internals.ariaRequired = String(required);
     internals.ariaDisabled = String(disabled);
     const input = this.shadowRoot?.querySelector("input") ?? undefined;
-    if (required && !super.value.length) internals.setValidity({ valueMissing: true }, "Add at least one tag.", input);
+    if (required && !super.value.length)
+      internals.setValidity({ valueMissing: true }, i18nText(tagsText, super.i18n, "required"), input);
     else internals.setValidity({});
     input?.setAttribute("aria-required", String(required));
     return input;
@@ -106,8 +120,8 @@ export class HPlusTags extends Tags {
   #label(): void {
     const input = this.shadowRoot?.querySelector("input");
     if (!input) return;
-    input.placeholder = this.getAttribute("placeholder") ?? "Add a tag…";
-    input.setAttribute("aria-label", fieldLabel(this, this.labels, "Tags"));
+    input.placeholder = this.getAttribute("placeholder") ?? i18nText(tagsText, super.i18n, "placeholder");
+    input.setAttribute("aria-label", fieldLabel(this, this.labels, i18nText(tagsText, super.i18n, "label")));
     input.setAttribute("aria-description", referencedText(this, "aria-describedby"));
   }
 }

@@ -65,6 +65,8 @@ Parts: `root`, `item`, `heading`, `trigger`, `label`, `indicator`, and `content`
 
 `.value` is the selected identifier; changing the `value` attribute updates it. An unknown/missing selection falls back to the first enabled section, then the first section if all are disabled. An empty component has an empty string value. Programmatic selection can reveal a disabled section. `disabled` prevents tab activation and does not disable contained fields.
 
+One enabled tab is always reachable with the Tab key: the selected tab, or the first enabled one while the selected tab is disabled. Disabling the selected tab keeps its panel visible; removing it selects the first enabled section.
+
 The tablist uses the host's `aria-label`, defaulting to "Sections". Give it an appropriate name. Tabs and panels reference each other within the shadow root; the selected tab exposes the extra `selected-tab` part.
 
 - Horizontal Left/Right and Home/End move through enabled tabs. `dir="rtl"` reverses horizontal arrow direction.

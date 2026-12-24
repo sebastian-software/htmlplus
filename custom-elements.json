@@ -1124,6 +1124,10 @@
             },
             {
               "kind": "field",
+              "name": "i18n"
+            },
+            {
+              "kind": "field",
               "name": "labels"
             },
             {
@@ -1926,6 +1930,10 @@
             },
             {
               "kind": "field",
+              "name": "i18n"
+            },
+            {
+              "kind": "field",
               "name": "labels"
             },
             {
@@ -2081,6 +2089,10 @@
             {
               "kind": "field",
               "name": "form"
+            },
+            {
+              "kind": "field",
+              "name": "i18n"
             },
             {
               "kind": "field",

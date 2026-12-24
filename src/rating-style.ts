@@ -1,5 +1,5 @@
-import { hostStyles, numericAccent } from "./styles.js";
-import { theme, radius, surfaceShadow } from "./theme.js";
+import { hostStyles } from "./styles.js";
+import { numericAccent, theme, radius, surfaceShadow } from "./theme.js";
 
 export const ratingStyle = `
   ${hostStyles}
@@ -7,7 +7,7 @@ export const ratingStyle = `
   [part=root] { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .75rem; }
   [part=control] { display: flex; flex-wrap: wrap; gap: .125rem; }
   [part~=item] { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 2.25rem; height: 2.25rem; padding: .375rem; border: 1px solid transparent; font: inherit; border-radius: ${radius("sm")}; background: transparent; color: ${theme("muted-foreground")}; cursor: pointer; }
-  [part~=item]:has([data-filled]) { color: ${numericAccent}; }
+  [part~=item]:has([data-filled]) { color: ${numericAccent()}; }
   [part~=icon] { display: block; width: 100%; height: 100%; fill: transparent; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; pointer-events: none; }
   [data-filled] [part~=icon] { fill: currentColor; }
   [part~=item]:focus-visible, [part=clear-button]:focus-visible { outline: 2px solid ${theme("ring")}; outline-offset: 2px; }

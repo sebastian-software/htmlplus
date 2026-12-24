@@ -140,6 +140,7 @@ try {
       "observedAttributes",
       "formAssociated",
       "connectedCallback",
+      "connectedMoveCallback",
       "disconnectedCallback",
       "attributeChangedCallback",
       "adoptedCallback",

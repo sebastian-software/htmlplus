@@ -8,7 +8,8 @@ import { gzipSync } from "node:zlib";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const consumer = join(root, "test/consumer");
-const singleElementLimit = 6_000;
+// Covers the shared Naos 2.0 runtime, like the Switch limit in sizes.mjs.
+const singleElementLimit = 6_500;
 
 function run(command, args, cwd, env = {}) {
   const result = spawnSync(command, args, { cwd, stdio: "inherit", env: { ...process.env, ...env } });
