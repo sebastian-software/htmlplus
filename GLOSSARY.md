@@ -59,6 +59,10 @@ _Avoid_: uploader
 
 **Rejected file:** A chosen or dropped file that a file upload did not add because it breaks a rule. Rejecting a file does not make the field invalid.
 
+**Listbox:** A list of options that stays visible and permits one or several selected identifiers. Select and Combobox show theirs in a popup.
+
+**Virtual list:** A long list that keeps only the rows near its visible part in the document, while its scroll height and positions describe every option.
+
 **Slider:** A control that chooses one number within a bounded range using a movable thumb.
 
 **Range slider:** A control with two thumbs representing the lower and upper boundaries of a bounded numeric interval.

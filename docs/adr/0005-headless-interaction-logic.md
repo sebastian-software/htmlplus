@@ -4,11 +4,11 @@
 - Created: 2026-10-23
 - Updated: 2026-12-24
 - Lifecycle: living
-- Implementation: fifteen SDK-backed elements, split browser modules, live examples, and thirty-four styling recipes
+- Implementation: sixteen SDK-backed elements, split browser modules, live examples, and thirty-five styling recipes
 
 ## Decision
 
-Use the same pinned Vercel UI SDK core as Naos for the fifteen elements that previously used Zag. Import the relevant headless primitive or foundation API from `@ui-sdk/core`. html+ renders the element and binds its existing shadow nodes. A site can register a field with one import and read it with ordinary FormData.
+Use the same pinned Vercel UI SDK core as Naos for the fifteen elements that previously used Zag and for Listbox. Import the relevant headless primitive or foundation API from `@ui-sdk/core`. html+ renders the element and binds its existing shadow nodes. A site can register a field with one import and read it with ordinary FormData.
 
 | Owner | Responsibility |
 | --- | --- |
@@ -17,7 +17,7 @@ Use the same pinned Vercel UI SDK core as Naos for the fifteen elements that pre
 | Browser | Native editing, undo, composition, form submission, top layer and CSS anchor positioning |
 | Application | Options, business rules and workflow |
 
-Select and Combobox share the SDK listbox foundation. Both date pickers share a calendar view, while their hosts own partial dates and submitted boundaries. The slider primitive serves one or two thumbs. Tabs keeps its own arrow-key handling and tab stop, because the SDK treats disabled tabs as focusable while html+ disables them natively. Smaller interactive controls use the corresponding SDK primitives alongside native buttons or inputs. Fields built entirely on browser features can still ship independently without SDK code, and so do Collapsible, Progress, and Avatar: one native button or a display has no interaction worth sharing. File Upload and Editable do too, because the browser supplies their picker and editor. Date Input edits native inputs, Toolbar coordinates focus among controls it does not own, and Atom has no interaction.
+Select, Combobox, and Listbox share the SDK listbox foundation. Both date pickers share a calendar view, while their hosts own partial dates and submitted boundaries. The slider primitive serves one or two thumbs. Tabs keeps its own arrow-key handling and tab stop, because the SDK treats disabled tabs as focusable while html+ disables them natively. Smaller interactive controls use the corresponding SDK primitives alongside native buttons or inputs. Fields built entirely on browser features can still ship independently without SDK code, and so do Collapsible, Progress, and Avatar: one native button or a display has no interaction worth sharing. File Upload and Editable do too, because the browser supplies their picker and editor. Date Input edits native inputs, Toolbar coordinates focus among controls it does not own, and Atom has no interaction.
 
 ## Rationale and verification
 
@@ -36,7 +36,7 @@ Begin with the complete catalog to see which patterns recur across single native
 Three authoring patterns recur in the catalog:
 
 - [Switch](../../src/switch.wc.tsx) defines the submitted value and the checked/unchecked restoration value directly beside its shadow markup.
-- [Select and Combobox](../../src/choice.wc.tsx) share a compiled popup and option template. Their controller binds UI SDK parts to each option and keeps the editor alive through filtering.
+- [Select, Combobox, and Listbox](../../src/choice.wc.tsx) share a compiled template. Their option rows are cloned from it and [updated directly](../../src/option-list.ts) rather than by a compiled loop, because windowing recycles rows and a highlight change must touch only two of them. `@naos-ui/virtual` supplies the windowing and is imported only by virtual lists.
 - [Number Input](../../src/number-input.wc.tsx) and [Password Input](../../src/password-input.wc.tsx) use different compiled controls around the same text-field behavior. Keeping their public value/default-value rules and synchronous validation currently requires a TypeScript class alongside TSX.
 
 ## Changes
@@ -49,3 +49,4 @@ Three authoring patterns recur in the catalog:
 - 2026-12-24: Added Collapsible, Progress, and Avatar without SDK code.
 - 2026-12-24: Added File Upload and Editable, also without SDK code.
 - 2026-12-24: Added Date Input, Toolbar, and Atom without SDK code.
+- 2026-12-24: Added Listbox and `@naos-ui/virtual`, and moved option rows from a compiled loop to direct updates.

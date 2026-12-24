@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Created: 2026-10-23
-- Updated: 2026-11-30
+- Updated: 2026-12-24
 - Lifecycle: living
 - Scope: product scope, component APIs, and public positioning
 
@@ -31,7 +31,7 @@ Components own reusable interaction, value-format rules, serialization, and the 
 | Rating | Score selection, clearing, preview, and form contribution | What is rated, who may rate, and where the result is saved |
 | Range Slider | Ordered values, thumb interaction, and explicitly named form entries | Meaning of the range and the business policy behind supplied bounds |
 | Accordion and Tabs | Section navigation, focus, and revealing contained invalid fields | Workflow progress, route state, and authorization to access content |
-| Combobox | Query/selection distinction, option interaction, and selected identifier | Data sources, remote requests, authorization, and persistence |
+| Select, Combobox, and Listbox | Option interaction, selected identifiers, a query kept apart from the selection, and a request for more options | Data sources, remote requests, paging, authorization, and persistence |
 
 Components do not fetch business records or initiate application workflows. Applications compose those behaviors around values, properties, and DOM events. Companion elements do not acquire submitted values merely by belonging to the library.
 
@@ -70,3 +70,5 @@ Reassess a custom element when native HTML meets the documented need with less i
 - 2026-11-02: Updated the README reference after its scope section moved into this record and the README introduction. The decision is unchanged.
 
 - 2026-11-30: Updated the interaction boundary for the UI SDK integration in ADR-0005.
+
+- 2026-12-24: Extended the selection example to Select and Listbox. Elements ask for more options through an event; loading them remains an application responsibility.
