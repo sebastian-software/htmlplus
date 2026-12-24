@@ -46,6 +46,15 @@ Terminology for form controls, their values, and specialized input fields.
 
 **Combobox:** An editable search or entry control combined with an option list. In a selection combobox, query text and a selected identifier are distinct values.
 
+**Editable:** A field that shows its value as text and turns into an editor in place. An edit is either committed or canceled; canceling restores the earlier value.
+
+**File upload:** A field for choosing or dropping files, which it contributes to a form. Sending them to a server is the application's task.
+_Avoid_: uploader
+
+**Dropzone:** The area of a file upload that accepts dropped files.
+
+**Rejected file:** A chosen or dropped file that a file upload did not add because it breaks a rule. Rejecting a file does not make the field invalid.
+
 **Slider:** A control that chooses one number within a bounded range using a movable thumb.
 
 **Range slider:** A control with two thumbs representing the lower and upper boundaries of a bounded numeric interval.

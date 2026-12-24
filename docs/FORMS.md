@@ -1,6 +1,6 @@
 # Forms and validation
 
-The twenty-one form controls are form-associated custom elements, so they use the same validation API as native fields: `validity`, `validationMessage`, `willValidate`, `checkValidity()`, `reportValidity()`, and `setCustomValidity()`. An invalid control blocks submission, and `form.reportValidity()` or a submit attempt shows the browser's validation UI.
+The twenty-three form controls are form-associated custom elements, so they use the same validation API as native fields: `validity`, `validationMessage`, `willValidate`, `checkValidity()`, `reportValidity()`, and `setCustomValidity()`. An invalid control blocks submission, and `form.reportValidity()` or a submit attempt shows the browser's validation UI.
 
 Accordion, Tabs, Collapsible, Progress, Avatar, and Native Field have no validity of their own. Accordion, Tabs, and Collapsible reveal the section holding the first invalid field; see the [interaction guide](INTERACTIONS.md#validation-styling-and-evidence). Inside `hplus-field`, the native control validates itself and its invalid border follows `:user-invalid` or `aria-invalid="true"`; see [native fields](NATIVE-FIELDS.md#boundaries).
 
@@ -56,11 +56,12 @@ Custom errors take precedence over every other flag. While one is set, the other
 | Element | Flags besides `customError` |
 | --- | --- |
 | `hplus-iban`, `hplus-bic` | `valueMissing`, `patternMismatch` (format and check digits), `tooShort`, `tooLong` |
-| `hplus-otp`, `hplus-password-input` | `valueMissing`, `patternMismatch`, `tooShort`, `tooLong` |
+| `hplus-otp`, `hplus-password-input`, `hplus-editable` | `valueMissing`, `patternMismatch`, `tooShort`, `tooLong` |
 | `hplus-duration` | `valueMissing`, `badInput`, `rangeUnderflow`, `rangeOverflow`, `patternMismatch`, `tooShort`, `tooLong` |
 | `hplus-number-input` | `valueMissing`, `badInput`, `rangeUnderflow`, `rangeOverflow`, `stepMismatch` |
 | `hplus-interval` | `valueMissing`, `badInput`, `rangeUnderflow`, `rangeOverflow`, `stepMismatch`, from its native inputs |
 | `hplus-date-picker`, `hplus-date-range-picker` | `valueMissing`, `badInput`, `rangeUnderflow`, `rangeOverflow` |
+| `hplus-file-upload` | `valueMissing`, and for assigned files or later constraints `typeMismatch`, `rangeOverflow` (count or size), `rangeUnderflow` |
 | `hplus-switch`, `hplus-checkbox`, `hplus-toggle`, `hplus-tags`, `hplus-rating` | `valueMissing` |
 | `hplus-segmented`, `hplus-radio-group`, `hplus-toggle-group`, `hplus-select`, `hplus-combobox` | `valueMissing` |
 | `hplus-slider`, `hplus-range-slider` | None; a valid slider always has a number, so `required` adds nothing |
@@ -92,7 +93,7 @@ Clearing a custom error doesn't clear format errors. They come back as soon as t
 
 Built-in messages are US English. Interval is the exception for its native-input errors, which carry the browser's own message; its ordering message is still English.
 
-Select, Combobox, Tags, and Progress accept replacements through their `i18n` property, for validation messages and interface labels alike:
+Select, Combobox, Tags, Editable, File Upload, and Progress accept replacements through their `i18n` property, for validation messages and interface labels alike:
 
 ```js
 document.querySelector("hplus-select").i18n = {
@@ -111,9 +112,11 @@ document.querySelector("hplus-tags").i18n = {
 | `hplus-select`, `hplus-combobox` | `label`, `placeholder`, `required`, `empty`, `clear` (`{label}`), `options` (`{label}`) |
 | `hplus-combobox` only | `showOptions` (`{label}`), `optionCount` (`{count}`) |
 | `hplus-tags` | `label`, `placeholder`, `required`, `remove` (`{tag}`) |
+| `hplus-editable` | `label`, `placeholder`, `edit` and `view` (`{label}`, `{value}`), `save` and `cancel` (`{label}`), `required`, `pattern`, `tooShort` and `tooLong` (`{count}`) |
+| `hplus-file-upload` | `label`, `message`, `messageMultiple`, `browse`, `browseMultiple`, `remove` (`{file}`), `clear`, `selected` (`{count}`), `none`, `required`, `type`, `duplicate`, and `folder` (`{file}`), `tooLarge` and `tooSmall` (`{file}`, `{size}`), `tooMany` (`{file}`, `{count}`), `moreRejected` (`{count}`) |
 | `hplus-progress` | `label`, `indeterminate` |
 
-Each string fills in the placeholder shown beside its key. `optionCount` takes one string per plural category, such as `{ one: "{count} Treffer", other: "{count} Treffer" }`, chosen by the element's inherited `lang`. Omitted, `null`, and empty entries stay English. A `placeholder` attribute, a label, and `aria-label` take precedence. Assign a new object to change strings later; mutating the assigned one has no effect. TypeScript types are exported as `ChoiceI18n`, `TagsI18n`, and `ProgressI18n`.
+Each string fills in the placeholders shown beside its key. `optionCount`, `selected`, `tooMany`, and `moreRejected` take one string per plural category, such as `{ one: "{count} Treffer", other: "{count} Treffer" }`, chosen by the element's inherited `lang`. Omitted, `null`, and empty entries stay English. A `placeholder` attribute, a label, and `aria-label` take precedence. Assign a new object to change strings later; mutating the assigned one has no effect. TypeScript types are exported as `ChoiceI18n`, `TagsI18n`, `EditableI18n`, `FileUploadI18n`, and `ProgressI18n`.
 
 For the other elements, read the flags and supply your own text through `setCustomValidity`. Because a custom error hides the other flags, clear it before reading them:
 
@@ -140,11 +143,11 @@ Invalid configuration can't be replaced this way, but it signals a markup proble
 html+ has no framework adapters. React 19 is tested through a real Vite app that installs the packed tarball, and the rules below apply wherever you create the elements:
 
 - **Attributes declare defaults; properties hold current state.** A `value` attribute sets the reset default, and it updates the current value only until a user edit or property assignment. Set `.value` for controlled updates.
-- **Some values are not strings.** Tags, Toggle Group, Accordion, Interval, Range Slider, and Date Range Picker take arrays through `.value`, and a JSON array in the `value` attribute. Slider and Rating take numbers through `.value`. See the [element reference](ELEMENTS.md).
+- **Some values are not strings.** Tags, Toggle Group, Accordion, Interval, Range Slider, and Date Range Picker take arrays through `.value`, and a JSON array in the `value` attribute. Slider and Rating take numbers through `.value`. File Upload takes `File` objects through `.files` and has no `value`; in React, write `files={files}`. See the [element reference](ELEMENTS.md).
 - **Boolean attributes work by presence.** `disabled="false"` still disables. Remove the attribute, or set the property, such as `.disabled = false`.
 - **Assignment order is safe.** Value and state properties assigned before the element upgrades are applied when it connects.
 - **Standard events report user changes.** Read the new state from `input` and `change`, which bubble and are composed, so one listener on the form covers its controls. Assigning a property emits nothing, so a controlled update can't loop through these events.
-- **Some elements add their own events.** Accordion and Tabs emit a bubbling, composed `valuechange` with `detail.value`. Collapsible emits a bubbling, composed `openchange` with `detail.open`. Password Input emits `visibilitychange` with `detail.visible`, only on the host; it doesn't bubble.
+- **Some elements add their own events.** Accordion and Tabs emit a bubbling, composed `valuechange` with `detail.value`. Collapsible emits a bubbling, composed `openchange` with `detail.open`. File Upload emits `filereject` with `detail.rejections`, and Editable emits `editingchange` with `detail.editing` and `detail.reason`; both bubble and are composed. Password Input emits `visibilitychange` with `detail.visible`, only on the host; it doesn't bubble.
 - **Forms read values directly.** `new FormData(form)` includes each control's entries, so a framework doesn't need its own hidden inputs.
 - **Types:** the package ships declarations, and each entry adds its element to `HTMLElementTagNameMap`.
 

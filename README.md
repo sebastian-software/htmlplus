@@ -50,7 +50,7 @@ import "htmlplus/switch";
 | Import | What it does |
 | --- | --- |
 | `htmlplus/<name>`, such as `htmlplus/date-picker` | Registers that element and exports its class |
-| `htmlplus` | Registers all twenty-seven elements and exports their classes |
+| `htmlplus` | Registers all twenty-nine elements and exports their classes |
 | `htmlplus/react` | JSX types for React 19 |
 | `htmlplus/native.css`, `themes.css`, `shadcn.css` | The optional stylesheets |
 
@@ -60,7 +60,7 @@ Each element has a built-in neutral base, so no stylesheet is required. Customiz
 
 ## Elements
 
-There are twenty-one form controls using `ElementInternals`, plus Accordion, Tabs, Collapsible, Progress, Avatar, and Native Field, which submit nothing themselves. Fifteen elements use the Vercel UI SDK internally and expose ordinary custom elements. [The element reference](docs/ELEMENTS.md) lists each element's attributes, properties, methods, and parts.
+There are twenty-three form controls using `ElementInternals`, plus Accordion, Tabs, Collapsible, Progress, Avatar, and Native Field, which submit nothing themselves. Fifteen elements use the Vercel UI SDK internally and expose ordinary custom elements. [The element reference](docs/ELEMENTS.md) lists each element's attributes, properties, methods, and parts.
 
 | Element | Behavior | Reference |
 | --- | --- | --- |
@@ -72,6 +72,7 @@ There are twenty-one form controls using `ElementInternals`, plus Accordion, Tab
 | [`hplus-bic`](#current-value-contract) | Uppercase submission and 8- or 11-character structure checks | [API](docs/ELEMENTS.md#hplus-bic) |
 | [`hplus-otp`](docs/FORMATTED-FIELDS.md#otp-and-pin-presentation) | Character slots over one native editor, autofill hints, and preserved leading zeros | [API](docs/ELEMENTS.md#hplus-otp) |
 | [`hplus-password-input`](docs/EVERYDAY-CONTROLS.md#password-input) | Native password editing and a keyboard-accessible visibility button | [API](docs/ELEMENTS.md#hplus-password-input) |
+| [`hplus-editable`](docs/EVERYDAY-CONTROLS.md#editable) | Text that switches to a native input in place, with save and cancel | [API](docs/ELEMENTS.md#hplus-editable) |
 | [`hplus-number-input`](docs/EVERYDAY-CONTROLS.md#number-input) | Localized editing, canonical numeric submission, constraints, and stepping | [API](docs/ELEMENTS.md#hplus-number-input) |
 | [`hplus-duration`](#additional-value-contracts) | Notation such as `1h 30m` or `01:30`, submitted as whole seconds | [API](docs/ELEMENTS.md#hplus-duration) |
 | [`hplus-interval`](#additional-value-contracts) | Two numeric editors with named boundaries and optional open ends | [API](docs/ELEMENTS.md#hplus-interval) |
@@ -84,6 +85,7 @@ There are twenty-one form controls using `ElementInternals`, plus Accordion, Tab
 | [`hplus-select`](docs/SELECTION-CONTROLS.md) | Single selection from supplied options in a top-layer listbox | [API](docs/ELEMENTS.md#hplus-select) |
 | [`hplus-combobox`](docs/SELECTION-CONTROLS.md) | Searchable selection; query text never becomes a form entry | [API](docs/ELEMENTS.md#hplus-combobox) |
 | [`hplus-tags`](#current-value-contract) | Add and remove tags that submit as repeated entries | [API](docs/ELEMENTS.md#hplus-tags) |
+| [`hplus-file-upload`](docs/FILE-UPLOAD.md) | File picker and dropzone with type, size, and count rules; submits real `File` entries | [API](docs/ELEMENTS.md#hplus-file-upload) |
 | [`hplus-date-picker`](docs/DATE-PICKER.md) | Localized editor and calendar with strict date-only submission | [API](docs/ELEMENTS.md#hplus-date-picker) |
 | [`hplus-date-range-picker`](docs/DATE-RANGE-PICKER.md) | Two editors, range selection, and two named ISO entries | [API](docs/ELEMENTS.md#hplus-date-range-picker) |
 | [`hplus-accordion`](docs/INTERACTIONS.md#accordion-disclosure-sections) | Disclosure sections; contained fields keep their own form values | [API](docs/ELEMENTS.md#hplus-accordion) |
@@ -106,7 +108,7 @@ The elements rely on these platform features:
 - CSS `light-dark()` and `color-mix()`, in surface shadows and derived colors.
 - `document.execCommand("insertText")`, as a fallback role only. It keeps native undo while IBAN and OTP format text. If the command is unavailable or fails, ordinary native editing, canonical values, and validation keep working. See [formatted fields](docs/FORMATTED-FIELDS.md#compatibility-decision-and-evidence).
 
-Physical devices, OTP autofill, password managers, manual assistive-technology combinations, and real browser history restoration are unverified. Automated axe checks and a Playwright WebKit pass don't establish them.
+Physical devices, OTP autofill, password managers, files dropped from a desktop, manual assistive-technology combinations, and real browser history restoration are unverified. Automated axe checks and a Playwright WebKit pass don't establish them.
 
 ## Size
 
@@ -114,9 +116,9 @@ Each element has its own registering import and uses the shared Naos runtime. Th
 
 ## Current value contract
 
-Text fields are IBAN, BIC, OTP, Duration, Number Input, and Password Input. Their shared rules are below, along with the contracts for Switch, BIC, and Tags, which have no separate guide. Other elements are described in the guides linked from the [element table](#elements).
+Text fields are IBAN, BIC, OTP, Duration, Number Input, Password Input, and Editable. Their shared rules are below, along with the contracts for Switch, BIC, and Tags, which have no separate guide. Other elements are described in the guides linked from the [element table](#elements).
 
-- **Text fields** expose canonical `.value`, raw `.displayValue`, and `.defaultValue`. An IBAN displays `DE89 3704 0044 0532 0130 00` while the form receives `DE89370400440532013000`. Enter submits the form like a native field. Enter that chooses a Combobox option or commits a tag does not submit.
+- **Text fields** expose canonical `.value`, raw `.displayValue`, and `.defaultValue`. An IBAN displays `DE89 3704 0044 0532 0130 00` while the form receives `DE89370400440532013000`. Enter submits the form like a native field. Enter that chooses a Combobox option, commits a tag, or edits an Editable does not submit.
 - **Assignment** is programmatic and emits no user events. `null` or `undefined` empties a string `.value`; other values use `String()`. Properties assigned before an element upgrades are applied when it connects.
 - **Events:** host `input` and `change` bubble and are composed.
 - **Reset** restores defaults and clears `data-touched`. Explicit custom errors remain until cleared with `setCustomValidity("")`. See [forms and validation](docs/FORMS.md).
@@ -173,7 +175,8 @@ This is ordinary CSS and the project's tests don't exercise it.
 - [Forms and validation](docs/FORMS.md): showing errors, validity flags per element, replacing messages, and framework use.
 - [Styling](docs/STYLING.md): tokens, parts, states, presets, and the shadcn adapter.
 - [Native fields](docs/NATIVE-FIELDS.md): styled native input, textarea, and select.
-- [Everyday controls](docs/EVERYDAY-CONTROLS.md): Checkbox, Radio Group, Toggle Group, Number Input, Password Input, native buttons and button groups, Progress, and Avatar.
+- [Everyday controls](docs/EVERYDAY-CONTROLS.md): Checkbox, Radio Group, Toggle Group, Number Input, Password Input, Editable, native buttons and button groups, Progress, and Avatar.
+- [File Upload](docs/FILE-UPLOAD.md): picking, dropping, rejection rules, and `File` entries.
 - [Formatted fields](docs/FORMATTED-FIELDS.md): IBAN and OTP presentation and editing.
 - [Interaction elements](docs/INTERACTIONS.md): Toggle, Accordion, Tabs, and Collapsible.
 - [Numeric choices](docs/NUMERIC-CHOICES.md): Slider, Range Slider, and Rating.

@@ -1,6 +1,6 @@
 # Everyday form controls
 
-Checkbox, Radio Group, Number Input, Password Input, and Toggle Group use the UI SDK behind form-associated custom elements. The optional native Button stylesheet supplies the same theme contract without replacing HTML's button semantics. Progress and Avatar are displays that submit nothing and need no SDK code. All of them have Base and styled examples in the gallery; appearance, palette, and surface depth remain independent.
+Checkbox, Radio Group, Number Input, Password Input, and Toggle Group use the UI SDK behind form-associated custom elements. Editable is one too, built on a native input without the SDK. The optional native Button stylesheet supplies the same theme contract without replacing HTML's button semantics. Progress and Avatar are displays that submit nothing and need no SDK code. All of them have Base and styled examples in the gallery; appearance, palette, and surface depth remain independent.
 
 ## Checkbox and table selection
 
@@ -82,6 +82,36 @@ The control retains one native editor. `.value`, `.defaultValue`, `.displayValue
 
 The playground uses a fictional password. Its value is intentionally shown in the FormData inspector; masking the editor does not change its submitted value. Remote verification, password policy, strength estimation, and authentication belong to the application.
 
+## Editable
+
+```html
+<label for="title">Document title</label>
+<hplus-editable id="title" name="title" value="Quarterly report" maxlength="60" required></hplus-editable>
+```
+
+Editable shows its text as a button until someone edits it, then switches to a native text input in the same place, with save and cancel buttons. Use an ordinary input where editing is the main task; this element suits a page that is mostly read.
+
+`.value`, `.defaultValue`, `.displayValue`, `.input`, `name`, `required`, `readonly`, `disabled`, `pattern`, `minlength`, `maxlength`, and `placeholder` follow the shared text-field contract. The form always has the text that is on screen: `.value` and FormData follow typing, and canceling puts the earlier text back.
+
+| Attribute | Property | Values |
+| --- | --- | --- |
+| `submit-mode` | `submitMode` | `both` (default): Enter and leaving the field save. `enter`: Enter saves and leaving cancels. `blur`: leaving saves and Enter does nothing. `none`: only the save button saves, and leaving cancels. |
+| `activation-mode` | `activationMode` | `click` (default), `dblclick`, or `focus`: the pointer gesture or focus that starts editing |
+
+- **Keyboard:** Enter or Space on the preview starts editing in every activation mode, and the text is selected. Escape cancels. Focus returns to the preview after saving or canceling. Enter never submits the form from this field, unlike the other text fields.
+- **Leaving the field** means that focus moves elsewhere on the page. Switching to another window keeps the edit open.
+- **With `focus`**, returning to the preview after an edit doesn't reopen the editor.
+
+`edit()`, `commit()`, and `cancel()` do the same as the user actions, including their events. `.editing` is read-only. Assigning `.value` during an edit is silent, and canceling still returns to the text from before the edit.
+
+- **`input`** fires per edit, and once more if canceling changes the text back.
+- **`change`** fires once when an edit is saved with different text.
+- **`editingchange`** fires when a user action or one of these methods starts or ends an edit, with `detail.editing` and `detail.reason` (`edit`, `commit`, or `cancel`). It bubbles and is composed.
+
+Saving doesn't wait for valid text: an invalid value returns to the preview, is marked there, and blocks form submission. Form reset and state restoration return to the preview without events. So does setting `disabled` or `readonly` during an edit, which keeps the typed text. A read-only preview stays focusable but doesn't open.
+
+`:state(editing)` and `:state(empty)` expose the current state for CSS. The interface labels and validation messages are English and can be replaced through `i18n`; [forms and validation](FORMS.md#replace-the-english-messages) lists the keys. Editing is single-line and plain text.
+
 ## Native buttons
 
 ```html
@@ -143,8 +173,8 @@ Set `width`, `height`, and `border-radius` on the host; the default is a 40px ci
 
 ## Shared contract and evidence
 
-All five form-associated hosts support name/form association, external labels, disabled fieldsets, native validation, persistent custom errors, defaults/reset, silent property assignment, and state-restoration callbacks. User value changes emit one bubbling, composed input/change pair for checkbox and group changes. Native text input events remain native; step actions emit one pair for each changed value. All internal interaction controls remain in shadow DOM and do not duplicate outer form entries.
+All six form-associated hosts support name/form association, external labels, disabled fieldsets, native validation, persistent custom errors, defaults/reset, silent property assignment, and state-restoration callbacks. User value changes emit one bubbling, composed input/change pair for checkbox and group changes. Native text input events remain native; step actions emit one pair for each changed value. All internal interaction controls remain in shadow DOM and do not duplicate outer form entries.
 
-`test/everyday-controls.spec.mjs` checks table aggregation, independent mixed/checked submission, keyboard groups, disabled/dynamic options, localized numeric values, undo, password selection and visibility, outer forms, reset/reconnects, Light/Dark, surfaces, mobile, text scaling, and native buttons without JavaScript. `test/companion-elements.spec.mjs` checks Progress and Avatar, and `test/built-in-styles.spec.mjs` checks Button Group. Real browser-history restoration, physical touch devices, password managers, and manual assistive-technology checks remain separate evidence gaps. Full message-framework integration remains planned.
+`test/everyday-controls.spec.mjs` checks table aggregation, independent mixed/checked submission, keyboard groups, disabled/dynamic options, localized numeric values, undo, password selection and visibility, outer forms, reset/reconnects, Light/Dark, surfaces, mobile, text scaling, and native buttons without JavaScript. `test/editable.spec.mjs` checks Editable's modes, buttons, events, composition input, validation, labels, reset, replaced strings, and axe rules. `test/companion-elements.spec.mjs` checks Progress and Avatar, and `test/built-in-styles.spec.mjs` checks Button Group. Real browser-history restoration, physical touch devices, password managers, and manual assistive-technology checks remain separate evidence gaps. Full message-framework integration remains planned.
 
-Deferred components are tracked separately: [File Upload](https://github.com/sebastian-software/htmlplus/issues/2), [Color Picker](https://github.com/sebastian-software/htmlplus/issues/3), and [Tree View](https://github.com/sebastian-software/htmlplus/issues/4).
+Files have their own element, [File Upload](FILE-UPLOAD.md). Deferred components are tracked separately: [Color Picker](https://github.com/sebastian-software/htmlplus/issues/3), and [Tree View](https://github.com/sebastian-software/htmlplus/issues/4).

@@ -6,6 +6,8 @@ User-visible changes to html+. No package has been published yet, so everything 
 
 ### Added
 
+- `hplus-file-upload`: a native file picker and dropzone that submits real `File` entries, with `accept`, count, and size rules, a `filereject` event, and `formatFileSize`. See the [File Upload guide](docs/FILE-UPLOAD.md).
+- `hplus-editable`: text that switches to a native input in place, with save and cancel, `submit-mode`, `activation-mode`, and an `editingchange` event. See [Editable](docs/EVERYDAY-CONTROLS.md#editable).
 - One import per element, such as `htmlplus/iban`, that registers just that element. `htmlplus` registers all of them, and every entry is safe to import during server rendering.
 - A packable npm structure with separate modules for bundlers, a prebuilt `browser/` folder, and JSX types for React 19 in `htmlplus/react`.
 - [Element sizes](docs/SIZES.md), generated per element.

@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Created: 2026-10-23
-- Updated: 2026-11-30
+- Updated: 2026-12-24
 - Lifecycle: living
 
 ## Context and decision
@@ -22,6 +22,10 @@ Ratings expose a whole score or null for unanswered. Hover is separate preview s
 Select and Combobox use the same label/identifier distinction: an enabled selected identifier contributes one string, and an unanswered selection contributes no entry. Combobox query text remains separate; editing invalidates a prior selection, and exact label text alone does not commit. [The selection guide](../SELECTION-CONTROLS.md) owns the detailed contract.
 
 Date Picker uses one Gregorian `YYYY-MM-DD` string or an unanswered state, separately from localized editor text. Complete out-of-range dates retain their ISO value with range validity errors; invalid drafts have no canonical entry. [ADR-0009](0009-calendar-date-picker.md) records the locale and date-model decisions.
+
+File Upload submits one real `File` per selected file under `name`, in selection order, and nothing while empty. A native file input submits an empty file in that case, which servers have to recognize and drop. The rules for type, size, and count apply to every chosen or dropped file, because `accept` only guides the native picker. A file that breaks a rule is reported through `filereject` and a message and leaves the valid selection untouched; it does not make the field invalid, since nothing invalid was selected. Assigned files, and files that no longer fit changed constraints, stay selected and make the field invalid instead of disappearing silently. File contents cannot be stored in session history, so restoration is deliberately empty. Uploading remains with the application under [ADR-0007](0007-component-application-boundary.md). [The File Upload guide](../FILE-UPLOAD.md) owns the exact API.
+
+Editable submits its text as a string. The value follows typing, so FormData always matches what is on screen; canceling restores the text from before the edit and reports that as another `input`. Holding edits back until they are saved would let a submission during an edit send text the person no longer sees.
 
 Date Range Picker uses nullable ISO boundaries and explicit `start-name` / `end-name`, defaulting to `name.start` / `name.end`. A partial boundary remains inspectable in FormData but requires its counterpart for a complete range. Typed ordering errors preserve identity; the two-point calendar gesture orders its picks. [ADR-0010](0010-calendar-date-ranges.md) records this bounded-range contract.
 
@@ -55,3 +59,5 @@ Checkbox preserves independent native checked and indeterminate booleans. Only c
 - 2026-11-02: Replaced the previous generic everyday-controls note with this decision-specific one. The contracts are unchanged.
 
 - 2026-11-30: Updated the interaction boundary for the UI SDK integration in ADR-0005.
+
+- 2026-12-24: Added the `File` entry, rejection, and restoration rules of File Upload, and the live value of Editable.
