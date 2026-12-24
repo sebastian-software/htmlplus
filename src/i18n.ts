@@ -35,6 +35,13 @@ export function fillText(template: string, value: string | number): string {
   return template.replace(/\{\w+\}/, () => String(value));
 }
 
+/** Fills several placeholders by name, for a template such as `"{file} is larger than {size}."`. */
+export function fillNamed(template: string, values: Readonly<Record<string, string | number>>): string {
+  return template.replace(/\{(\w+)\}/g, (match, name: string) =>
+    Object.hasOwn(values, name) ? String(values[name]) : match,
+  );
+}
+
 /** One template per plural category of the element's language. `other` covers every category left out. */
 export type PluralText = { readonly other: string } & { readonly [Category in Intl.LDMLPluralRule]?: string };
 
@@ -50,7 +57,12 @@ export function i18nText<Text extends object, Key extends keyof Text>(
   return (overrides?.[key] || defaults[key]) as Text[Key];
 }
 
+/** Picks the template for `count` in `locale`. */
+export function pluralForm(forms: PluralText, count: number, locale: string): string {
+  return forms[new Intl.PluralRules(locale).select(count)] ?? forms.other;
+}
+
 /** Picks the plural form for `count` in `locale` and fills in the number. */
 export function pluralText(forms: PluralText, count: number, locale: string): string {
-  return fillText(forms[new Intl.PluralRules(locale).select(count)] ?? forms.other, count);
+  return fillText(pluralForm(forms, count, locale), count);
 }
