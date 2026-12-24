@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseCalendarDate, dateTextFormat } from "../dist/src/date-value.js";
+import { dateLimits, dateTextFormat, parseCalendarDate } from "../dist/src/date-value.js";
 
 test("calendar dates reject invalid days, rollover, timestamps, and unsupported year shapes", () => {
   for (const text of ["0001-01-01", "1900-02-28", "2000-02-29", "2028-02-29", "9999-12-31"])
@@ -115,4 +115,33 @@ test("year-day-month text is read in locale order before the ISO shortcut", () =
       assert.equal(format.parse("2024-11-25")?.toString(), "2024-11-25");
     },
   );
+});
+
+test("date parts expose the locale's order, layout direction, and digits", () => {
+  const order = (locale) =>
+    dateTextFormat(locale)
+      .parts.map(({ type }) => type[0])
+      .join("");
+  assert.equal(order("en-US"), "mldly");
+  assert.equal(order("de-DE"), "dlmly");
+  assert.equal(order("ja-JP"), "ylmld");
+  assert.deepEqual(
+    ["en-US", "he", "fa-IR", "ar-EG"].map((locale) => dateTextFormat(locale).direction),
+    ["ltr", "ltr", "ltr", "rtl"],
+  );
+  const arabic = dateTextFormat("ar-EG");
+  assert.equal(arabic.digits("2028"), "٢٠٢٨");
+  assert.equal(arabic.ascii("٢٠28"), "2028");
+});
+
+test("date limits default to the supported years and report broken configuration", () => {
+  const read = (...input) => {
+    const { min, max, message } = dateLimits(...input);
+    return [min.toString(), max.toString(), Boolean(message)];
+  };
+  assert.deepEqual(read("", "", true), ["0001-01-01", "9999-12-31", false]);
+  assert.deepEqual(read("2028-02-01", "2028-02-01", true), ["2028-02-01", "2028-02-01", false]);
+  assert.equal(read("2028-02-02", "2028-02-01", true)[2], true);
+  assert.equal(read("2028-02-30", "", true)[2], true);
+  assert.equal(read("", "", false)[2], true);
 });
