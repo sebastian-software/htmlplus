@@ -4,7 +4,7 @@ const data = (page) => page.locator("#demo-form").evaluate((form) => [...new For
 const values = async (page, name) => (await data(page)).filter(([key]) => key === name).map(([, value]) => value);
 test.beforeEach(async ({ page }) => {
   await page.goto("/demo/");
-  await expect(page.locator("#entry-count")).toHaveText("35 entries");
+  await expect(page.locator("#entry-count")).toHaveText("37 entries");
 });
 
 test("table selection derives mixed state and submits only selected row identifiers", async ({ page }) => {

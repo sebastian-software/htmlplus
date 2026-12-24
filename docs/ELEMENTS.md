@@ -206,23 +206,33 @@ Clearable whole score with a separate hover preview. [Guide](NUMERIC-CHOICES.md)
 
 ## `hplus-select`
 
-Single selection from supplied options in a top-layer listbox. [Guide](SELECTION-CONTROLS.md) | [Styling recipe](https://sebastian-software.github.io/htmlplus/demo/styling.html#hplus-select)
+One or several supplied options in a top-layer listbox. [Guide](SELECTION-CONTROLS.md) | [Styling recipe](https://sebastian-software.github.io/htmlplus/demo/styling.html#hplus-select)
 
 - **Submits through its host:** yes
-- **Attributes:** `aria-describedby`, `aria-label`, `aria-labelledby`, `dir`, `disabled`, `name`, `placeholder`, `readonly`, `required`, `value`
-- **Properties:** `defaultValue`, `disabled`, `form`, `i18n`, `labels`, `name`, `placeholder`, `queryText`, `readOnly`, `required`, `upgradedProperties`, `validationMessage`, `validity`, `value`, `willValidate`
+- **Attributes:** `aria-describedby`, `aria-label`, `aria-labelledby`, `dir`, `disabled`, `has-more`, `loading`, `multiple`, `name`, `placeholder`, `readonly`, `required`, `value`, `virtual`
+- **Properties:** `defaultValue`, `defaultValues`, `disabled`, `form`, `hasMore`, `i18n`, `items`, `labels`, `loading`, `multiple`, `name`, `placeholder`, `queryText`, `readOnly`, `renderItem`, `required`, `upgradedProperties`, `validationMessage`, `validity`, `value`, `values`, `virtual`, `willValidate`
 - **Methods:** `checkValidity`, `clear`, `focus`, `reportValidity`, `setCustomValidity`
-- **Parts:** `clear-button`, `content`, `control`, `empty`, `indicator`, `option`, `option-indicator`, `option-label`, `positioner`, `root`, `selected-option`, `trigger`, `value-text`
+- **Parts:** `clear-button`, `content`, `control`, `empty`, `indicator`, `loading`, `option`, `option-description`, `option-indicator`, `option-label`, `positioner`, `root`, `selected-option`, `trigger`, `value-text`
 
 ## `hplus-combobox`
 
 Searchable selection that keeps query and selected identifier apart. [Guide](SELECTION-CONTROLS.md) | [Styling recipe](https://sebastian-software.github.io/htmlplus/demo/styling.html#hplus-combobox)
 
 - **Submits through its host:** yes
-- **Attributes:** `aria-describedby`, `aria-label`, `aria-labelledby`, `dir`, `disabled`, `name`, `placeholder`, `readonly`, `required`, `value`
-- **Properties:** `defaultValue`, `disabled`, `form`, `i18n`, `labels`, `name`, `placeholder`, `query`, `queryText`, `readOnly`, `required`, `upgradedProperties`, `validationMessage`, `validity`, `value`, `willValidate`
+- **Attributes:** `aria-describedby`, `aria-label`, `aria-labelledby`, `dir`, `disabled`, `has-more`, `loading`, `multiple`, `name`, `placeholder`, `readonly`, `required`, `value`, `virtual`
+- **Properties:** `defaultValue`, `defaultValues`, `disabled`, `form`, `hasMore`, `i18n`, `items`, `labels`, `loading`, `multiple`, `name`, `placeholder`, `query`, `queryText`, `readOnly`, `renderItem`, `required`, `upgradedProperties`, `validationMessage`, `validity`, `value`, `values`, `virtual`, `willValidate`
 - **Methods:** `checkValidity`, `clear`, `focus`, `reportValidity`, `setCustomValidity`
-- **Parts:** `clear-button`, `content`, `control`, `empty`, `indicator`, `input`, `option`, `option-indicator`, `option-label`, `positioner`, `root`, `selected-option`, `trigger`
+- **Parts:** `clear-button`, `content`, `control`, `empty`, `indicator`, `input`, `loading`, `option`, `option-description`, `option-indicator`, `option-label`, `positioner`, `root`, `selected-option`, `trigger`, `value-text`
+
+## `hplus-listbox`
+
+An always visible list with one or several selected options. [Guide](SELECTION-CONTROLS.md) | [Styling recipe](https://sebastian-software.github.io/htmlplus/demo/styling.html#hplus-listbox)
+
+- **Submits through its host:** yes
+- **Attributes:** `aria-describedby`, `aria-label`, `aria-labelledby`, `dir`, `disabled`, `has-more`, `loading`, `multiple`, `name`, `orientation`, `required`, `value`, `virtual`
+- **Properties:** `defaultValue`, `defaultValues`, `disabled`, `form`, `hasMore`, `i18n`, `items`, `labels`, `loading`, `multiple`, `name`, `orientation`, `renderItem`, `required`, `validationMessage`, `validity`, `value`, `values`, `virtual`, `willValidate`
+- **Methods:** `checkValidity`, `clear`, `focus`, `reportValidity`, `setCustomValidity`
+- **Parts:** `content`, `empty`, `loading`, `option`, `option-description`, `option-indicator`, `option-label`, `root`, `selected-option`
 
 ## `hplus-date-input`
 

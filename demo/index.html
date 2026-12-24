@@ -29,7 +29,7 @@
 
   <main id="playground">
     <div class="intro">
-      <div><h1>Let HTML do the form work.</h1><p>Thirty-two components, one ordinary form. Change a field or explore a panel and see what the browser would send.</p></div>
+      <div><h1>Let HTML do the form work.</h1><p>Thirty-three components, one ordinary form. Change a field or explore a panel and see what the browser would send.</p></div>
       <span class="preview-label"><span aria-hidden="true"></span> Early preview</span>
     </div>
 
@@ -123,6 +123,17 @@
                 <option value="US">United States</option>
               </hplus-combobox>
               <p class="feedback" id="country-feedback">Type to filter, then choose. Search text alone contributes no form entry.</p>
+            </div>
+            <div class="field">
+              <div class="field-heading"><label for="pickup-days-field">Pickup days</label><a class="recipe-link" href="./styling.html#hplus-listbox" aria-label="Style hplus-listbox"><code>&lt;hplus-listbox&gt;</code></a></div>
+              <hplus-listbox id="pickup-days-field" name="pickup_day" value='["tue","thu"]' aria-describedby="pickup-days-feedback" multiple required>
+                <option value="mon">Monday</option>
+                <option value="tue">Tuesday</option>
+                <option value="wed" disabled>Wednesday · fully booked</option>
+                <option value="thu">Thursday</option>
+                <option value="fri">Friday</option>
+              </hplus-listbox>
+              <p class="feedback" id="pickup-days-feedback">Press Space to choose several. Each day submits its own entry under the same name.</p>
             </div>
             <div class="field" id="date-example">
               <div class="field-heading"><label for="date-field">Delivery date</label><a class="recipe-link" href="./styling.html#hplus-date-picker" aria-label="Style hplus-date-picker"><code>&lt;hplus-date-picker&gt;</code></a></div>
@@ -273,7 +284,7 @@
 
       <aside class="inspector-column" aria-labelledby="data-heading">
         <section class="inspector">
-          <div class="inspector-heading"><div class="data-title"><span class="live-light" aria-hidden="true"></span><h2 id="data-heading">Live form data</h2></div><span id="entry-count" class="entry-count">35 entries</span></div>
+          <div class="inspector-heading"><div class="data-title"><span class="live-light" aria-hidden="true"></span><h2 id="data-heading">Live form data</h2></div><span id="entry-count" class="entry-count">37 entries</span></div>
           <div class="inspector-toolbar"><div class="view-switch" role="group" aria-label="Data format"><button type="button" data-view="entries" aria-pressed="true">Entries</button><button type="button" data-view="json" aria-pressed="false">JSON</button></div><span class="reading-label">new FormData(form)</span></div>
           <div id="entries-view" class="data-view" tabindex="0" role="region" aria-label="Form entries table"><table><caption class="visually-hidden">Current form entries, preserving repeated field names</caption><thead><tr><th scope="col">Name</th><th scope="col">Value</th></tr></thead><tbody id="entries-body"></tbody></table><p id="empty-data" class="empty-data" hidden>No entries. Disabled fields are left out of FormData.</p></div>
           <div id="json-view" class="data-view" hidden><pre class="json-code" id="json-output" aria-label="Current form data as JSON"></pre><p class="json-note">Repeated names become arrays in this JSON view.</p></div>

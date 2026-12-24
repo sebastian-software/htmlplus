@@ -93,13 +93,19 @@ const elements = {
   },
   "hplus-rating": { summary: "Clearable whole score with a separate hover preview.", guide: "NUMERIC-CHOICES.md" },
   "hplus-select": {
-    summary: "Single selection from supplied options in a top-layer listbox.",
+    summary: "One or several supplied options in a top-layer listbox.",
     guide: "SELECTION-CONTROLS.md",
     markup: options,
     attributes: 'value="a"',
   },
   "hplus-combobox": {
     summary: "Searchable selection that keeps query and selected identifier apart.",
+    guide: "SELECTION-CONTROLS.md",
+    markup: options,
+    attributes: 'value="a"',
+  },
+  "hplus-listbox": {
+    summary: "An always visible list with one or several selected options.",
     guide: "SELECTION-CONTROLS.md",
     markup: options,
     attributes: 'value="a"',

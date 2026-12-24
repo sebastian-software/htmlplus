@@ -22,6 +22,7 @@ export const choiceStyle = `
   [part=control]:has([part=input]:focus-visible, [part=trigger]:focus-visible) { outline: 2px solid ${theme("ring")}; outline-offset: 2px; }
   [part=input]:focus-visible, [part=trigger]:focus-visible { outline: none; }
   svg { display: block; flex: 0 0 auto; width: 1rem; height: 1rem; }
+  [part=control] > [part=value-text] { flex: 0 1 auto; max-width: 50%; padding-inline-start: .75rem; }
   [part=indicator] { color: ${theme("muted-foreground")}; }
   [part=control][data-disabled] { opacity: .5; cursor: not-allowed; }
   button:disabled { cursor: not-allowed; }
@@ -32,10 +33,23 @@ ${anchoredPopupStyles}
   [part~=option] { display: flex; align-items: center; gap: .5rem; min-height: 2.25rem; padding: .5rem .625rem; border-radius: ${radius("sm")}; cursor: default; overflow-wrap: anywhere; }
   [part~=option][data-highlighted] { background: ${theme("accent")}; color: ${theme("accent-foreground")}; }
   [part~=option][data-disabled] { opacity: .5; }
-  [part=option-label] { flex: 1; min-width: 0; }
+  [part~=option] > span { flex: 1; min-width: 0; }
+  [part=option-label], [part=option-description] { display: block; }
+  [part=option-description] { color: ${theme("muted-foreground")}; font-size: .75rem; line-height: 1.125rem; }
+  [part=option-description]:empty { display: none; }
+  [part~=option][data-highlighted] [part=option-description] { color: inherit; }
   [part=option-indicator] { visibility: hidden; }
   [part~=selected-option] [part=option-indicator] { visibility: visible; }
   [data-live-announcer] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  [part=empty] { padding: .75rem; color: ${theme("muted-foreground")}; }
+  [part=empty], [part=loading] { padding: .75rem; color: ${theme("muted-foreground")}; }
+  :host(hplus-listbox) [part=content] { background: ${theme("background")}; color: inherit; border-color: ${theme("input")}; box-shadow: ${surfaceShadow("inset")}; overscroll-behavior: auto; }
+  [part=content]:focus-visible { outline: 2px solid ${theme("ring")}; outline-offset: 2px; }
+  [part=content][data-disabled] { opacity: .5; }
+  [part=content][aria-orientation=horizontal] { overflow: auto hidden; }
+  [aria-orientation=horizontal] > [data-options] { display: flex; width: max-content; }
+  [aria-orientation=horizontal] [part~=option] { flex: none; }
+  /* The highlight follows focus and the pointer. A list without either shows only its selection. */
+  :host(hplus-listbox) [part=content]:not(:focus, :hover) [part~=option][data-highlighted] { background: none; color: inherit; }
+  :host([data-touched]:invalid) [part=root] > [part=content] { border-color: ${theme("destructive")}; }
   @media (forced-colors: active) { [part~=selected-option] { outline: 1px solid Highlight; outline-offset: -1px; } [part~=option][data-highlighted] { background: Highlight; color: HighlightText; } }
 `;

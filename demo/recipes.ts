@@ -314,7 +314,9 @@ hplus-date-picker.date-framed::part(weekday) {
       "option",
       "selected-option",
       "option-label",
+      "option-description",
       "option-indicator",
+      "loading",
       "empty",
     ],
     css: `hplus-select.select-quiet::part(control) {
@@ -345,6 +347,7 @@ hplus-select.select-quiet::part(selected-option) {
     parts: [
       "root",
       "control",
+      "value-text",
       "input",
       "trigger",
       "indicator",
@@ -354,7 +357,9 @@ hplus-select.select-quiet::part(selected-option) {
       "option",
       "selected-option",
       "option-label",
+      "option-description",
       "option-indicator",
+      "loading",
       "empty",
     ],
     css: `hplus-combobox.combobox-underlined::part(control) {
@@ -367,6 +372,42 @@ hplus-combobox.combobox-underlined::part(content) {
   border-radius: var(--hp-radius, .625rem);
 }
 hplus-combobox.combobox-underlined::part(selected-option) {
+  font-weight: 600;
+}`,
+  },
+  {
+    element: "hplus-listbox",
+    title: "Listbox",
+    label: "Pickup days",
+    variant: "Divided rows",
+    className: "listbox-divided",
+    description: "A list that stays visible. With multiple, every selected identifier submits its own entry.",
+    markup: `<hplus-listbox name="pickup_day" value='["tue","thu"]' multiple required>
+  <option value="mon">Monday</option>
+  <option value="tue">Tuesday</option>
+  <option value="wed" disabled>Wednesday (fully booked)</option>
+  <option value="thu">Thursday</option>
+</hplus-listbox>`,
+    parts: [
+      "root",
+      "content",
+      "option",
+      "selected-option",
+      "option-label",
+      "option-description",
+      "option-indicator",
+      "loading",
+      "empty",
+    ],
+    css: `hplus-listbox.listbox-divided::part(content) {
+  padding: 0;
+  box-shadow: none;
+}
+hplus-listbox.listbox-divided::part(option) {
+  border-radius: 0;
+  border-block-end: 1px solid var(--hp-border, #e5e5e5);
+}
+hplus-listbox.listbox-divided::part(selected-option) {
   font-weight: 600;
 }`,
   },
