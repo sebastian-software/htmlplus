@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { copyFile, mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
-// Check the source stamp without requiring the unreleased Naos toolchain for ordinary builds.
+// Check the source stamp so ordinary builds do not need the Naos toolchain.
 import { checkComponentSources } from "./component-sources.mjs";
 
 await checkComponentSources();

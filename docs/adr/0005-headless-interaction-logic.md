@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Created: 2026-10-23
-- Updated: 2026-11-30
+- Updated: 2026-12-24
 - Lifecycle: living
 - Implementation: fifteen SDK-backed elements, split browser modules, live examples, and twenty-five styling recipes
 
@@ -29,6 +29,8 @@ Keep the SDK version exact during the beta. Review slot behavior and rerun form,
 
 Use Naos TSX for the shadow UI of every HTML+ custom element. The HTML+ package supplies the element names, public classes, CSS parts, native form rules and interaction policies. Several elements can share one compiled source, just as Select and Combobox share a choice controller. Consumers keep using the per-element HTML+ entry points. The compiled classes and the shared runtime ship with the package.
 
+Compile with the published `@naos-ui/*` packages and check in the output, so installing html+ needs no compiler. Naos 2.0 reflects props to attributes only on request. Elements whose attributes are read from outside list them in `options.reflect`; most html+ classes own their accessors and need no reflection. Its larger runtime costs the smallest entries about 1.6 KB gzipped, which the size limits now allow.
+
 Begin with the complete catalog to see which patterns recur across single native editors, groups, popups, calendars and presentation-only elements. Evaluate compiler conveniences and optimizations against these implementations after the port. The [contributor guide](../../CONTRIBUTING.md#compile-components) describes how to regenerate and check them.
 
 Three authoring patterns recur in the catalog:
@@ -43,3 +45,4 @@ Three authoring patterns recur in the catalog:
 - 2026-11-30: Replaced all fifteen Zag integrations with Vercel UI SDK core, aligned with Naos at 0.1.0-beta.14.
 - 2026-11-30: Adopted the Naos compiler for the Tags pilot and recorded the packed single-entry comparison.
 - 2026-11-30: Extended Naos authoring to the catalog to evaluate the full range of component contracts.
+- 2026-12-24: Moved from a local Naos checkout to the published 2.0 packages and raised the smallest size limits for its runtime.

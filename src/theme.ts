@@ -25,6 +25,11 @@ export function theme(token: keyof typeof defaults): string {
   return `var(--hp-${token}, var(--_hp-shadcn-${token}, ${defaults[token]}))`;
 }
 
+/** Standalone numeric marks need more contrast than a filled primary button. */
+export function numericAccent(): string {
+  return `color-mix(in oklch, ${theme("primary")} 65%, ${theme("foreground")})`;
+}
+
 const radiusScale = { sm: 0.6, md: 0.8, lg: 1, xl: 1.4, "2xl": 1.8, "3xl": 2.2, "4xl": 2.6 } as const;
 
 /** Derive at use, rather than freezing a parent's computed radius in an inherited alias. */

@@ -16,6 +16,7 @@ User-visible changes to html+. No package has been published yet, so everything 
 
 ### Changed
 
+- Components are compiled with the published Naos 2.0 packages. Its runtime adds about 1.6 KB gzipped to the smallest entries; see [element sizes](docs/SIZES.md).
 - HTML+ now authors its custom elements in Naos TSX. Related controls share compiled templates, including the native text editors and the choice fields.
 
 - Migrated all fifteen Zag-backed elements to Vercel UI SDK core, the interaction dependency shared with Naos. Individual imports and native form submission remain available.

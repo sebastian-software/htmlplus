@@ -45,7 +45,10 @@ export class HPlusTags extends Tags {
     if (name === "value") {
       if (!this.#dirty) this.#replaceTags(this.defaultValue);
     } else if (name === "placeholder" || name.startsWith("aria-")) this.#label();
-    else super.attributeChangedCallback(name === "readonly" ? "read-only" : name, oldValue, newValue);
+    // Naos reads `disabled="false"` as false; like native fields, only the attribute's presence counts here.
+    else if (name === "readonly") super.readOnly = newValue !== null;
+    else if (name === "disabled" || name === "required") super[name] = newValue !== null;
+    else super.attributeChangedCallback(name, oldValue, newValue);
     if (!this.isConnected) this[formControlKey].sync();
   }
   override get value(): string[] {

@@ -1,39 +1,40 @@
-// Generated from src/otp.wc.tsx by npm run compile:components (sha256: 1b1281ce1be94f32fd7067c74347aaf46d1b5e123c5b835fb49974accfd10bc5).
-import { K as __naosKernel, connect as __naosConnect, findHydrationMarker as __naosFindHydrationMarker, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, hostApi as __naosHostApi, shouldUpdate as __naosShouldUpdate, flushSync as __naosFlushSync, markAllDirty as __naosMarkAllDirty, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
+// Generated from src/otp.wc.tsx by npm run compile:components (sha256: 63d01be5844cd8ab9d14cf558cf4058e2f2353aee018a362bb942b7e96ff48fe).
+import { K as __naosKernel, connect as __naosConnect, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, hostApi as __naosHostApi, createTemplate as __naosCreateTemplate, flushSync as __naosFlushSync, markAllDirty as __naosMarkAllDirty, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
 import { formField, presentValidity, saveState, validateField, resetField, restoreField } from "./naos-form.js";
-import { hostStyles, inputStyles } from "./styles.js";
+import { hostStyles } from "./styles.js";
+import { inputStyles } from "./input-styles.js";
 import { otpStyle } from "./otp-style.js";
 var __naosComponentStyles = __naosLazySheet([hostStyles, inputStyles, otpStyle]);
+var __naosStatic0;
 var __naosComponentSpec = {
   shadow: true,
+  bitmask: true,
   defaults: {},
   props: {},
   attrs: {},
   styles: __naosComponentStyles
 };
-var OtpEditorElement = class extends (globalThis.HTMLElement ?? class {
+var OtpEditorElement = class _OtpEditorElement extends (globalThis.HTMLElement ?? class {
 }) {
   static formAssociated = true;
   #root;
   #customError = "";
   #internals;
   #formDisabled = false;
-  #node0;
-  #node1;
-  #node2;
+  #h;
+  static #kernelSpec = {
+    ...__naosComponentSpec,
+    mount: (kernel) => kernel.element.#mount(),
+    hydrate: (kernel) => kernel.element.#hydrate(),
+    syncFormValue: (kernel, dirty) => kernel.element.#syncFormValue(dirty)
+  };
   constructor() {
     super();
     this.#internals = this.attachInternals();
-    this[Symbol.for("naos.formControl")] = { formAssociated: true, internals: this.#internals, sync: () => this.#syncFormValue(null) };
+    this[Symbol.for("naos.formControl")] = { formAssociated: true, internals: this.#internals, sync: () => this.#syncFormValue(-1) };
     const hasDeclarativeRoot = Boolean(this.shadowRoot);
     if (!hasDeclarativeRoot) this.attachShadow({ mode: "open", delegatesFocus: true });
-    const kernel = __naosCreateKernel(this, {
-      usesDeclarativeRoot: hasDeclarativeRoot,
-      ...__naosComponentSpec,
-      mount: () => this.#mount(),
-      hydrate: () => this.#hydrate(),
-      syncFormValue: (_kernel, dirtySources) => this.#syncFormValue(dirtySources)
-    });
+    const kernel = __naosCreateKernel(this, _OtpEditorElement.#kernelSpec, void 0, void 0, hasDeclarativeRoot);
     this.#root = kernel.root;
     this[__naosKernel] = kernel;
   }
@@ -70,31 +71,25 @@ var OtpEditorElement = class extends (globalThis.HTMLElement ?? class {
     this.#customError = next;
     this.#validateForm();
   }
-  #syncFormValue(dirtySources) {
-    const { form, host } = this.#createBindings();
-    if (__naosShouldUpdate(null, dirtySources)) {
-      this.#internals.setFormValue(host().element.value, formField(host().element)[saveState]());
-    }
+  #syncFormValue(dirty) {
+    this.#internals.setFormValue(this.#host().element.value, formField(this.#host().element)[saveState]());
     this.#validateForm();
   }
   #validateForm() {
-    const { form, host } = this.#createBindings();
-    const __naosAnchor = ((internals) => formField(host().element)[validateField](internals))(this.#internals);
+    const __naosAnchor = ((internals) => formField(this.#host().element)[validateField](internals))(this.#internals);
     if (this.#customError) this.#internals.setValidity({ customError: true }, this.#customError, __naosAnchor?.nodeType === 1 ? __naosAnchor : void 0);
-    ((internals) => formField(host().element)[presentValidity](internals))(this.#internals);
+    ((internals) => formField(this.#host().element)[presentValidity](internals))(this.#internals);
   }
   formResetCallback() {
-    const { form, host } = this.#createBindings();
     (() => {
-      formField(host().element)[resetField]();
+      formField(this.#host().element)[resetField]();
     })();
     __naosMarkAllDirty(this[__naosKernel]);
     __naosFlushSync(this[__naosKernel]);
   }
   formStateRestoreCallback(__naosSavedState, __naosRestoreMode) {
-    const { form, host } = this.#createBindings();
     ((state, mode) => {
-      formField(host().element)[restoreField](state, mode);
+      formField(this.#host().element)[restoreField](state, mode);
     })(__naosSavedState, __naosRestoreMode);
     __naosMarkAllDirty(this[__naosKernel]);
     __naosFlushSync(this[__naosKernel]);
@@ -103,31 +98,11 @@ var OtpEditorElement = class extends (globalThis.HTMLElement ?? class {
     __naosFlushSync(this[__naosKernel]);
   }
   #mount() {
-    const node0 = document.createElement("div");
-    this.#node0 = node0;
-    node0.setAttribute("part", "control");
-    const node1 = document.createElement("div");
-    this.#node1 = node1;
-    node1.setAttribute("part", "slots");
-    node1.setAttribute("aria-hidden", "true");
-    node0.append(node1);
-    const node2 = document.createElement("input");
-    this.#node2 = node2;
-    node2.setAttribute("part", "input");
-    node2.setAttribute("type", "text");
-    node2.setAttribute("spellcheck", "false");
-    node0.append(node2);
-    this.#root.append(node0);
+    this.#root.append((__naosStatic0 ??= __naosCreateTemplate`<div part="control"><div part="slots" aria-hidden="true"></div><input part="input" type="text" spellcheck="false"></div>`).content.cloneNode(true));
   }
   #hydrate() {
     try {
-      this.#node0 = this.#requiredHydrationElement("node0");
-      this.#node1 = this.#requiredHydrationElement("node1");
-      this.#node2 = this.#requiredHydrationElement("node2");
-    } catch (error) {
-      if (this.#isDevelopment()) {
-        throw error;
-      }
+    } catch {
       this.#remount();
     }
   }
@@ -135,38 +110,8 @@ var OtpEditorElement = class extends (globalThis.HTMLElement ?? class {
     this.#root.replaceChildren();
     this.#mount();
   }
-  #requiredHydrationElement(marker) {
-    const node = __naosFindHydrationMarker(this.#root, `[data-naos-node="${marker}"]`);
-    if (!(node instanceof Element)) {
-      throw this.#hydrationError(`missing [data-naos-node="${marker}"]`);
-    }
-    return node;
-  }
-  #requiredHydrationText(marker) {
-    const markerElement = __naosFindHydrationMarker(this.#root, `[data-naos-text="${marker}"]`);
-    if (!(markerElement instanceof Element)) {
-      throw this.#hydrationError(`missing [data-naos-text="${marker}"]`);
-    }
-    let node = markerElement.firstChild;
-    if (!node) {
-      node = document.createTextNode("");
-      markerElement.append(node);
-    }
-    if (node.nodeType !== Node.TEXT_NODE) {
-      throw this.#hydrationError(`expected text for [data-naos-text="${marker}"]`);
-    }
-    return node;
-  }
-  #hydrationError(reason) {
-    return new Error(`Naos hydration mismatch for <${this.localName}>: ${reason}.`);
-  }
-  #isDevelopment() {
-    return import.meta.env?.DEV ?? true;
-  }
-  #createBindings() {
-    const form = this[Symbol.for("naos.formControl")];
-    const host = __naosHostApi(this[__naosKernel]);
-    return { form, host };
+  #host() {
+    return (this.#h ??= __naosHostApi(this[__naosKernel]))();
   }
 };
 var stdin_default = OtpEditorElement;

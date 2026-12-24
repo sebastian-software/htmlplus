@@ -13,7 +13,13 @@ import {
 } from "./tags-behavior.js";
 import { tagsStyle } from "./tags-style.js";
 
-export const options = { define: false, delegatesFocus: true, styles: [tagsStyle] };
+// Form lookups, page CSS, and frameworks read these attributes. HPlusTags reflects `readonly` itself.
+export const options = {
+  define: false,
+  delegatesFocus: true,
+  reflect: ["name", "disabled", "required"],
+  styles: [tagsStyle],
+};
 
 type TagsProps = {
   value?: readonly string[];

@@ -1,5 +1,5 @@
 // Generated from src/slider.wc.tsx by npm run compile:components (sha256: d354dd8ed52354695156f0ca19de2ce5e3dbb42683aa6b8ab5557c6b72ef33f6).
-import { K as __naosKernel, connect as __naosConnect, findHydrationMarker as __naosFindHydrationMarker, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, hostApi as __naosHostApi, shouldUpdate as __naosShouldUpdate, setAttr as __naosSetAttr, flushSync as __naosFlushSync, markAllDirty as __naosMarkAllDirty, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
+import { K as __naosKernel, connect as __naosConnect, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, hostApi as __naosHostApi, setAttr as __naosSetAttr, hydrationMarkers as __naosHydrationMarkers, hydrationElement as __naosHydrationElement, createTemplate as __naosCreateTemplate, flushSync as __naosFlushSync, markAllDirty as __naosMarkAllDirty, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
 import {
   formField,
   presentValidity,
@@ -11,38 +11,36 @@ import {
 } from "./naos-form.js";
 import { sliderStyle } from "./slider-style.js";
 var __naosComponentStyles = __naosLazySheet([sliderStyle]);
+var __naosStatic0;
 var __naosComponentSpec = {
   shadow: true,
+  bitmask: true,
   defaults: {},
   props: {},
   attrs: {},
   styles: __naosComponentStyles
 };
-var SliderElement = class extends (globalThis.HTMLElement ?? class {
+var SliderElement = class _SliderElement extends (globalThis.HTMLElement ?? class {
 }) {
   static formAssociated = true;
   #root;
   #customError = "";
   #internals;
   #formDisabled = false;
-  #node0;
-  #node1;
-  #node2;
-  #node3;
-  #node4;
-  #node5;
+  #h;
   #node6;
+  static #kernelSpec = {
+    ...__naosComponentSpec,
+    mount: (kernel) => kernel.element.#mount(),
+    hydrate: (kernel) => kernel.element.#hydrate(),
+    update: (kernel, dirty) => kernel.element.#update(dirty),
+    syncFormValue: (kernel, dirty) => kernel.element.#syncFormValue(dirty)
+  };
   constructor() {
     super();
     this.#internals = this.attachInternals();
-    this[Symbol.for("naos.formControl")] = { formAssociated: true, internals: this.#internals, sync: () => this.#syncFormValue(null) };
-    const kernel = __naosCreateKernel(this, {
-      ...__naosComponentSpec,
-      mount: () => this.#mount(),
-      hydrate: () => this.#hydrate(),
-      update: (_kernel, dirtySources) => this.#update(dirtySources),
-      syncFormValue: (_kernel, dirtySources) => this.#syncFormValue(dirtySources)
-    });
+    this[Symbol.for("naos.formControl")] = { formAssociated: true, internals: this.#internals, sync: () => this.#syncFormValue(-1) };
+    const kernel = __naosCreateKernel(this, _SliderElement.#kernelSpec);
     this.#root = kernel.root;
     this[__naosKernel] = kernel;
   }
@@ -79,31 +77,25 @@ var SliderElement = class extends (globalThis.HTMLElement ?? class {
     this.#customError = next;
     this.#validateForm();
   }
-  #syncFormValue(dirtySources) {
-    const { form, host } = this.#createBindings();
-    if (__naosShouldUpdate(null, dirtySources)) {
-      this.#internals.setFormValue(formField(host().element)[submitValue](), formField(host().element)[saveState]());
-    }
+  #syncFormValue(dirty) {
+    this.#internals.setFormValue(formField(this.#host().element)[submitValue](), formField(this.#host().element)[saveState]());
     this.#validateForm();
   }
   #validateForm() {
-    const { form, host } = this.#createBindings();
-    const __naosAnchor = ((internals) => formField(host().element)[validateField](internals))(this.#internals);
+    const __naosAnchor = ((internals) => formField(this.#host().element)[validateField](internals))(this.#internals);
     if (this.#customError) this.#internals.setValidity({ customError: true }, this.#customError, __naosAnchor?.nodeType === 1 ? __naosAnchor : void 0);
-    ((internals) => formField(host().element)[presentValidity](internals))(this.#internals);
+    ((internals) => formField(this.#host().element)[presentValidity](internals))(this.#internals);
   }
   formResetCallback() {
-    const { form, host } = this.#createBindings();
     (() => {
-      formField(host().element)[resetField]();
+      formField(this.#host().element)[resetField]();
     })();
     __naosMarkAllDirty(this[__naosKernel]);
     __naosFlushSync(this[__naosKernel]);
   }
   formStateRestoreCallback(__naosSavedState, __naosRestoreMode) {
-    const { form, host } = this.#createBindings();
     ((state, mode) => {
-      formField(host().element)[restoreField](state, mode);
+      formField(this.#host().element)[restoreField](state, mode);
     })(__naosSavedState, __naosRestoreMode);
     __naosMarkAllDirty(this[__naosKernel]);
     __naosFlushSync(this[__naosKernel]);
@@ -113,27 +105,9 @@ var SliderElement = class extends (globalThis.HTMLElement ?? class {
   }
   #mount() {
     const node0 = document.createElement("div");
-    this.#node0 = node0;
     node0.setAttribute("part", "root");
-    const node1 = document.createElement("span");
-    this.#node1 = node1;
-    node1.setAttribute("part", "value-text");
-    node1.setAttribute("aria-hidden", "true");
-    node0.append(node1);
-    const node2 = document.createElement("div");
-    this.#node2 = node2;
-    node2.setAttribute("part", "control");
-    const node3 = document.createElement("div");
-    this.#node3 = node3;
-    node3.setAttribute("part", "track");
-    const node4 = document.createElement("div");
-    this.#node4 = node4;
-    node4.setAttribute("part", "range");
-    node3.append(node4);
-    node2.append(node3);
-    node0.append(node2);
+    node0.append((__naosStatic0 ??= __naosCreateTemplate`<span part="value-text" aria-hidden="true"></span><div part="control"><div part="track"><div part="range"></div></div></div>`).content.cloneNode(true));
     const node5 = document.createElement("template");
-    this.#node5 = node5;
     const node6 = document.createElement("div");
     this.#node6 = node6;
     node6.setAttribute("part", "thumb");
@@ -146,17 +120,9 @@ var SliderElement = class extends (globalThis.HTMLElement ?? class {
   }
   #hydrate() {
     try {
-      this.#node0 = this.#requiredHydrationElement("node0");
-      this.#node1 = this.#requiredHydrationElement("node1");
-      this.#node2 = this.#requiredHydrationElement("node2");
-      this.#node3 = this.#requiredHydrationElement("node3");
-      this.#node4 = this.#requiredHydrationElement("node4");
-      this.#node5 = this.#requiredHydrationElement("node5");
-      this.#node6 = this.#requiredHydrationElement("node6");
-    } catch (error) {
-      if (this.#isDevelopment()) {
-        throw error;
-      }
+      const markers = __naosHydrationMarkers(this.#root);
+      this.#node6 = __naosHydrationElement(markers, "node6");
+    } catch {
       this.#remount();
     }
   }
@@ -164,42 +130,12 @@ var SliderElement = class extends (globalThis.HTMLElement ?? class {
     this.#root.replaceChildren();
     this.#mount();
   }
-  #requiredHydrationElement(marker) {
-    const node = __naosFindHydrationMarker(this.#root, `[data-naos-node="${marker}"]`);
-    if (!(node instanceof Element)) {
-      throw this.#hydrationError(`missing [data-naos-node="${marker}"]`);
-    }
-    return node;
+  #host() {
+    return (this.#h ??= __naosHostApi(this[__naosKernel]))();
   }
-  #requiredHydrationText(marker) {
-    const markerElement = __naosFindHydrationMarker(this.#root, `[data-naos-text="${marker}"]`);
-    if (!(markerElement instanceof Element)) {
-      throw this.#hydrationError(`missing [data-naos-text="${marker}"]`);
-    }
-    let node = markerElement.firstChild;
-    if (!node) {
-      node = document.createTextNode("");
-      markerElement.append(node);
-    }
-    if (node.nodeType !== Node.TEXT_NODE) {
-      throw this.#hydrationError(`expected text for [data-naos-text="${marker}"]`);
-    }
-    return node;
-  }
-  #hydrationError(reason) {
-    return new Error(`Naos hydration mismatch for <${this.localName}>: ${reason}.`);
-  }
-  #isDevelopment() {
-    return import.meta.env?.DEV ?? true;
-  }
-  #createBindings() {
-    const form = this[Symbol.for("naos.formControl")];
-    const host = __naosHostApi(this[__naosKernel]);
-    return { form, host };
-  }
-  #update(dirtySources) {
-    const { form, host } = this.#createBindings();
-    if (__naosShouldUpdate([], dirtySources)) {
+  #update(dirty) {
+    if (!(dirty === -1)) return;
+    if (dirty === -1) {
       const node6_tabindex_value = 0;
       __naosSetAttr(this.#node6, "tabindex", node6_tabindex_value);
     }

@@ -82,6 +82,9 @@
     "node": ">=22"
   },
   "devDependencies": {
+    "@naos-ui/compiler": "^2.0.0",
+    "@naos-ui/core": "^2.0.0",
+    "@naos-ui/runtime": "^2.0.0",
     "@types/react": "19.3.0",
     "axe-core": "4.14.0",
     "esbuild": "0.25.12",
@@ -93,6 +96,7 @@
   "dependencies": {
     "@internationalized/date": "3.12.4",
     "@internationalized/number": "3.6.9",
+    "@naos-ui/virtual": "^2.0.0",
     "@ui-sdk/core": "0.1.0-beta.14"
   }
 }

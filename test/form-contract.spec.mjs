@@ -972,3 +972,35 @@ test("Tags submits repeated values and resets inside a detached form", async ({ 
     value: ["default"],
   });
 });
+
+test("tags reflect their form properties and treat boolean attributes by presence", async ({ page }) => {
+  await load(
+    page,
+    `<form><hplus-tags id="readonly" name="fixed" value='["x"]' readonly="false" aria-label="Fixed"></hplus-tags><hplus-tags id="required" required="false" aria-label="Required"></hplus-tags><hplus-tags id="plain" aria-label="Plain"></hplus-tags></form>`,
+  );
+  const fixed = page.locator("#readonly");
+  await expect(fixed.locator("input")).toHaveJSProperty("readOnly", true);
+  await expect(fixed.locator("button")).toBeDisabled();
+  await fixed.locator("input").focus();
+  await page.keyboard.type("y");
+  await page.keyboard.press("Enter");
+  expect(await fixed.evaluate((host) => [host.readOnly, host.value])).toEqual([true, ["x"]]);
+  await fixed.evaluate((host) => (host.readOnly = false));
+  await expect(fixed.locator("input")).toHaveJSProperty("readOnly", false);
+  await expect(fixed.locator("button")).toBeEnabled();
+  expect(await fixed.evaluate((host) => host.hasAttribute("read-only"))).toBe(false);
+
+  expect(await page.locator("#required").evaluate((host) => [host.required, host.validity.valueMissing])).toEqual([
+    true,
+    true,
+  ]);
+
+  const reflected = await page.locator("#plain").evaluate((host) => {
+    const read = () => ["name", "required", "disabled"].map((name) => host.getAttribute(name));
+    Object.assign(host, { name: "topics", required: true, disabled: true });
+    const set = [read(), host.matches(":disabled"), host.form.elements.namedItem("topics") === host];
+    Object.assign(host, { required: false, disabled: false });
+    return [...set, read(), host.matches(":disabled")];
+  });
+  expect(reflected).toEqual([["topics", "", ""], true, true, ["topics", null, null], false]);
+});

@@ -1,7 +1,8 @@
 import type { TextFieldControl } from "./text-field-base.js";
 import { formControl, host } from "@naos-ui/core";
 import { formField, presentValidity, saveState, validateField, resetField, restoreField } from "./naos-form.js";
-import { hostStyles, inputStyles } from "./styles.js";
+import { hostStyles } from "./styles.js";
+import { inputStyles } from "./input-styles.js";
 import { otpStyle } from "./otp-style.js";
 
 export const options = { define: false, delegatesFocus: true, styles: [hostStyles, inputStyles, otpStyle] };

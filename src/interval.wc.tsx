@@ -8,7 +8,8 @@ import {
   resetField,
   restoreField,
 } from "./naos-form.js";
-import { hostStyles, inputStyles } from "./styles.js";
+import { hostStyles } from "./styles.js";
+import { inputStyles } from "./input-styles.js";
 import { intervalStyle } from "./interval-style.js";
 
 export const options = { define: false, delegatesFocus: true, styles: [hostStyles, inputStyles, intervalStyle] };
