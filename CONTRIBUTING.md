@@ -4,7 +4,7 @@ html+ is an early prototype. Open an issue before starting a new element or a la
 
 ## Set up
 
-Use Node.js 22.12 or later and npm to run the development tools.
+Use Node.js 24 or later and npm to run the development tools.
 
 ```sh
 npm ci
@@ -20,7 +20,7 @@ Author an element's shadow markup in `src/*.wc.tsx`. Related elements can inheri
 
 Use Naos `formControl()` for form-associated elements. It exposes the native form API and retains custom validation messages across resets. The field’s `validate` callback applies its own constraints and can return a shadow editor as the focus target for custom errors. Use `afterValidate` to update an editor’s `aria-invalid` from the final validity state.
 
-Generated modules and their shared Naos runtime are checked in. Normal builds, tarballs and consumer installations work from the HTML+ checkout alone. To regenerate after a TSX or toolchain change, use the Naos packages that `npm ci` installs. They need Node.js 24 or later.
+Generated modules and their shared Naos runtime are checked in. Normal builds, tarballs and consumer installations work from the HTML+ checkout alone. To regenerate after a TSX or toolchain change, use the Naos packages that `npm ci` installs.
 
 ```sh
 npm ci
@@ -76,7 +76,7 @@ By contributing, you agree that your contribution is licensed under the [Apache 
 
 ## Deployment
 
-[`.github/workflows/pages.yml`](.github/workflows/pages.yml) runs `npm test` on pull requests and on `main`, along with a Node.js 22 job that runs the unit tests. CI uses the official `mcr.microsoft.com/playwright` image with browsers and Linux dependencies preinstalled; keep its version aligned with Playwright in `package-lock.json` when upgrading.
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml) runs `npm test` on pull requests and on `main`, along with a Node.js 24 job that runs the unit tests. CI uses the official `mcr.microsoft.com/playwright` image with browsers and Linux dependencies preinstalled; keep its version aligned with Playwright in `package-lock.json` when upgrading.
 
 Successful pushes to `main` and manual runs deploy the `site/` export to GitHub Pages, which uses **GitHub Actions** as its publishing source. Pull requests verify without deploying. The project site is at the root, and the playground and gallery are under `/demo/`. The site runs entirely in the browser, with no application backend or analytics.
 

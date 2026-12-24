@@ -79,7 +79,7 @@
     "docs:api": "node scripts/build.mjs && node scripts/generate-api.mjs"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=24"
   },
   "devDependencies": {
     "@naos-ui/compiler": "^2.0.0",

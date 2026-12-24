@@ -45,14 +45,14 @@ jobs:
           path: site
 
   minimum-node:
-    # package.json promises Node.js 22; browsers are covered by the verify job.
+    # package.json promises Node.js 24; browsers are covered by the verify job.
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.1.0
         with:
-          node-version: '22'
+          node-version: '24'
           cache: npm
       - run: npm ci
       - run: npm run test:unit

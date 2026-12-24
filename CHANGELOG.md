@@ -36,6 +36,7 @@ User-visible changes to html+. No package has been published yet, so everything 
 
 ### Changed
 
+- Installing and building html+ needs Node.js 24 or later, like the Naos 2.0 packages it depends on.
 - Moving the highlight in Select and Combobox updates only the two rows involved instead of the whole list.
 - Components are compiled with the published Naos 2.0 packages. Its runtime adds about 1.6 KB gzipped to the smallest entries; see [element sizes](docs/SIZES.md).
 - Tabs, Accordion, Radio Group, and Toggle Group update only the shadow nodes that a change affects.
