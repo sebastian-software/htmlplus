@@ -192,6 +192,7 @@ document.querySelector("#load-example")!.addEventListener("click", () => {
   document.querySelector("hplus-select")!.value = "standard";
   document.querySelector("hplus-combobox")!.value = "DE";
   document.querySelector("hplus-date-picker")!.value = "2026-10-28";
+  document.querySelector("hplus-date-input")!.value = "2026-10-01";
   document.querySelector("hplus-date-range-picker")!.value = ["2026-10-28", "2026-11-03"];
   tags.value = ["html", "web-components"];
   document.querySelector("hplus-editable")!.value = "Quarterly report";
@@ -249,6 +250,9 @@ await Promise.all(
     "hplus-date-range-picker",
     "hplus-editable",
     "hplus-file-upload",
+    "hplus-date-input",
+    "hplus-toolbar",
+    "hplus-atom",
   ].map((name) => customElements.whenDefined(name)),
 );
 render();

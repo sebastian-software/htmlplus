@@ -50,7 +50,7 @@ import "htmlplus/switch";
 | Import | What it does |
 | --- | --- |
 | `htmlplus/<name>`, such as `htmlplus/date-picker` | Registers that element and exports its class |
-| `htmlplus` | Registers all twenty-nine elements and exports their classes |
+| `htmlplus` | Registers all thirty-two elements and exports their classes |
 | `htmlplus/react` | JSX types for React 19 |
 | `htmlplus/native.css`, `themes.css`, `shadcn.css` | The optional stylesheets |
 
@@ -60,7 +60,7 @@ Each element has a built-in neutral base, so no stylesheet is required. Customiz
 
 ## Elements
 
-There are twenty-three form controls using `ElementInternals`, plus Accordion, Tabs, Collapsible, Progress, Avatar, and Native Field, which submit nothing themselves. Fifteen elements use the Vercel UI SDK internally and expose ordinary custom elements. [The element reference](docs/ELEMENTS.md) lists each element's attributes, properties, methods, and parts.
+There are twenty-four form controls using `ElementInternals`, plus Accordion, Tabs, Collapsible, Toolbar, Progress, Avatar, Atom, and Native Field, which submit nothing themselves. Fifteen elements use the Vercel UI SDK internally and expose ordinary custom elements. [The element reference](docs/ELEMENTS.md) lists each element's attributes, properties, methods, and parts.
 
 | Element | Behavior | Reference |
 | --- | --- | --- |
@@ -86,6 +86,7 @@ There are twenty-three form controls using `ElementInternals`, plus Accordion, T
 | [`hplus-combobox`](docs/SELECTION-CONTROLS.md) | Searchable selection; query text never becomes a form entry | [API](docs/ELEMENTS.md#hplus-combobox) |
 | [`hplus-tags`](#current-value-contract) | Add and remove tags that submit as repeated entries | [API](docs/ELEMENTS.md#hplus-tags) |
 | [`hplus-file-upload`](docs/FILE-UPLOAD.md) | File picker and dropzone with type, size, and count rules; submits real `File` entries | [API](docs/ELEMENTS.md#hplus-file-upload) |
+| [`hplus-date-input`](docs/DATE-INPUT.md) | Day, month, and year segments in the locale's order, with strict date-only submission | [API](docs/ELEMENTS.md#hplus-date-input) |
 | [`hplus-date-picker`](docs/DATE-PICKER.md) | Localized editor and calendar with strict date-only submission | [API](docs/ELEMENTS.md#hplus-date-picker) |
 | [`hplus-date-range-picker`](docs/DATE-RANGE-PICKER.md) | Two editors, range selection, and two named ISO entries | [API](docs/ELEMENTS.md#hplus-date-range-picker) |
 | [`hplus-accordion`](docs/INTERACTIONS.md#accordion-disclosure-sections) | Disclosure sections; contained fields keep their own form values | [API](docs/ELEMENTS.md#hplus-accordion) |
@@ -93,6 +94,8 @@ There are twenty-three form controls using `ElementInternals`, plus Accordion, T
 | [`hplus-collapsible`](docs/INTERACTIONS.md#collapsible-one-disclosure) | One disclosure that opens itself around an invalid field | [API](docs/ELEMENTS.md#hplus-collapsible) |
 | [`hplus-progress`](docs/EVERYDAY-CONTROLS.md#progress) | Determinate or indeterminate progress with a localized percentage | [API](docs/ELEMENTS.md#hplus-progress) |
 | [`hplus-avatar`](docs/EVERYDAY-CONTROLS.md#avatar) | Profile image with a named fallback while it is missing, loading, or broken | [API](docs/ELEMENTS.md#hplus-avatar) |
+| [`hplus-toolbar`](docs/INTERACTIONS.md#toolbar-one-tab-stop-for-a-row-of-controls) | One Tab stop and arrow-key navigation for a row of controls | [API](docs/ELEMENTS.md#hplus-toolbar) |
+| [`hplus-atom`](docs/EVERYDAY-CONTROLS.md#atom-icon-and-label) | An icon and a label on a shared baseline, with no gap when one is missing | [API](docs/ELEMENTS.md#hplus-atom) |
 
 Actions stay real buttons: the [native Button family](docs/EVERYDAY-CONTROLS.md#native-buttons) is `<button class="hp-button">` styled by `native.css`. Wrap several in [`.hp-button-group`](docs/EVERYDAY-CONTROLS.md#button-group) to join them in a row or column.
 
@@ -151,7 +154,7 @@ All three support ordinary form association, fieldset disabling, reset, `setCust
 
 The custom form controls depend on JavaScript. There is no no-JavaScript fallback for them and no server-rendering integration: elements render no Declarative Shadow DOM, and the modules read `document` on import, so they can't be imported in a server runtime. A server can still emit the element tags and attributes for the browser to upgrade.
 
-Native Field and the Button family keep native behavior without JavaScript, and `native.css` supplies their base appearance. Accordion, Tabs, and Collapsible keep their content in light DOM, so that content is present before upgrade.
+Native Field and the Button family keep native behavior without JavaScript, and `native.css` supplies their base appearance. Accordion, Tabs, Collapsible, Toolbar, and Atom keep their content in light DOM, so it is present before upgrade.
 
 Before upgrade, an element has no shadow root or layout, and child `<option>` elements can show as plain text. html+ ships no pre-upgrade CSS. Use `:defined` to reserve space and hide raw options, adjusting the selectors to the elements you use:
 
@@ -175,12 +178,13 @@ This is ordinary CSS and the project's tests don't exercise it.
 - [Forms and validation](docs/FORMS.md): showing errors, validity flags per element, replacing messages, and framework use.
 - [Styling](docs/STYLING.md): tokens, parts, states, presets, and the shadcn adapter.
 - [Native fields](docs/NATIVE-FIELDS.md): styled native input, textarea, and select.
-- [Everyday controls](docs/EVERYDAY-CONTROLS.md): Checkbox, Radio Group, Toggle Group, Number Input, Password Input, Editable, native buttons and button groups, Progress, and Avatar.
+- [Everyday controls](docs/EVERYDAY-CONTROLS.md): Checkbox, Radio Group, Toggle Group, Number Input, Password Input, Editable, native buttons and button groups, Progress, Avatar, and Atom.
 - [File Upload](docs/FILE-UPLOAD.md): picking, dropping, rejection rules, and `File` entries.
 - [Formatted fields](docs/FORMATTED-FIELDS.md): IBAN and OTP presentation and editing.
-- [Interaction elements](docs/INTERACTIONS.md): Toggle, Accordion, Tabs, and Collapsible.
+- [Interaction elements](docs/INTERACTIONS.md): Toggle, Accordion, Tabs, Collapsible, and Toolbar.
 - [Numeric choices](docs/NUMERIC-CHOICES.md): Slider, Range Slider, and Rating.
 - [Select and Combobox](docs/SELECTION-CONTROLS.md): identifiers, queries, options, and popups.
+- [Date Input](docs/DATE-INPUT.md): date entry in day, month, and year segments.
 - [Date Picker](docs/DATE-PICKER.md) and [Date Range Picker](docs/DATE-RANGE-PICKER.md): ISO values, parsing, and calendars.
 - [Locale formatting](docs/LOCALE.md): inherited language, Intl dates and numbers, and week information.
 

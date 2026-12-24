@@ -1,6 +1,6 @@
 # Everyday form controls
 
-Checkbox, Radio Group, Number Input, Password Input, and Toggle Group use the UI SDK behind form-associated custom elements. Editable is one too, built on a native input without the SDK. The optional native Button stylesheet supplies the same theme contract without replacing HTML's button semantics. Progress and Avatar are displays that submit nothing and need no SDK code. All of them have Base and styled examples in the gallery; appearance, palette, and surface depth remain independent.
+Checkbox, Radio Group, Number Input, Password Input, and Toggle Group use the UI SDK behind form-associated custom elements. Editable is one too, built on a native input without the SDK. The optional native Button stylesheet supplies the same theme contract without replacing HTML's button semantics. Progress and Avatar are displays that submit nothing and need no SDK code. [Atom](#atom-icon-and-label) lines up an icon with a label inside any control. All of them have Base and styled examples in the gallery; appearance, palette, and surface depth remain independent.
 
 ## Checkbox and table selection
 
@@ -171,10 +171,35 @@ The fallback shows while there is no source, the image is loading, or it failed.
 
 Set `width`, `height`, and `border-radius` on the host; the default is a 40px circle. Parts: `root`, `image`, and `fallback`. The `image` part exists only while there is a source.
 
+## Atom: icon and label
+
+```html
+<button class="hp-button" type="button">
+  <hplus-atom><svg slot="icon" viewBox="0 0 24 24">…</svg>Save</hplus-atom>
+</button>
+<hplus-toggle aria-label="Bold">
+  <hplus-atom><svg slot="icon" viewBox="0 0 24 24">…</svg></hplus-atom>
+</hplus-toggle>
+<hplus-atom label="Approved" placement="end"><svg slot="icon" viewBox="0 0 24 24">…</svg></hplus-atom>
+```
+
+`hplus-atom` arranges one icon and one line of text. It inherits font and color, so it takes on the button, tab, or sentence around it. It has no interaction, no value, and no form entry.
+
+- **Content:** the icon goes into `slot="icon"`. The label is the default content, or the `label` attribute when there is none.
+- **No leftover gap:** without an icon or without a label, the other part stands alone. `:state(icon-only)` and `:state(label-only)` match those cases.
+- **`placement`:** `start` (default), `end`, `top`, or `bottom`. `start` and `end` follow the text direction.
+- **Alignment:** the label sits on the surrounding baseline, and an icon of any size is centered on that line.
+- **Truncation:** a label that doesn't fit ends in an ellipsis on one line, and the icon keeps its size. Limit the width on the atom or its container.
+- **Size:** `--hp-atom-icon-size` sizes a slotted `svg` or `img` and defaults to about the text height. `--hp-atom-gap` defaults to `0.5em`. Icons of other kinds, such as icon fonts, keep their own size.
+
+Parts are `root`, `icon`, and `label`.
+
+**Accessible names:** the icon is hidden from assistive technology beside a label. An icon on its own needs a name. Inside a control, name the control, as the Toggle above does. For a standalone icon, set `aria-label` on the atom, which then becomes one image. An SVG with its own `<title>` also works.
+
 ## Shared contract and evidence
 
 All six form-associated hosts support name/form association, external labels, disabled fieldsets, native validation, persistent custom errors, defaults/reset, silent property assignment, and state-restoration callbacks. User value changes emit one bubbling, composed input/change pair for checkbox and group changes. Native text input events remain native; step actions emit one pair for each changed value. All internal interaction controls remain in shadow DOM and do not duplicate outer form entries.
 
-`test/everyday-controls.spec.mjs` checks table aggregation, independent mixed/checked submission, keyboard groups, disabled/dynamic options, localized numeric values, undo, password selection and visibility, outer forms, reset/reconnects, Light/Dark, surfaces, mobile, text scaling, and native buttons without JavaScript. `test/editable.spec.mjs` checks Editable's modes, buttons, events, composition input, validation, labels, reset, replaced strings, and axe rules. `test/companion-elements.spec.mjs` checks Progress and Avatar, and `test/built-in-styles.spec.mjs` checks Button Group. Real browser-history restoration, physical touch devices, password managers, and manual assistive-technology checks remain separate evidence gaps. Full message-framework integration remains planned.
+`test/everyday-controls.spec.mjs` checks table aggregation, independent mixed/checked submission, keyboard groups, disabled/dynamic options, localized numeric values, undo, password selection and visibility, outer forms, reset/reconnects, Light/Dark, surfaces, mobile, text scaling, and native buttons without JavaScript. `test/editable.spec.mjs` checks Editable's modes, buttons, events, composition input, validation, labels, reset, replaced strings, and axe rules. `test/companion-elements.spec.mjs` checks Progress and Avatar, `test/atom.spec.mjs` checks Atom, and `test/built-in-styles.spec.mjs` checks Button Group. Real browser-history restoration, physical touch devices, password managers, and manual assistive-technology checks remain separate evidence gaps. Full message-framework integration remains planned.
 
 Files have their own element, [File Upload](FILE-UPLOAD.md). Deferred components are tracked separately: [Color Picker](https://github.com/sebastian-software/htmlplus/issues/3), and [Tree View](https://github.com/sebastian-software/htmlplus/issues/4).

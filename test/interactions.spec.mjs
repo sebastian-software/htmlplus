@@ -3,7 +3,7 @@ import { test, expect } from "playwright/test";
 const data = (page) => page.locator("#demo-form").evaluate((form) => [...new FormData(form)]);
 test.beforeEach(async ({ page }) => {
   await page.goto("/demo/");
-  await expect(page.getByText("34 entries", { exact: true })).toBeVisible();
+  await expect(page.getByText("35 entries", { exact: true })).toBeVisible();
 });
 
 test("toggle uses a native pressed button and submits one value with one user event pair", async ({ page }) => {
@@ -322,6 +322,9 @@ test("new styling recipes use their displayed overrides and retain their form co
     ["hplus-toggle", "Toggle"],
     ["hplus-accordion", "Accordion"],
     ["hplus-tabs", "Tabs"],
+    ["hplus-toolbar", "Toolbar"],
+    ["hplus-atom", "Atom"],
+    ["hplus-date-input", "Date Input"],
   ]) {
     await page.getByRole("navigation", { name: "Components" }).getByRole("link", { name: title, exact: true }).click();
     await expect(page.locator("#recipe-element")).toHaveText(`<${element}>`);

@@ -29,7 +29,7 @@
 
   <main id="playground">
     <div class="intro">
-      <div><h1>Let HTML do the form work.</h1><p>Twenty-nine components, one ordinary form. Change a field or explore a panel and see what the browser would send.</p></div>
+      <div><h1>Let HTML do the form work.</h1><p>Thirty-two components, one ordinary form. Change a field or explore a panel and see what the browser would send.</p></div>
       <span class="preview-label"><span aria-hidden="true"></span> Early preview</span>
     </div>
 
@@ -68,6 +68,16 @@
                 </section>
               </hplus-accordion>
               <p class="feedback">Closed sections keep their form values. Invalid fields reveal their section.</p>
+            </div>
+            <div class="field">
+              <div class="field-heading"><span class="component-label" id="toolbar-heading">Message formatting</span><a class="recipe-link" href="./styling.html#hplus-toolbar" aria-label="Style hplus-toolbar"><code>&lt;hplus-toolbar&gt;</code></a></div>
+              <hplus-toolbar id="format-toolbar" aria-labelledby="toolbar-heading">
+                <button class="hp-button" data-variant="ghost" data-size="sm" type="button"><hplus-atom><svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-4"/></svg>Undo</hplus-atom></button>
+                <button class="hp-button" data-variant="ghost" data-size="sm" type="button"><hplus-atom><svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5M20 9H9a5 5 0 0 0 0 10h4"/></svg>Redo</hplus-atom></button>
+                <hr aria-orientation="vertical">
+                <hplus-toggle aria-label="Bulleted list"><hplus-atom><svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></hplus-atom></hplus-toggle>
+              </hplus-toolbar>
+              <p class="feedback">One Tab stop. Arrow keys, Home, and End move between the controls. Each icon and label is an <a href="./styling.html#hplus-atom" aria-label="Style hplus-atom"><code>&lt;hplus-atom&gt;</code></a>.</p>
             </div>
             <p class="field-section">02 <span>Identifiers & verification</span></p>
             <div class="field">
@@ -118,6 +128,11 @@
               <div class="field-heading"><label for="date-field">Delivery date</label><a class="recipe-link" href="./styling.html#hplus-date-picker" aria-label="Style hplus-date-picker"><code>&lt;hplus-date-picker&gt;</code></a></div>
               <hplus-date-picker id="date-field" name="delivery_date" value="2026-10-28" min="2026-10-01" max="2027-12-31" aria-describedby="date-feedback" required></hplus-date-picker>
               <p class="feedback" id="date-feedback">Enter MM/DD/YYYY or choose a day. The form receives YYYY-MM-DD without a time zone.</p>
+            </div>
+            <div class="field" id="date-input-example">
+              <div class="field-heading"><label for="date-input-field">Invoice date</label><a class="recipe-link" href="./styling.html#hplus-date-input" aria-label="Style hplus-date-input"><code>&lt;hplus-date-input&gt;</code></a></div>
+              <hplus-date-input id="date-input-field" name="invoice_date" value="2026-10-01" min="2026-01-01" aria-describedby="date-input-feedback" required></hplus-date-input>
+              <p class="feedback" id="date-input-feedback">Type digits, step with the arrow keys, or paste a whole date. The form receives YYYY-MM-DD.</p>
             </div>
             <div class="field" id="date-range-example">
               <div class="field-heading"><label for="date-range-field">Travel period</label><a class="recipe-link" href="./styling.html#hplus-date-range-picker" aria-label="Style hplus-date-range-picker"><code>&lt;hplus-date-range-picker&gt;</code></a></div>
@@ -258,7 +273,7 @@
 
       <aside class="inspector-column" aria-labelledby="data-heading">
         <section class="inspector">
-          <div class="inspector-heading"><div class="data-title"><span class="live-light" aria-hidden="true"></span><h2 id="data-heading">Live form data</h2></div><span id="entry-count" class="entry-count">34 entries</span></div>
+          <div class="inspector-heading"><div class="data-title"><span class="live-light" aria-hidden="true"></span><h2 id="data-heading">Live form data</h2></div><span id="entry-count" class="entry-count">35 entries</span></div>
           <div class="inspector-toolbar"><div class="view-switch" role="group" aria-label="Data format"><button type="button" data-view="entries" aria-pressed="true">Entries</button><button type="button" data-view="json" aria-pressed="false">JSON</button></div><span class="reading-label">new FormData(form)</span></div>
           <div id="entries-view" class="data-view" tabindex="0" role="region" aria-label="Form entries table"><table><caption class="visually-hidden">Current form entries, preserving repeated field names</caption><thead><tr><th scope="col">Name</th><th scope="col">Value</th></tr></thead><tbody id="entries-body"></tbody></table><p id="empty-data" class="empty-data" hidden>No entries. Disabled fields are left out of FormData.</p></div>
           <div id="json-view" class="data-view" hidden><pre class="json-code" id="json-output" aria-label="Current form data as JSON"></pre><p class="json-note">Repeated names become arrays in this JSON view.</p></div>

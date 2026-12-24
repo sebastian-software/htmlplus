@@ -76,6 +76,16 @@ const elements = {
     // The part exists as soon as a source is requested; the broken image is never fetched.
     attributes: 'src="data:," alt="Ada Lovelace" fallback="AL"',
   },
+  "hplus-toolbar": {
+    summary: "One Tab stop and arrow-key navigation for a row of controls.",
+    guide: "INTERACTIONS.md#toolbar-one-tab-stop-for-a-row-of-controls",
+    markup: '<button type="button">Bold</button>',
+  },
+  "hplus-atom": {
+    summary: "Aligned icon and label for buttons, tabs, badges, and text.",
+    guide: "EVERYDAY-CONTROLS.md#atom-icon-and-label",
+    markup: '<svg slot="icon"></svg>Save',
+  },
   "hplus-slider": { summary: "One bounded number chosen by pointer or keyboard.", guide: "NUMERIC-CHOICES.md" },
   "hplus-range-slider": {
     summary: "Two ordered boundaries with explicitly named form entries.",
@@ -93,6 +103,10 @@ const elements = {
     guide: "SELECTION-CONTROLS.md",
     markup: options,
     attributes: 'value="a"',
+  },
+  "hplus-date-input": {
+    summary: "Date entry in locale-ordered day, month, and year segments with one ISO form entry.",
+    guide: "DATE-INPUT.md",
   },
   "hplus-date-picker": {
     summary: "Localized date editor and calendar with one ISO form entry.",

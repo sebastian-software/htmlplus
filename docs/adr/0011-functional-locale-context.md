@@ -8,17 +8,17 @@
 
 ## Decision and rationale
 
-Use the platform's BCP 47 language context as the default formatting context for Date Picker, Date Range Picker, and Number Input. An explicit component `locale` overrides the nearest inherited `lang`; absent language context falls back to browser language. Observe the current ancestor chain, including shadow boundaries, and reconnect when the component moves. Avoid observing every document mutation. Ordinary `<html lang>` becomes useful without requiring a separate locale assignment on every field.
+Use the platform's BCP 47 language context as the default formatting context for Date Input, Date Picker, Date Range Picker, and Number Input. An explicit component `locale` overrides the nearest inherited `lang`; absent language context falls back to browser language. Observe the current ancestor chain, including shadow boundaries, and reconnect when the component moves. Avoid observing every document mutation. Ordinary `<html lang>` becomes useful without requiring a separate locale assignment on every field.
 
 Use Intl for date order, separators, numeric digits, calendar names, and regional week information where supported. Reuse the existing date model's locale data when week information is unavailable. Keep Gregorian ISO date values and decimal-point number serialization independent of display conventions. A locale's numbering system changes its visible digits; an alternate calendar system does not change the date model in this slice.
 
-Locale changes are silent configuration changes. Reformat complete values from their canonical meaning, preserve invalid drafts without reinterpreting them, and close open date popups when context changes. HTML direction remains an independent `dir` contract. Calendar names come from Intl; interface messages and application labels remain separate localization inputs.
+Locale changes are silent configuration changes. Reformat complete values from their canonical meaning, preserve invalid drafts without reinterpreting them, and close open date popups when context changes. HTML direction remains an independent `dir` contract, except that Date Input's segments follow the direction of the locale's numeric date. Calendar names come from Intl; interface messages and application labels remain separate localization inputs.
 
-Both demo pages offer a functional Locale picker, with a tab-session preference and language scoped to the five relevant component hosts. English page copy retains its own language. The Arabic example explicitly supplies RTL direction. Copied recipe markup records the same language and direction. This lets people compare formats without presenting partly translated copy as a translated application.
+Both demo pages offer a functional Locale picker, with a tab-session preference and language scoped to the six relevant component hosts. English page copy retains its own language. The Arabic example explicitly supplies RTL direction. Copied recipe markup records the same language and direction. This lets people compare formats without presenting partly translated copy as a translated application.
 
 File Upload follows the same inherited language for displayed file sizes. It has no explicit `locale`, because nothing it parses or submits depends on one.
 
-Select, Combobox, Tags, Editable, File Upload, and Progress take replacement strings through an `i18n` property. `lang` never selects a translation: html+ ships English only, and mixing a page language with untranslated strings would be unpredictable. The inherited language only picks the plural form of a replaced count message. The helpers in `src/i18n.ts` are shared so that other elements can adopt the same property.
+Date Input, Select, Combobox, Tags, Editable, File Upload, and Progress take replacement strings through an `i18n` property. `lang` never selects a translation: html+ ships English only, and mixing a page language with untranslated strings would be unpredictable. The inherited language only picks the plural form of a replaced count message. The helpers in `src/i18n.ts` are shared so that other elements can adopt the same property.
 
 ## Consequences and alternatives
 
@@ -49,3 +49,4 @@ Unit checks round-trip localized digits, separators, strict ISO dates, and four-
 - 2026-12-24: Added the `i18n` property for built-in strings, starting with Select, Combobox, and Tags.
 - 2026-12-24: Applied both contracts to Progress: its percentage follows the locale context, and `i18n` replaces its two built-in strings.
 - 2026-12-24: File Upload follows the inherited language for file sizes, and it and Editable adopted the `i18n` property.
+- 2026-12-24: Date Input adopted the same locale context and `i18n` property.

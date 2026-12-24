@@ -457,6 +457,22 @@ test("labels name the group, focus the first segment, and hints reach its editor
   await expect(month).toHaveAttribute("aria-invalid", "false");
 });
 
+test("a wrapping label keeps focus on the clicked segment", async ({ page }) => {
+  const field = await load(page, 'value="2028-02-29"');
+  await field.evaluate((host) => {
+    const label = document.createElement("label");
+    label.append("Return ");
+    host.replaceWith(label);
+    label.append(host);
+  });
+  for (const name of ["year", "day", "month"]) {
+    await segment(page, name).click();
+    expect(await active(field)).toBe(name);
+  }
+  await page.getByText("Return").click({ position: { x: 2, y: 5 } });
+  expect(await active(field)).toBe("month");
+});
+
 test("Enter commits the edit and submits like a native field", async ({ page }) => {
   await load(page, "required");
   await segment(page, "month").focus();

@@ -35,6 +35,9 @@ test("every element has two working previews, matching form values, and its own 
     "Progress",
     "Avatar",
     "Tabs",
+    "Toolbar",
+    "Atom",
+    "Date Input",
   ];
   await expect(navigation.getByRole("link")).toHaveCount(names.length);
   for (const name of names) {
@@ -45,7 +48,7 @@ test("every element has two working previews, matching form values, and its own 
       .locator(".recipe-preview form")
       .evaluateAll((forms) => forms.map((form) => [...new FormData(form)]));
     expect(values[0]).toEqual(values[1]);
-    if (!["Button", "Progress", "Avatar"].includes(name)) expect(values[0].length).toBeGreaterThan(0);
+    if (!["Button", "Progress", "Avatar", "Atom"].includes(name)) expect(values[0].length).toBeGreaterThan(0);
     expect(await page.locator("#recipe-code").innerText()).toContain(
       name.startsWith("Button") ? ".hp-button" : name === "Native Field" ? "hplus-field" : "::part(",
     );
@@ -141,7 +144,7 @@ test("neutral defaults, focus, and recipe layout work on desktop and mobile", as
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: test.info().outputPath("styling-mobile.png"), fullPage: true });
   await page.getByRole("link", { name: "Form playground" }).click();
-  await expect(page.getByText("34 entries", { exact: true })).toBeVisible();
+  await expect(page.getByText("35 entries", { exact: true })).toBeVisible();
   await expect.poll(() => page.locator("#demo-form").evaluate((form) => [...new FormData(form)])).toEqual(before);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

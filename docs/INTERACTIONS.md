@@ -1,6 +1,6 @@
-# Toggle, Accordion, Tabs, and Collapsible
+# Toggle, Accordion, Tabs, Collapsible, and Toolbar
 
-Toggle, Accordion, and Tabs use the Vercel UI SDK. Collapsible is a native button and needs no SDK code. Their public surface is ordinary custom elements and DOM events. Import `htmlplus` to register the catalog or load one entry, such as `htmlplus/tabs`.
+Toggle, Accordion, and Tabs use the Vercel UI SDK. Collapsible is a native button and Toolbar only moves focus, so neither needs SDK code. Their public surface is ordinary custom elements and DOM events. Import `htmlplus` to register the catalog or load one entry, such as `htmlplus/tabs`.
 
 ## Toggle: a form field with a pressed state
 
@@ -97,14 +97,52 @@ Collapsible isn't form-associated. Its content stays in its original DOM and for
 
 Parts: `root`, `trigger`, `label`, `indicator`, and `content`.
 
+## Toolbar: one Tab stop for a row of controls
+
+```html
+<hplus-toolbar aria-label="Text formatting">
+  <button type="button">Undo</button>
+  <button type="button">Redo</button>
+  <hr aria-orientation="vertical">
+  <hplus-toggle name="bold">Bold</hplus-toggle>
+  <hplus-toggle name="italic">Italic</hplus-toggle>
+</hplus-toolbar>
+```
+
+`hplus-toolbar` groups controls that stay in light DOM, native ones and `hplus-*` elements alike. They keep their own semantics, values, events, and form entries. The toolbar itself is not a form control.
+
+The whole row is one Tab stop. Tab enters at the control used last, and Tab again leaves the toolbar.
+
+- Arrow Left and Arrow Right move between controls and wrap around. `dir="rtl"` mirrors them. Home and End reach the first and last control.
+- `orientation="vertical"` uses Arrow Up and Arrow Down instead. `.orientation` exposes the same setting.
+- Disabled, hidden, and inert controls are skipped. Controls can be added, removed, disabled, or hidden at any time. If the current control becomes unavailable, the Tab stop moves to a nearby one.
+- `disabled` makes the whole content inert: nothing in it takes focus, clicks, or keys. It does not change form entries, unlike a disabled fieldset.
+- Name it with `aria-label` or `aria-labelledby`.
+- `.focus()` focuses the current Tab stop.
+
+### Controls that use the arrow keys
+
+Some controls need the same keys, and they come first:
+
+- A text editor keeps the arrow keys until the caret reaches its edge. Home and End always stay with the editor.
+- An open select, menu button, or date picker keeps its keys until it closes.
+- Segments of a [Date Input](DATE-INPUT.md) move within the field first; the outer segments hand over to the toolbar.
+- Toggle Group, Slider, a native number input, and similar controls use the arrow keys themselves. Tab moves past them: leaving such a control with Tab makes the next control the toolbar's Tab stop, so everything behind it stays reachable.
+
+Avoid placing more than one control of the last kind in a toolbar. Popovers, dialogs, menus, listboxes, and nested toolbars inside the element are not part of the row.
+
+The toolbar manages the `tabindex` attribute of its controls and restores the original when a control leaves. To make another element part of the row, give it `tabindex="0"`.
+
+The part is `root`, `--hp-toolbar-gap` sets the space between controls, and slotted `<hr>` elements become separators. Set `aria-orientation="vertical"` on a separator in a horizontal toolbar, because an `<hr>` is horizontal by default.
+
 ## Validation, styling, and evidence
 
 Inactive section wrappers retain native editor layout boxes while collapsing to zero block size, clipping their contents, and hiding their visibility. They are inert, so their descendants cannot receive focus or appear as interactive accessibility content. This preserves Firefox undo history across section changes without cloning editors or rewriting values. Fields in closed sections continue to contribute their values and constraints. [ADR-0003](adr/0003-specialized-native-inputs.md) records why the hiding styles do not use `display: none`.
 
 Native interactive validation reveals the first invalid field's section before the browser focuses it, including nested Tabs, Accordion, and Collapsible and form-associated custom fields. If other invalid fields remain in hidden sibling sections during the same validation task, their native validation UI is suppressed to avoid invisible focus targets; the fields remain invalid and continue to block submission. The next validation attempt can reveal them after the earlier field is fixed. Checking validity with `checkValidity()` fires the same `invalid` events, so it reveals sections too. Programmatically closing a section that contains focus returns focus to its header, tab, or trigger when available.
 
-All four elements include a neutral base, inherited `--hp-*` tokens, and deliberate CSS parts. The styling gallery includes Pill, Boxed, and Underline variations with the exact CSS used by their previews. The examples' labels and native inputs are application content: style them with ordinary CSS, as demonstrated by `.native-field` in [demo/styles.css](../demo/styles.css). They are not private shadow editors or component parts.
+All five elements include a neutral base, inherited `--hp-*` tokens, and deliberate CSS parts. The styling gallery includes Pill, Boxed, Underline, and Flat variations with the exact CSS used by their previews. The examples' labels and native inputs are application content: style them with ordinary CSS, as demonstrated by `.native-field` in [demo/styles.css](../demo/styles.css). They are not private shadow editors or component parts.
 
-The [browser checks](../test/interactions.spec.mjs) cover keyboard modes, RTL, vertical tabs, actual FormData, defaults/errors/labels, fieldset disabling, nested invalid fields, multiple invalid panels, native undo, dynamic sections, cleanup/reconnection, built-in styles, text scaling, and mobile recipe layout. The [Collapsible checks](../test/companion-elements.spec.mjs) cover its keyboard use, focus return, invalid-field revelation, and axe rules. CI covers Chromium, Firefox, and WebKit. Screen-reader usability, physical touch devices, and real browser history restoration remain separate evidence tasks.
+The [browser checks](../test/interactions.spec.mjs) cover keyboard modes, RTL, vertical tabs, actual FormData, defaults/errors/labels, fieldset disabling, nested invalid fields, multiple invalid panels, native undo, dynamic sections, cleanup/reconnection, built-in styles, text scaling, and mobile recipe layout. The [Collapsible checks](../test/companion-elements.spec.mjs) cover its keyboard use, focus return, invalid-field revelation, and axe rules. The [Toolbar checks](../test/toolbar.spec.mjs) cover the Tab stop, both axes, RTL, unavailable and changing controls, and controls that keep their arrow keys. CI covers Chromium, Firefox, and WebKit. Screen-reader usability, physical touch devices, and real browser history restoration remain separate evidence tasks.
 
 Slider, Range Slider, and Rating use the same SDK/ElementInternals boundary. See [numeric choices](NUMERIC-CHOICES.md) for their value, event, label, and styling contracts.

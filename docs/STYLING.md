@@ -1,6 +1,6 @@
 # Styling html+ controls
 
-The playground and styling gallery share independent Light/Dark appearances, Layered/Flat surfaces, and Neutral, Blue, Green, Orange, Rose, and custom Utility palettes. Their appearance changes through inherited `--hp-*` properties. Each of the twenty-nine elements also has its own Base preview, CSS variation, actual form entries, and copyable source. Native Field uses ordinary native-control selectors; other elements expose shadow parts. Run `npm run dev`, then open [the playground](http://127.0.0.1:4173/demo/) or [the gallery](http://127.0.0.1:4173/demo/styling.html).
+The playground and styling gallery share independent Light/Dark appearances, Layered/Flat surfaces, and Neutral, Blue, Green, Orange, Rose, and custom Utility palettes. Their appearance changes through inherited `--hp-*` properties. Each of the thirty-two elements also has its own Base preview, CSS variation, actual form entries, and copyable source. Native Field uses ordinary native-control selectors; other elements expose shadow parts. Run `npm run dev`, then open [the playground](http://127.0.0.1:4173/demo/) or [the gallery](http://127.0.0.1:4173/demo/styling.html).
 
 ## Built-in base
 
@@ -57,13 +57,13 @@ Token suffixes and roles follow [shadcn/ui's current theming contract](https://u
 | Public token | Current role |
 | --- | --- |
 | `--hp-background`, `--hp-foreground` | Editors, selected tab/segment surfaces, and default component text |
-| `--hp-primary`, `--hp-primary-foreground` | Pressed toggles, checked switches, slider ranges/thumbs, and highlighted rating items |
+| `--hp-primary`, `--hp-primary-foreground` | Pressed toggles, checked switches, the focused date segment, slider ranges/thumbs, and highlighted rating items |
 | `--hp-popover`, `--hp-popover-foreground` | Select, Combobox, Date Picker, and Date Range Picker popup surfaces and text |
 | `--hp-secondary`, `--hp-secondary-foreground` | Tag tokens |
 | `--hp-muted`, `--hp-muted-foreground` | Tab/segmented tracks, inactive tabs, placeholders, and interval labels |
 | `--hp-accent`, `--hp-accent-foreground` | Toggle and remove-button hover; highlighted Select/Combobox options |
 | `--hp-destructive` | Invalid controls |
-| `--hp-border` | Accordion separators, popup borders, and recipe borders |
+| `--hp-border` | Accordion separators, toolbar borders and separators, popup borders, and recipe borders |
 | `--hp-input` | Editor, tag-control, toggle, segmented-control, and rating clear-button borders; unchecked switch tracks |
 | `--hp-ring` | Focus borders and keyboard focus outlines |
 | `--hp-radius` | Base for the component radius scale |
@@ -85,7 +85,7 @@ Set public tokens on `:root`, a wrapper, or an individual host. More local decla
 
 `--hp-radius` defaults to `.625rem`. Derived sizes use the current shadcn factors: `sm` = 0.6, `md` = 0.8, `lg` = 1, `xl` = 1.4, `2xl` = 1.8, `3xl` = 2.2, `4xl` = 2.6. Editors and toggles use `md`; tag tokens and inner tabs/segments use `sm`; tab/segmented tracks use `lg`. Explicit `--hp-radius-sm`, `--hp-radius-md`, and `--hp-radius-lg` override those sizes. The larger sizes are reserved for future consumers. Values derive at the consuming element, so a locally overridden base takes effect without inheriting a stale computed scale from an ancestor. Explicit size overrides are inherited as supplied. Capsule switches and circular thumbs retain their functional shapes; use their parts for a different shape.
 
-Typography and density are html+ extensions: `--hp-font-family`, `--hp-font-size`, `--hp-line-height`, and `--hp-control-height`. The last controls text/numeric editor height, minimum tag-control height, and minimum toggle/tab-list height and horizontal slider control height. Keep these values compatible when changing density. These extensions are not a claim about shadcn's base theme schema.
+Typography and density are html+ extensions: `--hp-font-family`, `--hp-font-size`, `--hp-line-height`, and `--hp-control-height`. The last controls text/numeric editor height, minimum tag-control height, and minimum toggle/tab-list height and horizontal slider control height. Keep these values compatible when changing density. These extensions are not a claim about shadcn's base theme schema. Toolbar adds `--hp-toolbar-gap`, and Atom adds `--hp-atom-gap` and `--hp-atom-icon-size`.
 
 ## Light and dark presets
 
@@ -130,6 +130,7 @@ The [recipe definitions](../demo/recipes.ts) are the single source for the galle
 | --- | --- | --- |
 | `hplus-field` | Underlined native fields | No parts; use `hplus-field > input`, `hplus-field > textarea`, and `hplus-field > select` |
 | `hplus-date-range-picker` | Outlined range | Date Picker parts plus `start-field`, `end-field`, `start-input`, `end-input`, `start-label`, `end-label`, `range-start`, `range-end`, `in-range`, `preview-day` |
+| `hplus-date-input` | Underlined date | `control`, `segments`, `segment`, `day-segment`, `month-segment`, `year-segment`, `literal` |
 | `hplus-date-picker` | Framed calendar | `root`, `control`, `input`, `trigger`, `clear-button`, `positioner`, `content`, `navigation`, `prev-button`, `view-button`, `next-button`, `view`, `day-view`, `month-view`, `year-view`, `grid`, `weekday`, `day`, `selected-day`, `today`, `month`, `year` |
 | `hplus-select` | Quiet surface | `root`, `control`, `trigger`, `value-text`, `indicator`, `clear-button`, `positioner`, `content`, `option`, `selected-option`, `option-label`, `option-indicator`, `empty` |
 | `hplus-combobox` | Underlined search | Select parts with `input` instead of `value-text` |
@@ -157,6 +158,8 @@ The [recipe definitions](../demo/recipes.ts) are the single source for the galle
 | `hplus-progress` | Tall bar | `root`, `value-text`, `track`, `range` |
 | `hplus-avatar` | Square image | `root`, `image`, `fallback` |
 | `hplus-tabs` | Underlined selected tab | `root`, `list`, `tab`, `selected-tab`, `panels`, `panel` |
+| `hplus-toolbar` | Flat row with a lower border | `root` |
+| `hplus-atom` | Badge | `root`, `icon`, `label` |
 
 Target a public part directly. Shadow descendants are intentionally not a styling API:
 
@@ -178,7 +181,7 @@ Invalid styling waits for the host's `data-touched` attribute; use `[data-touche
 
 ## Verification
 
-The browser suite checks built-in styling without application CSS, typography, tag text/icon alignment, keyboard removal, long labels, 200% root text sizing, and direct overrides. Theme checks cover every element's inherited text, distinct semantic roles, nested and per-host scopes, missing shadcn values, full OKLCH colors, prefixed override precedence, radius scaling and zero radius, light/dark text and focus contrast, forced colors, surface-token inheritance and local overrides, and unchanged edited FormData while switching appearances, palettes, and finishes on mobile. Gallery tests cover all thirty-one recipes, shared displayed source, deep links, and clipboard success/failure. Native Field checks also cover original node identity, native forms and labels, overrides, and styling with JavaScript disabled. The Pages fixture loads presets and adapter from the exported artifact under `/htmlplus/`. CI covers Chromium, Firefox, and WebKit. Physical-device and manual assistive-technology coverage remain open.
+The browser suite checks built-in styling without application CSS, typography, tag text/icon alignment, keyboard removal, long labels, 200% root text sizing, and direct overrides. Theme checks cover every element's inherited text, distinct semantic roles, nested and per-host scopes, missing shadcn values, full OKLCH colors, prefixed override precedence, radius scaling and zero radius, light/dark text and focus contrast, forced colors, surface-token inheritance and local overrides, and unchanged edited FormData while switching appearances, palettes, and finishes on mobile. Gallery tests cover all thirty-four recipes, shared displayed source, deep links, and clipboard success/failure. Native Field checks also cover original node identity, native forms and labels, overrides, and styling with JavaScript disabled. The Pages fixture loads presets and adapter from the exported artifact under `/htmlplus/`. CI covers Chromium, Firefox, and WebKit. Physical-device and manual assistive-technology coverage remain open.
 
 Select, Combobox, Date Picker, and Date Range Picker keep their popup in shadow DOM while entering the native top layer. Inherited theme tokens, the shadcn bridge, and public popup parts still apply. Use `--hp-popover` and `--hp-popover-foreground` for its surface and text, and accent tokens for highlighted options. `:state(selected)` and `:state(open)` expose current state. See the [selection guide](SELECTION-CONTROLS.md).
 
