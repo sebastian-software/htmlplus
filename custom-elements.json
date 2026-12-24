@@ -1413,6 +1413,210 @@
         {
           "kind": "class",
           "customElement": true,
+          "name": "HplusCollapsible",
+          "tagName": "hplus-collapsible",
+          "summary": "One disclosure that opens itself around an invalid field.",
+          "attributes": [
+            {
+              "name": "disabled"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "open"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "label"
+            },
+            {
+              "kind": "field",
+              "name": "open"
+            },
+            {
+              "kind": "method",
+              "name": "focus"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "content"
+            },
+            {
+              "name": "indicator"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "root"
+            },
+            {
+              "name": "trigger"
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "HplusProgress",
+          "tagName": "hplus-progress",
+          "summary": "Determinate or indeterminate progress with a localized percentage.",
+          "attributes": [
+            {
+              "name": "aria-describedby"
+            },
+            {
+              "name": "aria-label"
+            },
+            {
+              "name": "aria-labelledby"
+            },
+            {
+              "name": "lang"
+            },
+            {
+              "name": "locale"
+            },
+            {
+              "name": "max"
+            },
+            {
+              "name": "min"
+            },
+            {
+              "name": "orientation"
+            },
+            {
+              "name": "show-value"
+            },
+            {
+              "name": "value"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "i18n"
+            },
+            {
+              "kind": "field",
+              "name": "locale"
+            },
+            {
+              "kind": "field",
+              "name": "max"
+            },
+            {
+              "kind": "field",
+              "name": "min"
+            },
+            {
+              "kind": "field",
+              "name": "orientation"
+            },
+            {
+              "kind": "field",
+              "name": "showValue"
+            },
+            {
+              "kind": "field",
+              "name": "value"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "range"
+            },
+            {
+              "name": "root"
+            },
+            {
+              "name": "track"
+            },
+            {
+              "name": "value-text"
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "HplusAvatar",
+          "tagName": "hplus-avatar",
+          "summary": "Profile image with a named fallback while it is missing, loading, or broken.",
+          "attributes": [
+            {
+              "name": "alt"
+            },
+            {
+              "name": "crossorigin"
+            },
+            {
+              "name": "fallback"
+            },
+            {
+              "name": "loading"
+            },
+            {
+              "name": "referrerpolicy"
+            },
+            {
+              "name": "src"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "alt"
+            },
+            {
+              "kind": "field",
+              "name": "crossOrigin"
+            },
+            {
+              "kind": "field",
+              "name": "fallback"
+            },
+            {
+              "kind": "field",
+              "name": "loading"
+            },
+            {
+              "kind": "field",
+              "name": "referrerPolicy"
+            },
+            {
+              "kind": "field",
+              "name": "src"
+            },
+            {
+              "kind": "field",
+              "name": "status"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "fallback"
+            },
+            {
+              "name": "image"
+            },
+            {
+              "name": "root"
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "customElement": true,
           "name": "HplusSlider",
           "tagName": "hplus-slider",
           "summary": "One bounded number chosen by pointer or keyboard.",
@@ -3584,6 +3788,30 @@
           "name": "hplus-tabs",
           "declaration": {
             "name": "HplusTabs",
+            "module": "lib/index.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "hplus-collapsible",
+          "declaration": {
+            "name": "HplusCollapsible",
+            "module": "lib/index.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "hplus-progress",
+          "declaration": {
+            "name": "HplusProgress",
+            "module": "lib/index.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "hplus-avatar",
+          "declaration": {
+            "name": "HplusAvatar",
             "module": "lib/index.js"
           }
         },

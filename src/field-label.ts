@@ -18,7 +18,7 @@ function labelText(label: Element, host: HTMLElement): string {
   while (walker.nextNode()) if (walker.currentNode.nodeType === Node.TEXT_NODE) text += walker.currentNode.nodeValue;
   return text.replace(/\s+/g, " ").trim();
 }
-export function fieldLabel(host: HTMLElement, labels: NodeList, fallback: string): string {
+export function fieldLabel(host: HTMLElement, labels: Iterable<Node>, fallback: string): string {
   return (
     referencedText(host, "aria-labelledby") ||
     host.getAttribute("aria-label") ||
@@ -41,7 +41,7 @@ export class LabelContext {
     this.changed();
   };
   constructor(
-    private readonly host: HTMLElement & { readonly labels: NodeList },
+    private readonly host: HTMLElement & { readonly labels?: NodeList },
     private readonly changed: () => void,
   ) {}
   connect(): void {
@@ -58,7 +58,7 @@ export class LabelContext {
       attributes: true,
       attributeFilter: ["id", "aria-labelledby", "aria-describedby"],
     });
-    const labels = Array.from(this.host.labels) as Element[];
+    const labels = Array.from(this.host.labels ?? []) as Element[];
     for (const parent of new Set([this.host, ...labels].map((node) => node.parentNode)))
       if (parent) this.#observer.observe(parent, { childList: true });
     for (const node of [

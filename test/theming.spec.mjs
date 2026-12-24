@@ -18,6 +18,9 @@ const markup = `<!doctype html><html lang="en"><head><script type="module" src="
 <hplus-password-input name="password" value="demo" aria-label="Password"></hplus-password-input>
 <hplus-tabs aria-label="Profile"><section data-value="a" data-label="Profile"><input name="display_name" value="Ada" aria-label="Name"></section></hplus-tabs>
 <hplus-accordion><section data-value="a" data-label="Details"><input name="note" value="Hello" aria-label="Note"></section></hplus-accordion>
+<hplus-collapsible label="Details" open><p>Content</p></hplus-collapsible>
+<hplus-progress value="40" aria-label="Upload"></hplus-progress>
+<hplus-avatar alt="Ada Lovelace" fallback="AL"></hplus-avatar>
 <div id="nested"><hplus-iban id="nested-iban" aria-label="Nested IBAN"></hplus-iban></div>
 </div></form></body></html>`;
 async function bare(page) {
@@ -46,6 +49,9 @@ test("public theme tokens inherit through every shadow root and allow nested and
     "toggle",
     "tabs",
     "accordion",
+    "collapsible",
+    "progress",
+    "avatar",
     "checkbox",
     "radio-group",
     "toggle-group",

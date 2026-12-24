@@ -23,3 +23,6 @@ export * from "./elements/radio-group.js";
 export * from "./elements/toggle-group.js";
 export * from "./elements/number-input.js";
 export * from "./elements/password-input.js";
+export * from "./elements/collapsible.js";
+export * from "./elements/progress.js";
+export * from "./elements/avatar.js";

@@ -4,7 +4,7 @@
 - Created: 2026-10-23
 - Updated: 2026-12-24
 - Lifecycle: living
-- Implementation: fifteen SDK-backed elements, split browser modules, live examples, and twenty-five styling recipes
+- Implementation: fifteen SDK-backed elements, split browser modules, live examples, and twenty-nine styling recipes
 
 ## Decision
 
@@ -17,7 +17,7 @@ Use the same pinned Vercel UI SDK core as Naos for the fifteen elements that pre
 | Browser | Native editing, undo, composition, form submission, top layer and CSS anchor positioning |
 | Application | Options, business rules and workflow |
 
-Select and Combobox share the SDK listbox foundation. Both date pickers share a calendar view, while their hosts own partial dates and submitted boundaries. The slider primitive serves one or two thumbs. Tabs keeps its own arrow-key handling and tab stop, because the SDK treats disabled tabs as focusable while html+ disables them natively. Smaller interactive controls use the corresponding SDK primitives alongside native buttons or inputs. Fields built entirely on browser features can still ship independently without SDK code.
+Select and Combobox share the SDK listbox foundation. Both date pickers share a calendar view, while their hosts own partial dates and submitted boundaries. The slider primitive serves one or two thumbs. Tabs keeps its own arrow-key handling and tab stop, because the SDK treats disabled tabs as focusable while html+ disables them natively. Smaller interactive controls use the corresponding SDK primitives alongside native buttons or inputs. Fields built entirely on browser features can still ship independently without SDK code, and so do Collapsible, Progress, and Avatar: one native button or a display has no interaction worth sharing.
 
 ## Rationale and verification
 
@@ -46,3 +46,4 @@ Three authoring patterns recur in the catalog:
 - 2026-11-30: Adopted the Naos compiler for the Tags pilot and recorded the packed single-entry comparison.
 - 2026-11-30: Extended Naos authoring to the catalog to evaluate the full range of component contracts.
 - 2026-12-24: Moved from a local Naos checkout to the published 2.0 packages, raised the smallest size limits for its runtime, and took over the Tabs tab stop.
+- 2026-12-24: Added Collapsible, Progress, and Avatar without SDK code.

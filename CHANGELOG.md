@@ -11,6 +11,10 @@ User-visible changes to html+. No package has been published yet, so everything 
 - [Element sizes](docs/SIZES.md), generated per element.
 - Project site at the root of the Pages deployment. The playground and styling gallery moved to `/demo/`.
 - Generated [element reference](docs/ELEMENTS.md) and `custom-elements.json` manifest.
+- `hplus-collapsible`, one disclosure that opens itself when a field inside it is invalid. See the [interaction guide](docs/INTERACTIONS.md#collapsible-one-disclosure).
+- `hplus-progress`, with an indeterminate state, a vertical orientation, and a localized percentage. See [everyday controls](docs/EVERYDAY-CONTROLS.md#progress).
+- `hplus-avatar`, with a named fallback while its image is missing, loading, or broken. See [everyday controls](docs/EVERYDAY-CONTROLS.md#avatar).
+- `hp-button-group` in `native.css`, which joins native buttons and toggles in a row or column. See [everyday controls](docs/EVERYDAY-CONTROLS.md#button-group).
 - An `i18n` property on Select, Combobox, and Tags that replaces their built-in English strings. See [forms and validation](docs/FORMS.md#replace-the-english-messages).
 - Apache License 2.0.
 - `CONTRIBUTING.md`, `SECURITY.md`, and a [forms and validation guide](docs/FORMS.md).

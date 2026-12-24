@@ -7,7 +7,10 @@ The last column is the share of minified bytes from files in this repository. Th
 | Element | Minified | Gzipped | Own code |
 | --- | ---: | ---: | ---: |
 | `hplus-field` | 9.8 KB | 3.9 KB | 100% |
+| `hplus-avatar` | 11.1 KB | 4.5 KB | 100% |
+| `hplus-collapsible` | 11.8 KB | 5.0 KB | 100% |
 | `hplus-switch` | 16.7 KB | 6.2 KB | 100% |
+| `hplus-progress` | 16.5 KB | 6.3 KB | 100% |
 | `hplus-segmented` | 18.1 KB | 6.7 KB | 100% |
 | `hplus-bic` | 19.6 KB | 7.3 KB | 100% |
 | `hplus-duration` | 20.2 KB | 7.5 KB | 100% |
@@ -30,4 +33,4 @@ The last column is the share of minified bytes from files in this repository. Th
 | `hplus-number-input` | 73.6 KB | 25.7 KB | 38% |
 | `hplus-date-picker` | 100.6 KB | 36.0 KB | 42% |
 | `hplus-date-range-picker` | 102.5 KB | 36.7 KB | 43% |
-| All elements | 380.2 KB | 114.0 KB | 55% |
+| All elements | 392.2 KB | 117.0 KB | 57% |

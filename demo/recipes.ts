@@ -1,5 +1,7 @@
 export interface StylingRecipe {
   element: string;
+  /** Finds the example in its markup where `element` is only the gallery address. */
+  selector?: string;
   title: string;
   description: string;
   label: string;
@@ -130,6 +132,34 @@ hplus-toggle-group.toggles-joined::part(selected-option) { text-decoration: unde
     parts: [],
     css: `.hp-button.button-pill { border-radius: 999px; }
 .hp-button.button-pill:not([data-size=icon]) { padding-inline: 1.25rem; }`,
+  },
+  {
+    element: "button-group",
+    selector: ".hp-button-group",
+    title: "Button Group",
+    label: "Joined native actions",
+    field: false,
+    variant: "Spaced buttons",
+    className: "button-group-spaced",
+    description:
+      "Import dist/native.css. The class joins real buttons and toggles in a row or column and mirrors in RTL. Each control keeps its own Tab stop and form behavior.",
+    markup: `<div class="hp-button-group" role="group" aria-label="Order actions">
+  <button class="hp-button" data-variant="outline" type="submit" name="action" value="save">Save</button>
+  <button class="hp-button" data-variant="outline" type="submit" name="action" value="copy">Save a copy</button>
+  <hplus-toggle name="pinned" value="yes" pressed>Pin</hplus-toggle>
+</div>
+<div class="hp-button-group" data-orientation="vertical" role="group" aria-label="Item position">
+  <button class="hp-button" data-variant="secondary" type="button">Move up</button>
+  <button class="hp-button" data-variant="secondary" type="button">Move down</button>
+</div>`,
+    parts: [],
+    selectors: [".hp-button-group", '.hp-button-group[data-orientation="vertical"]'],
+    css: `.hp-button-group.button-group-spaced { gap: .375rem; }
+.hp-button-group.button-group-spaced > .hp-button,
+.hp-button-group.button-group-spaced > hplus-toggle::part(button) {
+  margin: 0;
+  border-radius: 999px;
+}`,
   },
   {
     element: "hplus-date-range-picker",
@@ -429,6 +459,74 @@ hplus-accordion.accordion-boxed::part(trigger) {
 }
 hplus-accordion.accordion-boxed::part(content) {
   padding: .25rem 1rem 1rem;
+}`,
+  },
+  {
+    element: "hplus-collapsible",
+    title: "Collapsible",
+    label: "Optional details",
+    variant: "Boxed",
+    className: "collapsible-boxed",
+    field: false,
+    description:
+      "One disclosure around ordinary content. A field in the closed section still submits, and an invalid one opens it.",
+    markup: `<hplus-collapsible label="Add a gift message">
+  <label class="native-field">Gift message<hplus-field><input name="gift_message" value="Enjoy your gift!" required></hplus-field></label>
+</hplus-collapsible>`,
+    parts: ["root", "trigger", "label", "indicator", "content"],
+    css: `hplus-collapsible.collapsible-boxed::part(root) {
+  border: 1px solid var(--hp-border, #d4d4d4);
+  border-radius: var(--hp-radius, .5rem);
+}
+hplus-collapsible.collapsible-boxed::part(trigger) {
+  padding-inline: 1rem;
+}
+hplus-collapsible.collapsible-boxed::part(content) {
+  padding-inline: 1rem;
+}
+hplus-collapsible.collapsible-boxed[open]::part(content) {
+  padding-block-end: 1rem;
+}`,
+  },
+  {
+    element: "hplus-progress",
+    title: "Progress",
+    label: "Upload progress",
+    variant: "Tall bar",
+    className: "progress-tall",
+    field: false,
+    description:
+      "A known value shows a localized percentage. Without a value the bar is indeterminate. Progress adds nothing to FormData.",
+    markup: `<hplus-progress value="64" show-value aria-label="Uploading photos"></hplus-progress>
+<hplus-progress aria-label="Preparing the archive"></hplus-progress>`,
+    parts: ["root", "value-text", "track", "range"],
+    css: `hplus-progress.progress-tall::part(track) {
+  height: 1rem;
+  border-radius: 999px;
+}
+hplus-progress.progress-tall:state(loading)::part(range) {
+  background: var(--hp-ring, #737373);
+}`,
+  },
+  {
+    element: "hplus-avatar",
+    title: "Avatar",
+    label: "Account owners",
+    variant: "Square",
+    className: "avatar-square",
+    field: false,
+    description:
+      "The fallback stays until the image has loaded, and returns when a source is missing or broken. Both use the same accessible name.",
+    markup: `<hplus-avatar src="./favicon.svg" alt="html+ project" fallback="H+"></hplus-avatar>
+<hplus-avatar alt="Ada Lovelace" fallback="AL"></hplus-avatar>`,
+    parts: ["root", "image", "fallback"],
+    css: `hplus-avatar.avatar-square {
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--hp-radius, .625rem);
+}
+hplus-avatar.avatar-square::part(fallback) {
+  letter-spacing: .05em;
 }`,
   },
   {

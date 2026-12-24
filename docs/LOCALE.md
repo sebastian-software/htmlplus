@@ -1,6 +1,6 @@
 # Functional locale formatting
 
-Date Picker, Date Range Picker, and Number Input resolve a BCP 47 locale from:
+Date Picker, Date Range Picker, Number Input, and Progress resolve a BCP 47 locale from:
 
 1. A nonempty `locale` attribute on the component.
 2. The nearest nonempty HTML `lang`, starting with the component itself and walking its ancestors, including shadow hosts and assigned slots.
@@ -30,15 +30,15 @@ Changing locale reformats complete dates and closes an open calendar without cha
 
 ## Numbers and direction
 
-Number Input uses `Intl.NumberFormat` and the existing internationalized number parser. Complete edited values are reformatted from their previous numeric meaning: `3.75` becomes `3,75` in `de-DE`, while FormData still contains `3.75`. Invalid drafts stay invalid until edited or replaced. The editor never displays grouping, so group separators are not accepted: `1,5` in `en-US` or `1.5` in `de-DE` stays visible as an invalid draft and is never read as `15`. Number Input retains its existing `en-US` fallback for an invalid explicit `locale`; date controls report invalid configuration instead.
+Number Input uses `Intl.NumberFormat` and the existing internationalized number parser. Complete edited values are reformatted from their previous numeric meaning: `3.75` becomes `3,75` in `de-DE`, while FormData still contains `3.75`. Invalid drafts stay invalid until edited or replaced. The editor never displays grouping, so group separators are not accepted: `1,5` in `en-US` or `1.5` in `de-DE` stays visible as an invalid draft and is never read as `15`. Number Input retains its existing `en-US` fallback for an invalid explicit `locale`; date controls report invalid configuration instead. Progress only formats a percentage, such as `64%` in `en-US` and `64 %` in `de-DE`, and falls back to the inherited language.
 
 `lang` chooses formatting conventions. `dir` remains the independent HTML direction contract; controls respect their computed direction. Applications displaying RTL content should supply `dir="rtl"` in the appropriate scope. Calendar navigation icons mirror in RTL.
 
 ## Playground
 
-The Locale picker on both pages offers `en-US`, `en-GB`, `de-DE`, `fr-FR`, `ja-JP`, and `ar-EG`. It retains the choice within the browser tab's session and applies language to the three relevant component hosts, keeping the page's English copy and document language intact. The Arabic example also supplies RTL direction. Recipe HTML records the selected `lang` and `dir` so copied examples match their previews.
+The Locale picker on both pages offers `en-US`, `en-GB`, `de-DE`, `fr-FR`, `ja-JP`, and `ar-EG`. It retains the choice within the browser tab's session and applies language to the four relevant component hosts, keeping the page's English copy and document language intact. The Arabic example also supplies RTL direction. Recipe HTML records the selected `lang` and `dir` so copied examples match their previews.
 
-This demonstrates functional formatting, not translated interface labels, validation messages, or application content. Canonical values and other form fields survive switching. Select, Combobox, and Tags accept replacement strings through `i18n`; the other elements and a message-framework adapter remain separate work. [Forms and validation](FORMS.md#replace-the-english-messages) covers both cases.
+This demonstrates functional formatting, not translated interface labels, validation messages, or application content. Canonical values and other form fields survive switching. Select, Combobox, Tags, and Progress accept replacement strings through `i18n`; the other elements and a message-framework adapter remain separate work. [Forms and validation](FORMS.md#replace-the-english-messages) covers both cases.
 
 Browser checks cover initial/dynamic document language, nearest/explicit overrides, shadow-host inheritance and reconnect, regional week order, localized digits and year views, absent week-info APIs, invalid drafts, silent value preservation, reset, both pages, and narrow layouts. Device and manual assistive-technology verification remain open.
 

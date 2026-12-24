@@ -1,4 +1,5 @@
 const picker = document.querySelector<HTMLSelectElement>("#locale")!;
+const localized = "hplus-date-picker, hplus-date-range-picker, hplus-number-input, hplus-progress";
 const key = "htmlplus-demo-locale";
 try {
   const saved = sessionStorage.getItem(key);
@@ -8,16 +9,13 @@ try {
 }
 
 export function applyFieldLocale(element: HTMLElement): void {
-  if (!element.matches("hplus-date-picker, hplus-date-range-picker, hplus-number-input")) return;
+  if (!element.matches(localized)) return;
   element.lang = picker.value;
   element.dir = picker.selectedOptions[0]?.dataset.direction ?? "ltr";
 }
 export function applyLocale(): void {
   // Page copy stays English; these hosts demonstrate the HTML language contract.
-  for (const element of document.querySelectorAll<HTMLElement>(
-    "hplus-date-picker, hplus-date-range-picker, hplus-number-input",
-  ))
-    applyFieldLocale(element);
+  for (const element of document.querySelectorAll<HTMLElement>(localized)) applyFieldLocale(element);
 }
 picker.addEventListener("change", () => {
   applyLocale();

@@ -1,6 +1,6 @@
 # Everyday form controls
 
-Checkbox, Radio Group, Number Input, Password Input, and Toggle Group use the UI SDK behind form-associated custom elements. The optional native Button stylesheet supplies the same theme contract without replacing HTML's button semantics. All six have Base and styled examples in the gallery; appearance, palette, and surface depth remain independent.
+Checkbox, Radio Group, Number Input, Password Input, and Toggle Group use the UI SDK behind form-associated custom elements. The optional native Button stylesheet supplies the same theme contract without replacing HTML's button semantics. Progress and Avatar are displays that submit nothing and need no SDK code. All of them have Base and styled examples in the gallery; appearance, palette, and surface depth remain independent.
 
 ## Checkbox and table selection
 
@@ -96,10 +96,55 @@ The playground uses a fictional password. Its value is intentionally shown in th
 
 The stylesheet uses `--hp-*`, the shadcn bridge, and the shared shadow roles. It is generated from the same TypeScript token helpers as the custom elements and needs no JavaScript at runtime. Standard submitter name/value, native validation, `form*` overrides, reset, and external `form` association stay with the browser. `new FormData(form)` has no activated submitter; use `new FormData(form, event.submitter)` when capturing a submit event and its action value. The Button gallery demonstrates that distinction.
 
+## Button Group
+
+```html
+<div class="hp-button-group" role="group" aria-label="Order actions">
+  <button class="hp-button" data-variant="outline" type="submit">Save</button>
+  <button class="hp-button" data-variant="outline" type="submit" name="copy" value="1">Save a copy</button>
+  <hplus-toggle name="pinned" value="yes">Pin</hplus-toggle>
+</div>
+```
+
+`hp-button-group` is a class in `native.css`, not an element. It joins its direct `.hp-button` and `<hplus-toggle>` children: inner corners become square, neighboring borders overlap, and filled buttons get a thin divider. A hovered, pressed, or focused control rises above its neighbors, so its outline stays visible. Logical properties mirror the row in RTL. Add `data-orientation="vertical"` for a column whose controls share the widest one's width.
+
+The class is presentation only. Supply `role="group"` and a name where the grouping carries meaning. Every control keeps its own Tab stop, submission, and disabled state; there are no arrow keys. For a choice between options, use [Toggle Group](#toggle-group) or `hplus-segmented`. A group doesn't wrap, so keep rows short on narrow screens or use a column.
+
+## Progress
+
+```html
+<span id="upload">Uploading photos</span>
+<hplus-progress value="64" show-value aria-labelledby="upload"></hplus-progress>
+<hplus-progress aria-label="Preparing the archive"></hplus-progress>
+```
+
+`.value` is a number or `null`. Without a `value` attribute, or with one that isn't a number, the amount is unknown and the bar is indeterminate. The attribute and the property always match. Reading `.value` returns it limited to `min` (default 0) and `max` (default 100). Assigning `NaN` or an infinite number throws a `TypeError`, so check a computed ratio first. An empty range, such as 0 of 0 files, counts as complete.
+
+The shadow element with `role="progressbar"` exposes the value, its bounds, and the localized percentage as its value text. `show-value` displays the same text. The percentage is rounded down, so 100% always means finished. `locale` sets the format, falling back to the inherited `lang`; see [locale formatting](LOCALE.md). Name the bar with `aria-label` or `aria-labelledby`. The default name "Progress" and the indeterminate text "In progress" can be replaced through [`i18n`](FORMS.md#replace-the-english-messages).
+
+`orientation="vertical"` fills the bar from the bottom. `:state(indeterminate)`, `:state(loading)`, and `:state(complete)` expose the current state to page CSS. The indeterminate motion stops under `prefers-reduced-motion`. Progress emits no events, submits nothing, and isn't a live region: announce important milestones in your own status element. Use a native `<meter>` for a measurement such as disk usage.
+
+Parts: `root`, `value-text`, `track`, and `range`.
+
+## Avatar
+
+```html
+<hplus-avatar src="/people/ada.jpg" alt="Ada Lovelace" fallback="AL"></hplus-avatar>
+<hplus-avatar src="/people/ada.jpg" alt=""><svg slot="fallback" aria-hidden="true">…</svg></hplus-avatar>
+```
+
+The fallback shows while there is no source, the image is loading, or it failed. An image that is already cached appears immediately. Every new `src` starts from the fallback, so an earlier person's picture never appears beside a new name. Set `fallback` to short text such as initials, or slot your own content with `slot="fallback"`.
+
+`alt` names the avatar in every state. Use `alt=""` where the name is already beside it; the avatar is then decorative and the fallback is hidden from assistive technology. If `alt` is missing, the `fallback` text is the name.
+
+`loading`, `referrerpolicy`, and `crossorigin` work as on `<img>`, with the properties `.loading`, `.referrerPolicy`, and `.crossOrigin`. The host dispatches `load` and `error`, which don't bubble, like the image's own events. The read-only `.status` is `idle`, `loading`, `loaded`, or `error`, also available as `:state(loaded)` and so on. Assigning a failed `src` again retries it.
+
+Set `width`, `height`, and `border-radius` on the host; the default is a 40px circle. Parts: `root`, `image`, and `fallback`. The `image` part exists only while there is a source.
+
 ## Shared contract and evidence
 
-All five hosts support name/form association, external labels, disabled fieldsets, native validation, persistent custom errors, defaults/reset, silent property assignment, and state-restoration callbacks. User value changes emit one bubbling, composed input/change pair for checkbox and group changes. Native text input events remain native; step actions emit one pair for each changed value. All internal interaction controls remain in shadow DOM and do not duplicate outer form entries.
+All five form-associated hosts support name/form association, external labels, disabled fieldsets, native validation, persistent custom errors, defaults/reset, silent property assignment, and state-restoration callbacks. User value changes emit one bubbling, composed input/change pair for checkbox and group changes. Native text input events remain native; step actions emit one pair for each changed value. All internal interaction controls remain in shadow DOM and do not duplicate outer form entries.
 
-`test/everyday-controls.spec.mjs` checks table aggregation, independent mixed/checked submission, keyboard groups, disabled/dynamic options, localized numeric values, undo, password selection and visibility, outer forms, reset/reconnects, Light/Dark, surfaces, mobile, text scaling, and native buttons without JavaScript. Real browser-history restoration, physical touch devices, password managers, and manual assistive-technology checks remain separate evidence gaps. Full message-framework integration remains planned.
+`test/everyday-controls.spec.mjs` checks table aggregation, independent mixed/checked submission, keyboard groups, disabled/dynamic options, localized numeric values, undo, password selection and visibility, outer forms, reset/reconnects, Light/Dark, surfaces, mobile, text scaling, and native buttons without JavaScript. `test/companion-elements.spec.mjs` checks Progress and Avatar, and `test/built-in-styles.spec.mjs` checks Button Group. Real browser-history restoration, physical touch devices, password managers, and manual assistive-technology checks remain separate evidence gaps. Full message-framework integration remains planned.
 
 Deferred components are tracked separately: [File Upload](https://github.com/sebastian-software/htmlplus/issues/2), [Color Picker](https://github.com/sebastian-software/htmlplus/issues/3), and [Tree View](https://github.com/sebastian-software/htmlplus/issues/4).

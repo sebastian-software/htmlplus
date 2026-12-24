@@ -26,12 +26,13 @@ for (const recipe of recipes) {
 }
 
 function markup(recipe: StylingRecipe, variant: string, id: string): string {
+  const selector = recipe.selector ?? recipe.element;
   const template = document.createElement("template");
   template.innerHTML = recipe.markup;
-  const element = template.content.querySelector<HTMLElement>(recipe.element)!;
+  const element = template.content.querySelector<HTMLElement>(selector)!;
   element.id = id;
   applyFieldLocale(element);
-  if (variant) for (const control of template.content.querySelectorAll(recipe.element)) control.classList.add(variant);
+  if (variant) for (const control of template.content.querySelectorAll(selector)) control.classList.add(variant);
   const control = template.innerHTML;
   return `${recipe.field === false ? `<p class="recipe-label">${recipe.label}</p>` : `<label for="${id}">${recipe.label}</label>`}\n${control}`;
 }
@@ -43,7 +44,7 @@ function renderSource(): void {
       : format === "base"
         ? baseCss
         : format === "html"
-          ? `${["button", "hplus-field"].includes(current.element) ? '<link rel="stylesheet" href="./dist/native.css">\n' : ""}<form>\n${markup(
+          ? `${["button", "button-group", "hplus-field"].includes(current.element) ? '<link rel="stylesheet" href="./dist/native.css">\n' : ""}<form>\n${markup(
               current,
               current.className,
               "example-field",
@@ -72,7 +73,7 @@ function render(): void {
     else link.removeAttribute("aria-current");
   }
   document.querySelector("#recipe-heading")!.textContent = current.title;
-  document.querySelector("#recipe-element")!.textContent = `<${current.element}>`;
+  document.querySelector("#recipe-element")!.textContent = current.selector ?? `<${current.element}>`;
   document.querySelector("#recipe-description")!.textContent = current.description;
   exampleStyle.textContent = current.css;
   previews.replaceChildren(
