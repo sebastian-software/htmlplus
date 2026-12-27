@@ -10,9 +10,9 @@ export const collapsibleStyle = `
   [part=trigger]:focus-visible { outline: 2px solid ${theme("ring")}; outline-offset: 3px; border-radius: ${radius("sm")}; }
   [part=trigger]:disabled { opacity: .5; cursor: not-allowed; }
   [part=label] { min-width: 0; overflow-wrap: anywhere; }
-  [part=indicator] { width: 1rem; height: 1rem; flex: none; transition: transform .15s; }
+  [part=indicator] { width: 1rem; height: 1rem; flex: none; transition: none; }
   [part=indicator][data-state=open] { transform: rotate(180deg); }
   [part=content] { padding-block: .25rem .5rem; }
   ${inactiveSectionStyles}
-  @media (prefers-reduced-motion: reduce) { [part=indicator] { transition: none; } }
+  @media (prefers-reduced-motion: no-preference) { [part=indicator] { transition: transform .15s; } }
 `;

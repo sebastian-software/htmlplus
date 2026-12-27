@@ -10,6 +10,8 @@ html+ is a prototype with thirty-three elements, a native Button family, a live 
 
 The [styling contract](adr/0002-css-styling-contract.md) shares the `--plus-` namespace with `@plus/css`. Both packages consume `--plus-ring` independently. The [migration guide](STYLING.md#shared-tokens-with-css-plus) covers existing themes.
 
+The [motion policy](adr/0014-reduced-motion.md) is implemented in the six controls with effects and in the playground. Browser tests cover both preferences and changes during interaction.
+
 The component authoring direction is recorded in [ADR-0005](adr/0005-headless-interaction-logic.md). Use the full catalog to identify recurring compiler and authoring work after the port.
 
 ## Next steps

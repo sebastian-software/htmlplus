@@ -12,10 +12,10 @@ export const accordionStyle = `
   [part=trigger]:focus-visible { outline: 2px solid ${theme("ring")}; outline-offset: 3px; border-radius: ${radius("sm")}; }
   [part=trigger]:disabled { opacity: .5; cursor: not-allowed; }
   [part=label] { min-width: 0; overflow-wrap: anywhere; }
-  [part=indicator] { width: 1rem; height: 1rem; flex: none; transition: transform .15s; }
-  [part=indicator][data-state=open] { transform: rotate(180deg); }
+  [part=indicator] { width: 1rem; height: 1rem; flex: none; transition: none; }
+  [aria-expanded=true] [part=indicator] { transform: rotate(180deg); }
   [part=content] { padding-bottom: 1rem; }
   ${inactiveSectionStyles}
   ::slotted(section) { margin: 0; min-width: 0; }
-  @media (prefers-reduced-motion: reduce) { [part=indicator] { transition: none; } }
+  @media (prefers-reduced-motion: no-preference) { [part=indicator] { transition: transform .15s; } }
 `;

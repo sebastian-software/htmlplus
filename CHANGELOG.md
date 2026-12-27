@@ -31,11 +31,14 @@ User-visible changes to html+. No package has been published yet, so everything 
 
 ### Fixed
 
+- The Accordion arrow now follows the expanded state of its trigger. Previously it stayed closed when its section opened.
+
 - In WebKit on Linux, controls lost their content after a failed submission or `reportValidity()`: the value text of Select, the text or icons of Editable, File Upload, Rating, Toggle, and Toggle Group, and all of Switch. Segmented, Radio Group, and Toggle Group also disappeared when no option was enabled.
 - Tabs skip disabled tabs with the arrow keys, Home, and End. Before, focus stopped at a disabled tab, which could leave no tab reachable with the Tab key.
 
 ### Changed
 
+- Components start with static feedback and enable effects only when motion is allowed. The playground leaves unrelated transitions alone. See [reduced motion](docs/STYLING.md#reduced-motion).
 - The package is now `@plus/html`. Update imports from `htmlplus` to `@plus/html` and keep the same subpaths and element names.
 - Public CSS properties now share the `--plus-` prefix with `@plus/css`. Rename `--hp-*` declarations and references, including JavaScript property access. There are no legacy aliases. Classes such as `.hp-button` keep their names. See the [migration guide](docs/STYLING.md#shared-tokens-with-css-plus).
 

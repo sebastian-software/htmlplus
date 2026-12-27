@@ -26,6 +26,24 @@ Without a theme, html+ keeps its neutral ring and CSS Plus uses the browser acce
 
 Check contrast against the surface outside the control. See [ADR-0002](adr/0002-css-styling-contract.md) for the namespace and fallback order.
 
+## Reduced motion
+
+The built-in effects run only when the browser matches `prefers-reduced-motion: no-preference`. Controls remain functional with static feedback. Apply the same pattern to [custom styles](adr/0014-reduced-motion.md). For example, give a disclosure indicator a longer transition while keeping its final rotation under component control.
+
+```css
+hplus-collapsible::part(indicator) {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  hplus-collapsible::part(indicator) {
+    transition: transform 240ms ease-out;
+  }
+}
+```
+
+A preference change can cancel a transition. Update state and focus independently of animation events.
+
 ## Built-in base
 
 Every component includes its neutral light base in shadow DOM. No external stylesheet, theme class, React, or Tailwind is required. Defaults are fallbacks at the point of use, not public declarations on `:host`, so a parent theme can flow into every component.

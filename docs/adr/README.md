@@ -21,5 +21,6 @@ When a decision changes, edit the same record, update its date and change notes,
 | [0011](0011-functional-locale-context.md) | accepted | Inherited HTML language, Intl functional displays, and stable canonical date/number values |
 | [0012](0012-package-entry-points.md) | accepted | Per-element imports from `@plus/html`, unbundled modules for bundlers, and React 19 without wrappers |
 | [0013](0013-platform-first.md) | accepted | Current Baseline as the browser floor, native editors and top-layer CSS positioning for SDK-backed elements |
+| [0014](0014-reduced-motion.md) | accepted | Static states and local motion enhancements for components and the playground |
 
 Acceptance of a design constraint is distinct from implementation completion. Twenty-five form controls, Accordion, Tabs, Collapsible, Toolbar, Progress, Avatar, Atom, Native Field, a native Button family with a joined group, a live playground, and a tested static export are implemented; compatibility limits are documented in the project README.
