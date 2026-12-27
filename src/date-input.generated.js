@@ -1,4 +1,4 @@
-// Generated from src/date-input.wc.tsx by npm run compile:components (sha256: 919dd67b88dee3c6dd78102bd1885b24a64f4421814e9b3da828812173c0fbf6).
+// Generated from src/date-input.wc.tsx by npm run compile:components (sha256: 4a76eb6bca81225b5731793257a424c4a15a10e0b051089d1ca79528cad19e73).
 import { K as __naosKernel, connect as __naosConnect, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, hostApi as __naosHostApi, flushSync as __naosFlushSync, markAllDirty as __naosMarkAllDirty, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
 import {
   formField,

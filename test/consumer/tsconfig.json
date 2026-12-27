@@ -8,7 +8,7 @@
     "strict": true,
     "noEmit": true,
     "skipLibCheck": false,
-    "types": ["htmlplus/react"]
+    "types": ["@plus/html/react"]
   },
   "include": ["src/App.tsx", "src/main.tsx"]
 }

@@ -37,7 +37,7 @@ The host exposes `name`, `form`, `labels`, `disabled`, `readOnly`, `required`, `
 
 The calendar uses a shadow-local manual popover and CSS anchors. UI SDK day slots provide navigation and the SDK layer handles dismissal. The host owns raw editor text and returns focus to the trigger after calendar selection. See [ADR-0009](adr/0009-calendar-date-picker.md).
 
-Every Date Picker includes the neutral base. `--hp-popover` / `--hp-popover-foreground` style the popup; primary colors style the selected day, accent colors style hover, and ring colors show keyboard focus. The shadcn adapter resolves those tokens on each host. `:state(selected)` and `:state(open)` describe current state.
+Every Date Picker includes the neutral base. `--plus-popover` / `--plus-popover-foreground` style the popup; primary colors style the selected day, accent colors style hover, and ring colors show keyboard focus. The shadcn adapter resolves those tokens on each host. `:state(selected)` and `:state(open)` describe current state.
 
 Public parts are `root`, `control`, `input`, `trigger`, `clear-button`, `positioner`, `content`, `navigation`, `prev-button`, `view-button`, `next-button`, `view`, `day-view`, `month-view`, `year-view`, `grid`, `weekday`, `day`, `selected-day`, `today`, `month`, and `year`. The gallery includes a Framed calendar variation beside Base, with copyable HTML/CSS and Light/Dark appearances. The playground includes a required Delivery date and its actual ISO FormData entry.
 

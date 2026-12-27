@@ -85,7 +85,7 @@ Assignment and the two removal methods emit no events. `files` returns a copy, s
 `formatFileSize(size, locale)` is the formatter the element uses. It returns decimal units such as `1.5 MB`, and the locale defaults to the browser's language:
 
 ```js
-import { formatFileSize } from "htmlplus/file-upload";
+import { formatFileSize } from "@plus/html/file-upload";
 
 formatFileSize(1_536_000, "de-DE"); // "1,5 MB"
 ```

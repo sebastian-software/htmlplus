@@ -537,7 +537,7 @@ for (const scheme of ["hp-light", "hp-dark"]) {
   test(`${scheme} has no detectable accessibility violations in any state`, async ({ page }) => {
     await load(
       page,
-      `<link rel="stylesheet" href="/dist/themes.css"><style>body { background: var(--hp-background); color: var(--hp-foreground); }</style><h1>Files</h1>
+      `<link rel="stylesheet" href="/dist/themes.css"><style>body { background: var(--plus-background); color: var(--plus-foreground); }</style><h1>Files</h1>
       <form><label for=files>Attachments</label><hplus-file-upload id=files name=files multiple required accept=.txt></hplus-file-upload></form>`,
     );
     await page.evaluate((scheme) => document.documentElement.classList.add(scheme), scheme);

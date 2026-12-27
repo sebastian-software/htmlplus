@@ -1,4 +1,4 @@
-// Generated from src/slider.wc.tsx by npm run compile:components (sha256: d354dd8ed52354695156f0ca19de2ce5e3dbb42683aa6b8ab5557c6b72ef33f6).
+// Generated from src/slider.wc.tsx by npm run compile:components (sha256: cb2e05bd35a4acedeb80709afb127553eca4c29dbfda3207bae9c106df401912).
 import { K as __naosKernel, connect as __naosConnect, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, hostApi as __naosHostApi, setAttr as __naosSetAttr, hydrationMarkers as __naosHydrationMarkers, hydrationElement as __naosHydrationElement, createTemplate as __naosCreateTemplate, flushSync as __naosFlushSync, markAllDirty as __naosMarkAllDirty, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
 import {
   formField,

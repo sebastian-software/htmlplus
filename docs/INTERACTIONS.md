@@ -1,6 +1,6 @@
 # Toggle, Accordion, Tabs, Collapsible, and Toolbar
 
-Toggle, Accordion, and Tabs use the Vercel UI SDK. Collapsible is a native button and Toolbar only moves focus, so neither needs SDK code. Their public surface is ordinary custom elements and DOM events. Import `htmlplus` to register the catalog or load one entry, such as `htmlplus/tabs`.
+Toggle, Accordion, and Tabs use the Vercel UI SDK. Collapsible is a native button and Toolbar only moves focus, so neither needs SDK code. Their public surface is ordinary custom elements and DOM events. Import `@plus/html` to register the catalog or load one entry, such as `@plus/html/tabs`.
 
 ## Toggle: a form field with a pressed state
 
@@ -133,7 +133,7 @@ Avoid placing more than one control of the last kind in a toolbar. Popovers, dia
 
 The toolbar manages the `tabindex` attribute of its controls and restores the original when a control leaves. To make another element part of the row, give it `tabindex="0"`.
 
-The part is `root`, `--hp-toolbar-gap` sets the space between controls, and slotted `<hr>` elements become separators. Set `aria-orientation="vertical"` on a separator in a horizontal toolbar, because an `<hr>` is horizontal by default.
+The part is `root`, `--plus-toolbar-gap` sets the space between controls, and slotted `<hr>` elements become separators. Set `aria-orientation="vertical"` on a separator in a horizontal toolbar, because an `<hr>` is horizontal by default.
 
 ## Validation, styling, and evidence
 
@@ -141,7 +141,7 @@ Inactive section wrappers retain native editor layout boxes while collapsing to 
 
 Native interactive validation reveals the first invalid field's section before the browser focuses it, including nested Tabs, Accordion, and Collapsible and form-associated custom fields. If other invalid fields remain in hidden sibling sections during the same validation task, their native validation UI is suppressed to avoid invisible focus targets; the fields remain invalid and continue to block submission. The next validation attempt can reveal them after the earlier field is fixed. Checking validity with `checkValidity()` fires the same `invalid` events, so it reveals sections too. Programmatically closing a section that contains focus returns focus to its header, tab, or trigger when available.
 
-All five elements include a neutral base, inherited `--hp-*` tokens, and deliberate CSS parts. The styling gallery includes Pill, Boxed, Underline, and Flat variations with the exact CSS used by their previews. The examples' labels and native inputs are application content: style them with ordinary CSS, as demonstrated by `.native-field` in [demo/styles.css](../demo/styles.css). They are not private shadow editors or component parts.
+All five elements include a neutral base, inherited `--plus-*` tokens, and deliberate CSS parts. The styling gallery includes Pill, Boxed, Underline, and Flat variations with the exact CSS used by their previews. The examples' labels and native inputs are application content: style them with ordinary CSS, as demonstrated by `.native-field` in [demo/styles.css](../demo/styles.css). They are not private shadow editors or component parts.
 
 The [browser checks](../test/interactions.spec.mjs) cover keyboard modes, RTL, vertical tabs, actual FormData, defaults/errors/labels, fieldset disabling, nested invalid fields, multiple invalid panels, native undo, dynamic sections, cleanup/reconnection, built-in styles, text scaling, and mobile recipe layout. The [Collapsible checks](../test/companion-elements.spec.mjs) cover its keyboard use, focus return, invalid-field revelation, and axe rules. The [Toolbar checks](../test/toolbar.spec.mjs) cover the Tab stop, both axes, RTL, unavailable and changing controls, and controls that keep their arrow keys. CI covers Chromium, Firefox, and WebKit. Screen-reader usability, physical touch devices, and real browser history restoration remain separate evidence tasks.
 

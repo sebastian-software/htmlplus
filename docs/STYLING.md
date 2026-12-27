@@ -1,6 +1,30 @@
 # Styling html+ controls
 
-The playground and styling gallery share independent Light/Dark appearances, Layered/Flat surfaces, and Neutral, Blue, Green, Orange, Rose, and custom Utility palettes. Their appearance changes through inherited `--hp-*` properties. Each of the thirty-three elements also has its own Base preview, CSS variation, actual form entries, and copyable source. Native Field uses ordinary native-control selectors; other elements expose shadow parts. Run `npm run dev`, then open [the playground](http://127.0.0.1:4173/demo/) or [the gallery](http://127.0.0.1:4173/demo/styling.html).
+The playground and styling gallery share independent Light/Dark appearances, Layered/Flat surfaces, and Neutral, Blue, Green, Orange, Rose, and custom Utility palettes. Their appearance changes through inherited `--plus-*` properties. Each of the thirty-three elements also has its own Base preview, CSS variation, actual form entries, and copyable source. Native Field uses ordinary native-control selectors; other elements expose shadow parts. Run `npm run dev`, then open [the playground](http://127.0.0.1:4173/demo/) or [the gallery](http://127.0.0.1:4173/demo/styling.html).
+
+## Shared tokens with CSS Plus
+
+Replace the public prefix `--hp-` with `--plus-` in declarations, `var()` expressions, inline styles and calls such as `style.setProperty()`. Keep each suffix and value. For example, `--hp-control-height` becomes `--plus-control-height`. Update copied themes and the optional stylesheets together. The old names have no aliases. Element names, CSS parts, `.hp-button`, `.hp-light`, `.hp-dark` and `.hp-shadcn` stay the same.
+
+With `@plus/css`, native elements and html+ components can share one focus color. Both packages work independently. An application can supply a palette and choose a role for the ring.
+
+```css
+.checkout {
+  --plus-primary: #005e50;
+  --plus-primary-foreground: white;
+  --plus-secondary: #eee7fb;
+  --plus-secondary-foreground: #341751;
+  --plus-ring: var(--plus-primary);
+}
+
+.checkout .summary {
+  --plus-ring: #7834ac;
+}
+```
+
+Without a theme, html+ keeps its neutral ring and CSS Plus uses the browser accent. A preset can supply an explicit ring to both. The shadcn adapter's private fallbacks stay inside html+. To share a shadcn color with plain reset elements too, set `--plus-ring: var(--ring)` in each scope that defines `--ring`. Aliases resolve where declared. If a nested theme changes only `--plus-primary`, it inherits the already resolved parent ring. Set the ring again where the palette changes if it should follow the new primary.
+
+Check contrast against the surface outside the control. See [ADR-0002](adr/0002-css-styling-contract.md) for the namespace and fallback order.
 
 ## Built-in base
 
@@ -24,11 +48,11 @@ The default Layered finish uses a small shared set of surface roles inspired by 
 
 | Public token | Role |
 | --- | --- |
-| `--hp-shadow-raised` | Toggle buttons, Select surfaces, selected tabs/segments, tags, and secondary actions |
-| `--hp-shadow-pressed` | Momentarily pressed Toggle and demo action buttons |
-| `--hp-shadow-inset` | Editors, editable compound fields, tab/segmented tracks, and switch/slider tracks |
-| `--hp-shadow-thumb` | Switch and slider handles |
-| `--hp-shadow-popover` | Selection lists and calendars |
+| `--plus-shadow-raised` | Toggle buttons, Select surfaces, selected tabs/segments, tags, and secondary actions |
+| `--plus-shadow-pressed` | Momentarily pressed Toggle and demo action buttons |
+| `--plus-shadow-inset` | Editors, editable compound fields, tab/segmented tracks, and switch/slider tracks |
+| `--plus-shadow-thumb` | Switch and slider handles |
+| `--plus-shadow-popover` | Selection lists and calendars |
 
 Each token accepts a complete `box-shadow` value, including `none`. They are html+ extensions; the shadcn adapter continues to bridge colors and the base radius. Defaults resolve where they are consumed, so a nested or host-level override wins without `::part`.
 
@@ -38,15 +62,15 @@ Both demos expose an independent Surface selector. `Layered` uses the built-in d
 
 ```css
 .flat-form {
-  --hp-shadow-raised: none;
-  --hp-shadow-pressed: none;
-  --hp-shadow-inset: none;
-  --hp-shadow-thumb: none;
-  --hp-shadow-popover: none;
+  --plus-shadow-raised: none;
+  --plus-shadow-pressed: none;
+  --plus-shadow-inset: none;
+  --plus-shadow-thumb: none;
+  --plus-shadow-popover: none;
 }
 
 hplus-date-picker {
-  --hp-shadow-inset: inset 0 1px 2px rgb(0 0 0 / .12);
+  --plus-shadow-inset: inset 0 1px 2px rgb(0 0 0 / .12);
 }
 ```
 
@@ -56,36 +80,36 @@ Token suffixes and roles follow [shadcn/ui's current theming contract](https://u
 
 | Public token | Current role |
 | --- | --- |
-| `--hp-background`, `--hp-foreground` | Editors, selected tab/segment surfaces, and default component text |
-| `--hp-primary`, `--hp-primary-foreground` | Pressed toggles, checked switches, the focused date segment, slider ranges/thumbs, and highlighted rating items |
-| `--hp-popover`, `--hp-popover-foreground` | Select, Combobox, Date Picker, and Date Range Picker popup surfaces and text |
-| `--hp-secondary`, `--hp-secondary-foreground` | Tag tokens |
-| `--hp-muted`, `--hp-muted-foreground` | Tab/segmented tracks, inactive tabs, placeholders, and interval labels |
-| `--hp-accent`, `--hp-accent-foreground` | Toggle and remove-button hover; highlighted Select, Combobox, and Listbox options |
-| `--hp-destructive` | Invalid controls |
-| `--hp-border` | Accordion separators, toolbar borders and separators, popup borders, and recipe borders |
-| `--hp-input` | Editor, tag-control, toggle, segmented-control, and rating clear-button borders; unchecked switch tracks |
-| `--hp-ring` | Focus borders and keyboard focus outlines |
-| `--hp-radius` | Base for the component radius scale |
+| `--plus-background`, `--plus-foreground` | Editors, selected tab/segment surfaces, and default component text |
+| `--plus-primary`, `--plus-primary-foreground` | Pressed toggles, checked switches, the focused date segment, slider ranges/thumbs, and highlighted rating items |
+| `--plus-popover`, `--plus-popover-foreground` | Select, Combobox, Date Picker, and Date Range Picker popup surfaces and text |
+| `--plus-secondary`, `--plus-secondary-foreground` | Tag tokens |
+| `--plus-muted`, `--plus-muted-foreground` | Tab/segmented tracks, inactive tabs, placeholders, and interval labels |
+| `--plus-accent`, `--plus-accent-foreground` | Toggle and remove-button hover; highlighted Select, Combobox, and Listbox options |
+| `--plus-destructive` | Invalid controls |
+| `--plus-border` | Accordion separators, toolbar borders and separators, popup borders, and recipe borders |
+| `--plus-input` | Editor, tag-control, toggle, segmented-control, and rating clear-button borders; unchecked switch tracks |
+| `--plus-ring` | Focus borders and keyboard focus outlines |
+| `--plus-radius` | Base for the component radius scale |
 
-The complete palette also reserves `--hp-card` / `--hp-card-foreground`, `--hp-chart-1` through `--hp-chart-5`, and the sidebar family: `--hp-sidebar`, `--hp-sidebar-foreground`, `--hp-sidebar-primary`, `--hp-sidebar-primary-foreground`, `--hp-sidebar-accent`, `--hp-sidebar-accent-foreground`, `--hp-sidebar-border`, `--hp-sidebar-ring`. These roles are included in the presets and adapter. The demo shell uses `--hp-card`; current library elements do not yet consume the card, chart, or sidebar roles. There is no promise of an observable change for an element that does not use a role.
+The complete palette also reserves `--plus-card` / `--plus-card-foreground`, `--plus-chart-1` through `--plus-chart-5`, and the sidebar family: `--plus-sidebar`, `--plus-sidebar-foreground`, `--plus-sidebar-primary`, `--plus-sidebar-primary-foreground`, `--plus-sidebar-accent`, `--plus-sidebar-accent-foreground`, `--plus-sidebar-border`, `--plus-sidebar-ring`. These roles are included in the presets and adapter. The demo shell uses `--plus-card`; current library elements do not yet consume the card, chart, or sidebar roles. There is no promise of an observable change for an element that does not use a role.
 
 Set public tokens on `:root`, a wrapper, or an individual host. More local declarations inherit normally:
 
 ```css
 .checkout {
-  --hp-primary: #166534;
-  --hp-primary-foreground: #ffffff;
-  --hp-input: #a3a3a3;
-  --hp-ring: #15803d;
-  --hp-radius: .625rem;
+  --plus-primary: #166534;
+  --plus-primary-foreground: #ffffff;
+  --plus-input: #a3a3a3;
+  --plus-ring: #15803d;
+  --plus-radius: .625rem;
 }
-.checkout hplus-otp { --hp-radius: 0; }
+.checkout hplus-otp { --plus-radius: 0; }
 ```
 
-`--hp-radius` defaults to `.625rem`. Derived sizes use the current shadcn factors: `sm` = 0.6, `md` = 0.8, `lg` = 1, `xl` = 1.4, `2xl` = 1.8, `3xl` = 2.2, `4xl` = 2.6. Editors and toggles use `md`; tag tokens and inner tabs/segments use `sm`; tab/segmented tracks use `lg`. Explicit `--hp-radius-sm`, `--hp-radius-md`, and `--hp-radius-lg` override those sizes. The larger sizes are reserved for future consumers. Values derive at the consuming element, so a locally overridden base takes effect without inheriting a stale computed scale from an ancestor. Explicit size overrides are inherited as supplied. Capsule switches and circular thumbs retain their functional shapes; use their parts for a different shape.
+`--plus-radius` defaults to `.625rem`. Derived sizes use the current shadcn factors: `sm` = 0.6, `md` = 0.8, `lg` = 1, `xl` = 1.4, `2xl` = 1.8, `3xl` = 2.2, `4xl` = 2.6. Editors and toggles use `md`; tag tokens and inner tabs/segments use `sm`; tab/segmented tracks use `lg`. Explicit `--plus-radius-sm`, `--plus-radius-md`, and `--plus-radius-lg` override those sizes. The larger sizes are reserved for future consumers. Values derive at the consuming element, so a locally overridden base takes effect without inheriting a stale computed scale from an ancestor. Explicit size overrides are inherited as supplied. Capsule switches and circular thumbs retain their functional shapes; use their parts for a different shape.
 
-Typography and density are html+ extensions: `--hp-font-family`, `--hp-font-size`, `--hp-line-height`, and `--hp-control-height`. The last controls text/numeric editor height, minimum tag-control height, and minimum toggle/tab-list height and horizontal slider control height. Keep these values compatible when changing density. These extensions are not a claim about shadcn's base theme schema. Toolbar adds `--hp-toolbar-gap`, and Atom adds `--hp-atom-gap` and `--hp-atom-icon-size`.
+Typography and density are html+ extensions: `--plus-font-family`, `--plus-font-size`, `--plus-line-height`, and `--plus-control-height`. The last controls text/numeric editor height, minimum tag-control height, and minimum toggle/tab-list height and horizontal slider control height. Keep these values compatible when changing density. These extensions are not a claim about shadcn's base theme schema. Toolbar adds `--plus-toolbar-gap`, and Atom adds `--plus-atom-gap` and `--plus-atom-icon-size`.
 
 ## Light and dark presets
 
@@ -116,11 +140,11 @@ An existing shadcn application can load [shadcn.css](../demo/shadcn.css), also c
 </form>
 ```
 
-The adapter maps the same 31 color roles and base `--radius` into private fallback properties. Components resolve **explicit `--hp-*` → adapter value → built-in default**. This preserves inherited as well as local prefixed overrides. A missing application token falls back to the component default. The adapter supplies no palette, font, layout, structural part rules, or public-token declarations; it does not overwrite the host application's variables. Nested `.dark` scopes and generic overrides directly on a component resolve locally. For Native Field, mappings also resolve on the native child so its local application tokens work. The selector lists the current elements and must be extended when the catalog grows.
+The adapter maps the same 31 color roles and base `--radius` into private fallback properties. Components resolve **explicit `--plus-*` → adapter value → built-in default**. This preserves inherited as well as local prefixed overrides. A missing application token falls back to the component default. The adapter supplies no palette, font, layout, structural part rules, or public-token declarations; it does not overwrite the host application's variables. Nested `.dark` scopes and generic overrides directly on a component resolve locally. For Native Field, mappings also resolve on the native child so its local application tokens work. The selector lists the current elements and must be extended when the catalog grows.
 
-Only the base radius is bridged. Tailwind's derived `--radius-*` variables can hold ancestor-computed values, so components derive their own scale locally. If an application intentionally customizes an individual size, map it explicitly, for example `--hp-radius-md: var(--radius-md)` on the desired scope. Internal `--_hp-shadcn-*` properties are implementation details, not an override API.
+Only the base radius is bridged. Tailwind's derived `--radius-*` variables can hold ancestor-computed values, so components derive their own scale locally. If an application intentionally customizes an individual size, map it explicitly, for example `--plus-radius-md: var(--radius-md)` on the desired scope. Internal `--_hp-shadcn-*` properties are implementation details, not an override API.
 
-The prefixed presets and adapter are alternative sources of the same palette. Loading a preset on an ancestor creates explicit inherited `--hp-*` values, which intentionally win over generic shadcn tokens inside that scope. Use the adapter with the application's palette, or the prefixed presets with html+ overrides.
+The prefixed presets and adapter are alternative sources of the same palette. Loading a preset on an ancestor creates explicit inherited `--plus-*` values, which intentionally win over generic shadcn tokens inside that scope. Use the adapter with the application's palette, or the prefixed presets with html+ overrides.
 
 ## Recipes and public parts
 
@@ -166,7 +190,7 @@ Target a public part directly. Shadow descendants are intentionally not a stylin
 
 ```css
 hplus-tags.outlined::part(tag) {
-  border: 1px solid var(--hp-border);
+  border: 1px solid var(--plus-border);
   border-radius: 999px;
   background: transparent;
 }
@@ -184,7 +208,7 @@ Invalid styling waits for the host's `data-touched` attribute; use `[data-touche
 
 The browser suite checks built-in styling without application CSS, typography, tag text/icon alignment, keyboard removal, long labels, 200% root text sizing, and direct overrides. Theme checks cover every element's inherited text, distinct semantic roles, nested and per-host scopes, missing shadcn values, full OKLCH colors, prefixed override precedence, radius scaling and zero radius, light/dark text and focus contrast, forced colors, surface-token inheritance and local overrides, and unchanged edited FormData while switching appearances, palettes, and finishes on mobile. Gallery tests cover all thirty-five recipes, shared displayed source, deep links, and clipboard success/failure. Native Field checks also cover original node identity, native forms and labels, overrides, and styling with JavaScript disabled. The Pages fixture loads presets and adapter from the exported artifact under `/htmlplus/`. CI covers Chromium, Firefox, and WebKit. Physical-device and manual assistive-technology coverage remain open.
 
-Select, Combobox, Date Picker, and Date Range Picker keep their popup in shadow DOM while entering the native top layer. Inherited theme tokens, the shadcn bridge, and public popup parts still apply. Use `--hp-popover` and `--hp-popover-foreground` for its surface and text, and accent tokens for highlighted options. `:state(selected)` and `:state(open)` expose current state. Listbox stays in the page: it uses the background and input border tokens, and its highlight shows only while it has focus or a pointer. See the [selection guide](SELECTION-CONTROLS.md).
+Select, Combobox, Date Picker, and Date Range Picker keep their popup in shadow DOM while entering the native top layer. Inherited theme tokens, the shadcn bridge, and public popup parts still apply. Use `--plus-popover` and `--plus-popover-foreground` for its surface and text, and accent tokens for highlighted options. `:state(selected)` and `:state(open)` expose current state. Listbox stays in the page: it uses the background and input border tokens, and its highlight shows only while it has focus or a pointer. See the [selection guide](SELECTION-CONTROLS.md).
 
 Date Picker uses primary tokens for its selected day and accent tokens for calendar hover. `selected-day` and `today` parts expose independent live states. Calendar navigation buttons use the common ring and radius contract. The [Date Picker guide](DATE-PICKER.md) records input and popup behavior.
 

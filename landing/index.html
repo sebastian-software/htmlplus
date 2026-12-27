@@ -86,8 +86,8 @@
       <h2>You write ordinary markup</h2>
       <p>Import the elements a page uses, then write them inside a normal form. Labels, <code>required</code>, and <code>FormData</code> work as they do for native fields, and each element costs only its own code.</p>
       <pre tabindex="0"><code>&lt;script type="module"&gt;
-  import "htmlplus/iban";
-  import "htmlplus/tags";
+  import "@plus/html/iban";
+  import "@plus/html/tags";
 &lt;/script&gt;
 
 &lt;form&gt;
@@ -99,7 +99,7 @@
 
   &lt;button&gt;Submit&lt;/button&gt;
 &lt;/form&gt;</code></pre>
-      <p>Each element brings a neutral base appearance. Restyle it with inherited <code>--hp-*</code> tokens and CSS parts, in plain CSS or on top of a shadcn palette.</p>
+      <p>Each element brings a neutral base appearance. Restyle it with inherited <code>--plus-*</code> tokens and CSS parts, in plain CSS or on top of a shadcn palette.</p>
     </section>
 
     <section class="catalog">
@@ -171,7 +171,7 @@
       <h2>Where the project stands</h2>
       <p>html+ is a working prototype. All thirty-three elements run through browser checks in Chromium, Firefox, and WebKit on every change, but some things are not done yet:</p>
       <ul>
-        <li>There is no npm package. To try it, clone the repository and build it.</li>
+        <li>The <code>@plus/html</code> package is unpublished. To try it, build a tarball from the repository.</li>
         <li>Element APIs may still change before the first release.</li>
         <li>Most elements need JavaScript. Server-side rendering is not implemented.</li>
         <li>Screen reader combinations and password manager autofill on real devices have not been checked by hand.</li>

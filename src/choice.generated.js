@@ -1,4 +1,4 @@
-// Generated from src/choice.wc.tsx by npm run compile:components (sha256: 13aa9928582202eb6d461b8fdd51f88ab53fb572bcdee1b14e24fa2434b8a04a).
+// Generated from src/choice.wc.tsx by npm run compile:components (sha256: 296a3d43670e37a1c86a3b358c4e6d9c46ca11e309c8c4115442a2b4cedd197d).
 import { K as __naosKernel, connect as __naosConnect, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, attrChanged as __naosAttrChanged, hostApi as __naosHostApi, createTemplate as __naosCreateTemplate, flushSync as __naosFlushSync, markAllDirty as __naosMarkAllDirty, flushPropChange as __naosFlushPropChange, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
 import {
   formField,

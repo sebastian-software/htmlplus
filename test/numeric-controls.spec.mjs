@@ -287,7 +287,7 @@ test("numeric defaults include usable styles, scale with text, and support neste
   await page.locator("#fields").evaluate((host) => {
     host.classList.add("hp-shadcn");
     host.style.setProperty("--primary", "#166534");
-    host.style.setProperty("--hp-ring", "#c2410c");
+    host.style.setProperty("--plus-ring", "#c2410c");
   });
   const accent = await page
     .locator("#level [part=range]")
@@ -338,7 +338,7 @@ test("all palette and appearance combinations preserve form values and style new
         const color = getComputedStyle(element).backgroundColor,
           track = getComputedStyle(element.parentElement).backgroundColor,
           host = getComputedStyle(element.getRootNode().host);
-        return [ratio(color, track), ratio(color, host.getPropertyValue("--hp-background"))];
+        return [ratio(color, track), ratio(color, host.getPropertyValue("--plus-background"))];
       });
       for (const ratio of ratios) expect(ratio).toBeGreaterThanOrEqual(3);
       expect(await page.locator("#demo-form").evaluate((form) => [...new FormData(form)])).toEqual(before);

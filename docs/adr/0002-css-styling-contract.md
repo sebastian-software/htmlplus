@@ -3,7 +3,7 @@
 - Status: accepted
 - Scope: initial prototype
 - Created: 2026-10-22
-- Updated: 2026-12-24
+- Updated: 2026-12-27
 - Lifecycle: living
 
 ## Context and decision
@@ -14,9 +14,13 @@ This gives consumers stable styling surfaces while allowing internal markup to e
 
 ## Semantic theme decision
 
-Use `--hp-` for the public CSS-property prefix. Adopt shadcn/ui's semantic token suffixes and meanings for the color palette and base radius, as inspected on 2026-10-23. Keep typography and density as explicitly documented html+ extensions. Primary actions, interaction accents, input borders, and general separators are distinct roles. Align the derived radius scale with shadcn's current multiplicative model and compute it at use so nested themes can override the base reliably.
+Share the public `--plus-` namespace with `@plus/css`. This applies to colors, radii, typography, control sizing, shadows and component-specific public properties. Both packages interpret `--plus-ring` as the visible focus color. An application can set it once on a common ancestor, including in an explicitly themed subtree. Keep each package usable alone. CSS Plus uses `AccentColor` by default and html+ retains its neutral palette and optional shadcn adapter.
 
-Retain complete neutral component fallbacks. Add optional prefixed light/dark presets and a separate shadcn adapter, with neither React nor Tailwind required. The adapter resolves generic application tokens on each current html+ host through private fallbacks; explicit inherited or local `--hp-*` properties take precedence. It supplies no palette or structural rules. Bridge only the base radius to avoid freezing ancestor-derived sizes. The full palette reserves card, chart, and sidebar roles without implying that current elements consume them. Select and Combobox consume the popover roles.
+The shared prefix avoids maintaining paired aliases for the same role across nested themes. Resolve private fallbacks at the consuming element. Keep implementation details such as `--_hp-shadcn-*` private. The old public names have no aliases during this unpublished prototype phase. The [migration guide](../STYLING.md#shared-tokens-with-css-plus) describes the change. [Field tests](../../test/native-field.spec.mjs) exercise inheritance and overrides in slotted fields and the standalone stylesheet. [Theme tests](../../test/theming.spec.mjs) check component roles, presets and the adapter.
+
+Adopt shadcn/ui's semantic token suffixes and meanings for the color palette and base radius, as inspected on 2026-10-23. Keep typography and density as explicitly documented html+ extensions. Primary actions, interaction accents, input borders, and general separators are distinct roles. Align the derived radius scale with shadcn's current multiplicative model and compute it at use so nested themes can override the base reliably.
+
+Retain complete neutral component fallbacks. Add optional prefixed light/dark presets and a separate shadcn adapter, with neither React nor Tailwind required. The adapter resolves generic application tokens on each current html+ host through private fallbacks; explicit inherited or local `--plus-*` properties take precedence. It supplies no palette or structural rules. Bridge only the base radius to avoid freezing ancestor-derived sizes. The full palette reserves card, chart, and sidebar roles without implying that current elements consume them. Select and Combobox consume the popover roles.
 
 This replaces the old ad hoc `--h6-*` CSS roles before release rather than preserving conflicting aliases, particularly the old use of accent for primary actions. Element names and class exports are unchanged. Token compatibility is a documented snapshot, not a promise of identical component geometry or automatic adoption of upstream schema changes.
 
@@ -24,7 +28,7 @@ This replaces the old ad hoc `--h6-*` CSS roles before release rather than prese
 
 Add five html+ surface-shadow extensions to the color/radius contract: raised, pressed, inset, thumb, and popover. The default Layered finish uses layered light/shadow cues; an optional Flat preset removes every role. Keep finish independent of palette and Light/Dark appearance. React Aria's Button and TextField examples are mechanism references, inspected on 2026-10-29; html+ retains its own colors, layout, and component behavior.
 
-Resolve the effects at use through `--hp-shadow-*` fallbacks and the consuming scope's `color-scheme`. Do not use the system dark-mode media query to override an explicitly selected appearance. Preserve real borders and focus outlines when decorative shadows disappear, including in forced-colors mode. Surface changes update CSS without remounting native editors or changing submitted values. See the [styling guide](../STYLING.md#surface-depth) for the exact contract and flat preset.
+Resolve the effects at use through `--plus-shadow-*` fallbacks and the consuming scope's `color-scheme`. Do not use the system dark-mode media query to override an explicitly selected appearance. Preserve real borders and focus outlines when decorative shadows disappear, including in forced-colors mode. Surface changes update CSS without remounting native editors or changing submitted values. See the [styling guide](../STYLING.md#surface-depth) for the exact contract and flat preset.
 
 ## Consequences and validation
 
@@ -35,7 +39,7 @@ Resolve the effects at use through `--hp-shadow-*` fallbacks and the consuming s
 - `selected-option` and `selected-tab` parts follow live state; Toggle exposes pressed and Switch exposes checked custom states. Native light-DOM fields can opt into `hplus-field` for the shared base and use ordinary application CSS for details.
 - Revisit when a reasonable design requires private DOM access or a new element needs an additional semantic role. Keep exact values and the token inventory in the styling guide and stylesheet sources.
 
-Select and Combobox consume `--hp-popover` / `--hp-popover-foreground` for popup surfaces and text, with accent roles for highlighted options. The shadow-local top-layer approach in [ADR-0008](0008-selection-popups.md) preserves inherited tokens and public parts.
+Select and Combobox consume `--plus-popover` / `--plus-popover-foreground` for popup surfaces and text, with accent roles for highlighted options. The shadow-local top-layer approach in [ADR-0008](0008-selection-popups.md) preserves inherited tokens and public parts.
 
 Date Range Picker uses the same popup tokens, primary boundary colors, accent span colors, and a separate preview part. Its Base/Outlined range examples extend the adapter host selector without new theme roles.
 
@@ -95,3 +99,5 @@ Shadow DOM does not remove user-agent styling. Set the properties needed for the
 - 2026-12-24: Added parts and recipes for Date Input, Toolbar, and Atom. Atom inherits color and type instead of applying the base.
 
 - 2026-12-24: Added the Listbox recipe and shadcn mapping. Listbox uses the background and input tokens because it is not a popup.
+
+- 2026-12-27 — Replaced public `--hp-*` properties with `--plus-*` so CSS Plus and html+ can consume the same role directly. Kept component defaults and private fallbacks.

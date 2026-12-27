@@ -4,10 +4,10 @@ export const hostStyles = `
   :host {
     display: block;
     color: ${theme("foreground")};
-    font-family: var(--hp-font-family, ui-sans-serif, system-ui, sans-serif);
-    font-size: var(--hp-font-size, .875rem);
+    font-family: var(--plus-font-family, ui-sans-serif, system-ui, sans-serif);
+    font-size: var(--plus-font-size, .875rem);
     font-weight: 400;
-    line-height: var(--hp-line-height, 1.25rem);
+    line-height: var(--plus-line-height, 1.25rem);
     letter-spacing: normal;
   }
   *, *::before, *::after { box-sizing: border-box; }

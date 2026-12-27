@@ -124,7 +124,7 @@ Saving doesn't wait for valid text: an invalid value returns to the preview, is 
 
 `hp-button` styles actual native buttons. Variants are the default primary style, `secondary`, `outline`, `ghost`, and `destructive`. Sizes are the default, `sm`, `lg`, and `icon`. Use `aria-busy="true"` for a loading indicator; it does not prevent activation. The application must set `disabled` when activation should be blocked. Navigation can use a real anchor with the same class; `aria-disabled` does not disable an anchor.
 
-The stylesheet uses `--hp-*`, the shadcn bridge, and the shared shadow roles. It is generated from the same TypeScript token helpers as the custom elements and needs no JavaScript at runtime. Standard submitter name/value, native validation, `form*` overrides, reset, and external `form` association stay with the browser. `new FormData(form)` has no activated submitter; use `new FormData(form, event.submitter)` when capturing a submit event and its action value. The Button gallery demonstrates that distinction.
+The stylesheet uses `--plus-*`, the shadcn bridge, and the shared shadow roles. It is generated from the same TypeScript token helpers as the custom elements and needs no JavaScript at runtime. Standard submitter name/value, native validation, `form*` overrides, reset, and external `form` association stay with the browser. `new FormData(form)` has no activated submitter; use `new FormData(form, event.submitter)` when capturing a submit event and its action value. The Button gallery demonstrates that distinction.
 
 ## Button Group
 
@@ -190,7 +190,7 @@ Set `width`, `height`, and `border-radius` on the host; the default is a 40px ci
 - **`placement`:** `start` (default), `end`, `top`, or `bottom`. `start` and `end` follow the text direction.
 - **Alignment:** the label sits on the surrounding baseline, and an icon of any size is centered on that line.
 - **Truncation:** a label that doesn't fit ends in an ellipsis on one line, and the icon keeps its size. Limit the width on the atom or its container.
-- **Size:** `--hp-atom-icon-size` sizes a slotted `svg` or `img` and defaults to about the text height. `--hp-atom-gap` defaults to `0.5em`. Icons of other kinds, such as icon fonts, keep their own size.
+- **Size:** `--plus-atom-icon-size` sizes a slotted `svg` or `img` and defaults to about the text height. `--plus-atom-gap` defaults to `0.5em`. Icons of other kinds, such as icon fonts, keep their own size.
 
 Parts are `root`, `icon`, and `label`.
 

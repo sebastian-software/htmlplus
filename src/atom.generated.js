@@ -1,4 +1,4 @@
-// Generated from src/atom.wc.tsx by npm run compile:components (sha256: ab868bba9bd6249d6a433483dfc71a89c6ca4e208ce9a607b8ad5975b3922441).
+// Generated from src/atom.wc.tsx by npm run compile:components (sha256: 21da00c39f250337a37cc84ff132899519e541e8a843c4ad259e80328deddd2f).
 import { K as __naosKernel, connect as __naosConnect, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, connectedMove as __naosConnectedMove, createTemplate as __naosCreateTemplate, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
 import { atomStyle } from "./atom-style.js";
 var __naosComponentStyles = __naosLazySheet([atomStyle]);

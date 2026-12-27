@@ -1,4 +1,4 @@
-// Generated from src/rating.wc.tsx by npm run compile:components (sha256: 456b76086f7ec247bb0bea8edd4f5d1bf4bacb350e12f6a3e429752050fa0896).
+// Generated from src/rating.wc.tsx by npm run compile:components (sha256: c04fc8041f6916c2a2648fc07b3b37067ac12402e12544640d5aa15aa542c9b9).
 import { K as __naosKernel, connect as __naosConnect, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, hostApi as __naosHostApi, createTemplate as __naosCreateTemplate, flushSync as __naosFlushSync, markAllDirty as __naosMarkAllDirty, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
 import { formField, presentValidity, validateField, resetField, restoreField } from "./naos-form.js";
 import { ratingStyle } from "./rating-style.js";

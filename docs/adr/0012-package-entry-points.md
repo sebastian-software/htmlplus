@@ -2,9 +2,9 @@
 
 - Status: accepted
 - Created: 2026-11-02
-- Updated: 2026-12-24
+- Updated: 2026-12-27
 - Lifecycle: living
-- Scope: package structure and framework integration; the final package name stays open under ADR-0006
+- Scope: package structure and framework integration for [`@plus/html`](0006-project-identity.md)
 
 ## Context
 
@@ -12,7 +12,7 @@ The first build bundled everything into `dist/` with shared chunks, and only one
 
 ## Decision
 
-Use the conventional custom-element pattern, per element. `htmlplus/<name>` registers that element and re-exports its class, and `htmlplus` does the same for all of them. Importing is the whole integration.
+Use the conventional custom-element pattern, per element. `@plus/html/<name>` registers that element and re-exports its class, and `@plus/html` does the same for all of them. Importing is the whole integration.
 
 Ship two builds from one source: separate ES modules in `lib/` with dependencies external, so bundlers can tree-shake and share them; and bundled modules with chunks in `browser/` for pages without a bundler. `sideEffects` names only the registering entries, so a bare import survives tree shaking and unused internals don't.
 
@@ -48,3 +48,5 @@ A framework writes back the value a person just produced. So while an editor has
 - 2026-11-30: Updated the interaction boundary for the UI SDK integration in ADR-0005.
 
 - 2026-12-24: Added the `listbox` entry. Windowing for virtual lists is the first chunk an element loads on demand.
+
+- 2026-12-27: Adopted `@plus/html` for the catalog and kept element and React entry points under that package.

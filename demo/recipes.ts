@@ -36,7 +36,7 @@ export const recipes: readonly StylingRecipe[] = [
   background-color: transparent;
   box-shadow: none;
 }
-hplus-field.field-underlined { --hp-control-height: 2.75rem; }`,
+hplus-field.field-underlined { --plus-control-height: 2.75rem; }`,
   },
   {
     element: "hplus-checkbox",
@@ -67,8 +67,8 @@ hplus-checkbox.checkbox-outlined::part(label) { font-weight: 600; }`,
   <option value="instant" disabled>Instant (unavailable)</option>
 </hplus-radio-group>`,
     parts: ["root", "option", "selected-option", "input", "control", "label", "description"],
-    css: `hplus-radio-group.radio-cards::part(option) { padding: .75rem; border: 1px solid var(--hp-input, #d4d4d4); border-radius: var(--hp-radius, .625rem); }
-hplus-radio-group.radio-cards::part(selected-option) { border-color: var(--hp-primary, #171717); background: var(--hp-muted, #f5f5f5); }`,
+    css: `hplus-radio-group.radio-cards::part(option) { padding: .75rem; border: 1px solid var(--plus-input, #d4d4d4); border-radius: var(--plus-radius, .625rem); }
+hplus-radio-group.radio-cards::part(selected-option) { border-color: var(--plus-primary, #171717); background: var(--plus-muted, #f5f5f5); }`,
   },
   {
     element: "hplus-number-input",
@@ -81,7 +81,7 @@ hplus-radio-group.radio-cards::part(selected-option) { border-color: var(--hp-pr
     markup: '<hplus-number-input name="seats" value="3" min="1" max="20" step="1" required></hplus-number-input>',
     parts: ["control", "input", "increment-trigger", "decrement-trigger"],
     css: `hplus-number-input.number-tabular::part(input) { font-variant-numeric: tabular-nums; font-weight: 600; }
-hplus-number-input.number-tabular::part(control) { box-shadow: none; background: var(--hp-muted, #f5f5f5); }`,
+hplus-number-input.number-tabular::part(control) { box-shadow: none; background: var(--plus-muted, #f5f5f5); }`,
   },
   {
     element: "hplus-password-input",
@@ -205,7 +205,7 @@ hplus-toggle-group.toggles-joined::part(selected-option) { text-decoration: unde
       "preview-day",
     ],
     css: `hplus-date-range-picker.date-range-outlined::part(control) {
-  background: var(--hp-muted, #f5f5f5);
+  background: var(--plus-muted, #f5f5f5);
   box-shadow: none;
 }
 hplus-date-range-picker.date-range-outlined::part(content) {
@@ -216,7 +216,7 @@ hplus-date-range-picker.date-range-outlined::part(in-range) {
 }
 hplus-date-range-picker.date-range-outlined::part(range-start),
 hplus-date-range-picker.date-range-outlined::part(range-end) {
-  outline: 1px solid var(--hp-primary, #171717);
+  outline: 1px solid var(--plus-primary, #171717);
   outline-offset: 2px;
 }`,
   },
@@ -275,11 +275,11 @@ hplus-date-input.date-input-underlined::part(year-segment) {
       "year",
     ],
     css: `hplus-date-picker.date-framed::part(control) {
-  background: var(--hp-muted, #f5f5f5);
+  background: var(--plus-muted, #f5f5f5);
   box-shadow: none;
 }
 hplus-date-picker.date-framed::part(content) {
-  border-radius: var(--hp-radius, .625rem);
+  border-radius: var(--plus-radius, .625rem);
   border-width: 2px;
 }
 hplus-date-picker.date-framed::part(selected-day) {
@@ -320,7 +320,7 @@ hplus-date-picker.date-framed::part(weekday) {
       "empty",
     ],
     css: `hplus-select.select-quiet::part(control) {
-  background: var(--hp-muted, #f5f5f5);
+  background: var(--plus-muted, #f5f5f5);
   box-shadow: none;
 }
 hplus-select.select-quiet::part(content) {
@@ -369,7 +369,7 @@ hplus-select.select-quiet::part(selected-option) {
   background: transparent;
 }
 hplus-combobox.combobox-underlined::part(content) {
-  border-radius: var(--hp-radius, .625rem);
+  border-radius: var(--plus-radius, .625rem);
 }
 hplus-combobox.combobox-underlined::part(selected-option) {
   font-weight: 600;
@@ -405,7 +405,7 @@ hplus-combobox.combobox-underlined::part(selected-option) {
 }
 hplus-listbox.listbox-divided::part(option) {
   border-radius: 0;
-  border-block-end: 1px solid var(--hp-border, #e5e5e5);
+  border-block-end: 1px solid var(--plus-border, #e5e5e5);
 }
 hplus-listbox.listbox-divided::part(selected-option) {
   font-weight: 600;
@@ -459,11 +459,11 @@ hplus-range-slider.range-square::part(thumb) {
     markup: '<hplus-rating name="rating" value="4"></hplus-rating>',
     parts: ["root", "label", "control", "item", "selected-item", "icon", "clear-button", "value-text"],
     css: `hplus-rating.rating-outlined::part(item) {
-  border-color: var(--hp-input, #d4d4d4);
+  border-color: var(--plus-input, #d4d4d4);
 }
 hplus-rating.rating-outlined::part(selected-item) {
-  background: var(--hp-primary, #171717);
-  color: var(--hp-primary-foreground, #fafafa);
+  background: var(--plus-primary, #171717);
+  color: var(--plus-primary-foreground, #fafafa);
 }
 hplus-rating.rating-outlined::part(icon) {
   fill: none;
@@ -485,9 +485,9 @@ hplus-rating.rating-outlined::part(icon) {
   padding-inline: 1rem;
 }
 hplus-toggle.toggle-pill:state(pressed)::part(button) {
-  background: var(--hp-muted, #f5f5f5);
-  border-color: var(--hp-primary, #171717);
-  color: var(--hp-primary, #171717);
+  background: var(--plus-muted, #f5f5f5);
+  border-color: var(--plus-primary, #171717);
+  color: var(--plus-primary, #171717);
 }`,
   },
   {
@@ -509,8 +509,8 @@ hplus-toggle.toggle-pill:state(pressed)::part(button) {
 </hplus-accordion>`,
     parts: ["root", "item", "heading", "trigger", "label", "indicator", "content"],
     css: `hplus-accordion.accordion-boxed::part(root) {
-  border: 1px solid var(--hp-border, #d4d4d4);
-  border-radius: var(--hp-radius, .5rem);
+  border: 1px solid var(--plus-border, #d4d4d4);
+  border-radius: var(--plus-radius, .5rem);
 }
 hplus-accordion.accordion-boxed::part(item) {
   border: 0;
@@ -536,8 +536,8 @@ hplus-accordion.accordion-boxed::part(content) {
 </hplus-collapsible>`,
     parts: ["root", "trigger", "label", "indicator", "content"],
     css: `hplus-collapsible.collapsible-boxed::part(root) {
-  border: 1px solid var(--hp-border, #d4d4d4);
-  border-radius: var(--hp-radius, .5rem);
+  border: 1px solid var(--plus-border, #d4d4d4);
+  border-radius: var(--plus-radius, .5rem);
 }
 hplus-collapsible.collapsible-boxed::part(trigger) {
   padding-inline: 1rem;
@@ -566,7 +566,7 @@ hplus-collapsible.collapsible-boxed[open]::part(content) {
   border-radius: 999px;
 }
 hplus-progress.progress-tall:state(loading)::part(range) {
-  background: var(--hp-ring, #737373);
+  background: var(--plus-ring, #737373);
 }`,
   },
   {
@@ -584,7 +584,7 @@ hplus-progress.progress-tall:state(loading)::part(range) {
     css: `hplus-avatar.avatar-square {
   width: 3rem;
   height: 3rem;
-  border-radius: var(--hp-radius, .625rem);
+  border-radius: var(--plus-radius, .625rem);
 }
 hplus-avatar.avatar-square::part(fallback) {
   letter-spacing: .05em;
@@ -612,7 +612,7 @@ hplus-avatar.avatar-square::part(fallback) {
   width: 100%;
   padding: 0;
   gap: 1rem;
-  border-bottom: 1px solid var(--hp-border, #d4d4d4);
+  border-bottom: 1px solid var(--plus-border, #d4d4d4);
   border-radius: 0;
   background: transparent;
 }
@@ -625,8 +625,8 @@ hplus-tabs.tabs-underline::part(tab) {
   box-shadow: none;
 }
 hplus-tabs.tabs-underline::part(selected-tab) {
-  border-bottom-color: var(--hp-primary, #171717);
-  color: var(--hp-primary, #171717);
+  border-bottom-color: var(--plus-primary, #171717);
+  color: var(--plus-primary, #171717);
 }`,
   },
   {
@@ -647,7 +647,7 @@ hplus-tabs.tabs-underline::part(selected-tab) {
 </hplus-toolbar>`,
     parts: ["root"],
     css: `hplus-toolbar.toolbar-flat {
-  --hp-toolbar-gap: .5rem;
+  --plus-toolbar-gap: .5rem;
 }
 hplus-toolbar.toolbar-flat::part(root) {
   width: 100%;
@@ -670,9 +670,9 @@ hplus-toolbar.toolbar-flat::part(root) {
 <hplus-atom>Draft</hplus-atom>`,
     parts: ["root", "icon", "label"],
     css: `hplus-atom.atom-badge {
-  --hp-atom-gap: .25rem;
+  --plus-atom-gap: .25rem;
   padding: .125rem .5rem;
-  border: 1px solid var(--hp-border, #d4d4d4);
+  border: 1px solid var(--plus-border, #d4d4d4);
   border-radius: 999px;
   font-size: .75rem;
 }
@@ -727,7 +727,7 @@ hplus-atom.atom-badge::part(label) {
     markup: '<hplus-otp name="code" value="004271" length="6" required></hplus-otp>',
     parts: ["control", "slots", "slot", "filled-slot", "active-slot", "selected-slot", "input"],
     css: `hplus-otp.otp-underlined {
-  --hp-otp-gap: .375rem;
+  --plus-otp-gap: .375rem;
 }
 hplus-otp.otp-underlined::part(slot) {
   border-width: 0 0 2px;
@@ -736,7 +736,7 @@ hplus-otp.otp-underlined::part(slot) {
   box-shadow: none;
 }
 hplus-otp.otp-underlined::part(active-slot) {
-  border-color: var(--hp-primary, #171717);
+  border-color: var(--plus-primary, #171717);
 }`,
   },
   {
@@ -750,7 +750,7 @@ hplus-otp.otp-underlined::part(active-slot) {
     parts: ["input"],
     css: `hplus-duration.duration-tabular::part(input) {
   max-width: 18rem;
-  background: var(--hp-muted, #f5f5f5);
+  background: var(--plus-muted, #f5f5f5);
   font-family: ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
 }`,
@@ -789,7 +789,7 @@ hplus-interval.interval-compact::part(separator) {
     markup: `<hplus-tags name="topics" value='["html","forms"]'></hplus-tags>`,
     parts: ["control", "tokens", "input", "tag", "tag-label", "remove-button", "remove-icon"],
     css: `hplus-tags.tags-outlined::part(tag) {
-  border: 1px solid var(--hp-border, #d4d4d4);
+  border: 1px solid var(--plus-border, #d4d4d4);
   border-radius: 999px;
   background: transparent;
 }
@@ -811,9 +811,9 @@ hplus-tags.tags-outlined::part(remove-icon) {
     markup: '<hplus-editable name="title" value="Quarterly report" maxlength="60" required></hplus-editable>',
     parts: ["control", "preview", "preview-text", "edit-icon", "input", "actions", "save-button", "cancel-button"],
     css: `hplus-editable.editable-heading {
-  --hp-font-size: 1.25rem;
-  --hp-line-height: 1.75rem;
-  --hp-control-height: 3rem;
+  --plus-font-size: 1.25rem;
+  --plus-line-height: 1.75rem;
+  --plus-control-height: 3rem;
 }
 hplus-editable.editable-heading::part(preview) {
   padding-inline: 0;
@@ -860,11 +860,11 @@ hplus-editable.editable-heading::part(input) {
   min-height: 0;
   padding: .5rem .5rem .5rem .75rem;
   border-style: solid;
-  background: var(--hp-muted, #f5f5f5);
+  background: var(--plus-muted, #f5f5f5);
   box-shadow: none;
 }
 hplus-file-upload.files-compact:state(dragging)::part(dropzone) {
-  outline: 2px dashed var(--hp-ring, #737373);
+  outline: 2px dashed var(--plus-ring, #737373);
   outline-offset: 2px;
 }
 hplus-file-upload.files-compact::part(message) {
@@ -892,7 +892,7 @@ hplus-switch.switch-square::part(thumb) {
   box-shadow: none;
 }
 hplus-switch.switch-square:state(checked)::part(track) {
-  background: var(--hp-primary, #171717);
+  background: var(--plus-primary, #171717);
 }`,
   },
   {
@@ -916,13 +916,13 @@ hplus-switch.switch-square:state(checked)::part(track) {
   background: transparent;
 }
 hplus-segmented.segmented-outlined::part(option) {
-  border: 1px solid var(--hp-input, #d4d4d4);
-  border-radius: var(--hp-radius, .5rem);
+  border: 1px solid var(--plus-input, #d4d4d4);
+  border-radius: var(--plus-radius, .5rem);
 }
 hplus-segmented.segmented-outlined::part(selected-option) {
-  border-color: var(--hp-primary, #171717);
-  background: var(--hp-primary, #171717);
-  color: var(--hp-primary-foreground, #fff);
+  border-color: var(--plus-primary, #171717);
+  background: var(--plus-primary, #171717);
+  color: var(--plus-primary-foreground, #fff);
 }`,
   },
 ];

@@ -1,4 +1,4 @@
-// Generated from src/text-editor.wc.tsx by npm run compile:components (sha256: 23cc01081b3876cfc113c998703004a4bde91833e17153ee8110465fc165f0e7).
+// Generated from src/text-editor.wc.tsx by npm run compile:components (sha256: 3de713b5cd434929cb61b6994c923790ddf8516929412a48f2f03ef60a0207fa).
 import { K as __naosKernel, connect as __naosConnect, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, hostApi as __naosHostApi, flushSync as __naosFlushSync, markAllDirty as __naosMarkAllDirty, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
 import { formField, presentValidity, saveState, validateField, resetField, restoreField } from "./naos-form.js";
 import { hostStyles } from "./styles.js";

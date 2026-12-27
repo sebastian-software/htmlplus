@@ -77,8 +77,8 @@ test("built-in base, scoped overrides, placeholders, and shadcn tokens work with
     .locator("#unwrapped")
     .evaluate((input) => ({ height: input.getBoundingClientRect().height, padding: getComputedStyle(input).padding }));
   await page.locator("#email-wrap").evaluate((wrapper) => {
-    wrapper.style.setProperty("--hp-background", "#eff6ff");
-    wrapper.style.setProperty("--hp-radius", "20px");
+    wrapper.style.setProperty("--plus-background", "#eff6ff");
+    wrapper.style.setProperty("--plus-radius", "20px");
   });
   await expect(page.locator("#email")).toHaveCSS("background-color", "rgb(239, 246, 255)");
   await expect(page.locator("#email")).toHaveCSS("border-radius", "16px");
@@ -101,6 +101,35 @@ test("built-in base, scoped overrides, placeholders, and shadcn tokens work with
   await page.locator("#note").evaluate((input) => input.style.setProperty("--background", "#dcfce7"));
   await expect(page.locator("#note")).toHaveCSS("background-color", "rgb(220, 252, 231)");
 });
+
+for (const css of [false, true]) {
+  test(`shared ring tokens cascade through ${css ? "native.css" : "a slotted field"} and override the adapter`, async ({
+    page,
+  }) => {
+    await fixture(page, css);
+    const email = page.locator("#email");
+    const before = await entries(page);
+    await page.keyboard.press("Tab");
+    await expect(email).toBeFocused();
+    await expect(email).toHaveCSS("outline-color", "rgb(115, 115, 115)");
+
+    await page.addStyleTag({ url: "/dist/shadcn.css" });
+    await page.locator("#form").evaluate((form) => {
+      form.classList.add("hp-shadcn");
+      form.style.setProperty("--ring", "#123456");
+    });
+    await expect(email).toHaveCSS("outline-color", "rgb(18, 52, 86)");
+    await page.addStyleTag({ content: ":root { --plus-ring: #005e50 } #fields { --plus-ring: #7834ac }" });
+    await expect(email).toHaveCSS("outline-color", "rgb(120, 52, 172)");
+    await page.locator("#email-wrap").evaluate((el) => el.style.setProperty("--plus-ring", "#ac330c"));
+    await expect(email).toHaveCSS("outline-color", "rgb(172, 51, 12)");
+    await expect(email).toHaveCSS("border-color", "rgb(172, 51, 12)");
+    await page.locator("#email-wrap").evaluate((el) => el.style.removeProperty("--plus-ring"));
+    await expect(email).toHaveCSS("outline-color", "rgb(120, 52, 172)");
+    await expect(email).toBeFocused();
+    expect(await entries(page)).toEqual(before);
+  });
+}
 
 test("the opt-in stylesheet styles native fields and preserves their form behavior without JavaScript", async ({
   browser,

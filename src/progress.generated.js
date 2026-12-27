@@ -1,4 +1,4 @@
-// Generated from src/progress.wc.tsx by npm run compile:components (sha256: 42eb35b53a555e6291baa61def75690a1ba71288087c3528bacdad6c274c5830).
+// Generated from src/progress.wc.tsx by npm run compile:components (sha256: 9aeb06183249ae7dac460a94be0e03fb82bef7daf39853703053dc1272097eb5).
 import { K as __naosKernel, connect as __naosConnect, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, connectedMove as __naosConnectedMove, createTemplate as __naosCreateTemplate, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
 import { progressStyle } from "./progress-style.js";
 var __naosComponentStyles = __naosLazySheet([progressStyle]);

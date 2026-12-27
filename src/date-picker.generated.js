@@ -1,4 +1,4 @@
-// Generated from src/date-picker.wc.tsx by npm run compile:components (sha256: 825b4b0577a1f4e82879a3767a0db100e94501f6f67db12fd13f1262dc0ae7a3).
+// Generated from src/date-picker.wc.tsx by npm run compile:components (sha256: 38ba66181a895c42a930fb1b133caf92a14153daac9306016bf934b1884c82b9).
 import { K as __naosKernel, connect as __naosConnect, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, hostApi as __naosHostApi, hydrationMarkers as __naosHydrationMarkers, hydrationElement as __naosHydrationElement, createTemplate as __naosCreateTemplate, flushSync as __naosFlushSync, markAllDirty as __naosMarkAllDirty, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
 import {
   formField,

@@ -1,6 +1,6 @@
 # Numeric choices
 
-`hplus-slider`, `hplus-range-slider`, and `hplus-rating` use the Vercel UI SDK. The form-associated host owns submission, validity, reset/restoration, and public events. No hidden input or duplicate submission owner is rendered. All three include neutral styles, inherited `--hp-*` theme roles, individual styling recipes, and live form examples.
+`hplus-slider`, `hplus-range-slider`, and `hplus-rating` use the Vercel UI SDK. The form-associated host owns submission, validity, reset/restoration, and public events. No hidden input or duplicate submission owner is rendered. All three include neutral styles, inherited `--plus-*` theme roles, individual styling recipes, and live form examples.
 
 ## Slider
 
@@ -58,7 +58,7 @@ A slider emits `input` for each changed user value and one `change` at the end o
 | Range Slider | Slider parts plus `lower-thumb`, `upper-thumb` |
 | Rating | `root`, `label`, `control`, `item`, `selected-item`, `icon`, `clear-button`, `value-text` |
 
-Rating also exposes `:state(rated)` for a committed score. Shared colors use `--hp-primary`, `--hp-primary-foreground`, `--hp-background`, `--hp-muted`, `--hp-muted-foreground`, `--hp-input`, `--hp-ring`, and `--hp-destructive`. Standalone slider ranges/thumb borders and rating highlights mix primary (65%) with foreground (35%) in OKLCH, preserving palette identity while keeping deep dark-mode accents visible. Browser checks require at least 3:1 contrast against both the track and base surface for every bundled palette/mode. Filled selected-item recipes can use the original primary/primary-foreground pair directly. `--hp-control-height` sets horizontal slider control height. Parts provide shape/detail variants; The SDK’s internal geometry variables and data attributes are not public styling contracts. The [styling guide](STYLING.md) documents theme integration and the shadcn adapter.
+Rating also exposes `:state(rated)` for a committed score. Shared colors use `--plus-primary`, `--plus-primary-foreground`, `--plus-background`, `--plus-muted`, `--plus-muted-foreground`, `--plus-input`, `--plus-ring`, and `--plus-destructive`. Standalone slider ranges/thumb borders and rating highlights mix primary (65%) with foreground (35%) in OKLCH, preserving palette identity while keeping deep dark-mode accents visible. Browser checks require at least 3:1 contrast against both the track and base surface for every bundled palette/mode. Filled selected-item recipes can use the original primary/primary-foreground pair directly. `--plus-control-height` sets horizontal slider control height. Parts provide shape/detail variants; The SDK’s internal geometry variables and data attributes are not public styling contracts. The [styling guide](STYLING.md) documents theme integration and the shadcn adapter.
 
 ## Evidence and limits
 

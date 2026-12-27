@@ -1,4 +1,4 @@
-// Generated from src/accordion.wc.tsx by npm run compile:components (sha256: 9c1e4f31acc149c1a15adaeac7451daee9861da7a44d33d4039588de01e8da78).
+// Generated from src/accordion.wc.tsx by npm run compile:components (sha256: 2e48a6e2567e4e59f33b18df326c7890aec0387847d70ac398d614ec2a11a98c).
 import { K as __naosKernel, connect as __naosConnect, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, connectedMove as __naosConnectedMove, createTemplate as __naosCreateTemplate, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
 import { accordionStyle } from "./accordion-style.js";
 var __naosComponentStyles = __naosLazySheet([accordionStyle]);

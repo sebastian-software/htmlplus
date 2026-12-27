@@ -1,4 +1,4 @@
-// Generated from src/editable.wc.tsx by npm run compile:components (sha256: 98c351f510138ec757090f14687c6d6086639fde190dd3b1e64265253e5f2bcd).
+// Generated from src/editable.wc.tsx by npm run compile:components (sha256: 0a8a6a9f8205062b5c4b106f484cff7ceedc2932ecc539492adae275a6b0d428).
 import { K as __naosKernel, connect as __naosConnect, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, hostApi as __naosHostApi, flushSync as __naosFlushSync, markAllDirty as __naosMarkAllDirty, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
 import { formField, presentValidity, saveState, validateField, resetField, restoreField } from "./naos-form.js";
 import { editableStyle } from "./editable-style.js";

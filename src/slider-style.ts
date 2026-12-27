@@ -6,7 +6,7 @@ export const sliderStyle = `
   :host { min-width: 0; }
   [part=root] { display: grid; gap: .25rem; min-width: 0; }
   [part=value-text] { justify-self: end; color: ${theme("muted-foreground")}; font-size: .75rem; font-variant-numeric: tabular-nums; }
-  [part=control] { position:relative; height: var(--hp-control-height, 2.5rem); min-width: 0; }
+  [part=control] { position:relative; height: var(--plus-control-height, 2.5rem); min-width: 0; }
   [part=track] { width: 100%; height: .375rem; top: calc(50% - .1875rem); border-radius: ${radius("sm")}; background: ${theme("muted")}; box-shadow: ${surfaceShadow("inset")}; }
   [part=range] { height: 100%; border-radius: inherit; background: ${numericAccent()}; }
   [part~=thumb] { top: calc(50% - .75rem); width: 1.5rem; height: 1.5rem; border: 2px solid ${numericAccent()}; border-radius: 50%; background: ${theme("background")}; box-shadow: ${surfaceShadow("thumb")}; cursor: grab; touch-action: none; }
