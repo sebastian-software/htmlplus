@@ -12,7 +12,7 @@ Built-in destructive styling and the inner control's `aria-invalid` both wait fo
 
 ```css
 hplus-iban[data-touched]:invalid::part(input) {
-  border-color: var(--hp-destructive);
+  border-color: var(--plus-destructive);
 }
 ```
 

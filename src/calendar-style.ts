@@ -8,8 +8,8 @@ export const calendarStyle = `
   [hidden] { display: none !important; }
   button, input { font: inherit; color: inherit; }
   button { border: 1px solid transparent; background: transparent; cursor: pointer; }
-  [part=control] { display: flex; align-items: center; min-height: var(--hp-control-height, 2.5rem); border: 1px solid ${theme("input")}; border-radius: ${radius("md")}; background: ${theme("background")}; box-shadow: ${surfaceShadow("inset")}; }
-  [part~=input] { flex: 1; min-width: 0; width: 100%; height: calc(var(--hp-control-height, 2.5rem) - 2px); padding: .5rem .75rem; border: 0; border-radius: inherit; outline: none; background: transparent; font-variant-numeric: tabular-nums; }
+  [part=control] { display: flex; align-items: center; min-height: var(--plus-control-height, 2.5rem); border: 1px solid ${theme("input")}; border-radius: ${radius("md")}; background: ${theme("background")}; box-shadow: ${surfaceShadow("inset")}; }
+  [part~=input] { flex: 1; min-width: 0; width: 100%; height: calc(var(--plus-control-height, 2.5rem) - 2px); padding: .5rem .75rem; border: 0; border-radius: inherit; outline: none; background: transparent; font-variant-numeric: tabular-nums; }
   input::placeholder { color: ${theme("muted-foreground")}; opacity: 1; }
   [part=trigger], [part=clear-button], [part=prev-button], [part=next-button] { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 2rem; height: 2rem; padding: .375rem; border-radius: ${radius("sm")}; }
   [part=trigger], [part=clear-button] { margin-inline-end: .1875rem; color: ${theme("muted-foreground")}; }

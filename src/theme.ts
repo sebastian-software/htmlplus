@@ -1,5 +1,5 @@
 /** Semantic values resolve at the consuming element, preserving nested theme scopes.
- * Public --hp-* overrides take precedence over the optional shadcn bridge.
+ * Public --plus-* overrides take precedence over the optional shadcn bridge.
  */
 const defaults = {
   background: "#ffffff",
@@ -22,7 +22,7 @@ const defaults = {
 } as const;
 
 export function theme(token: keyof typeof defaults): string {
-  return `var(--hp-${token}, var(--_hp-shadcn-${token}, ${defaults[token]}))`;
+  return `var(--plus-${token}, var(--_hp-shadcn-${token}, ${defaults[token]}))`;
 }
 
 /** Standalone numeric marks need more contrast than a filled primary button. */
@@ -34,7 +34,7 @@ const radiusScale = { sm: 0.6, md: 0.8, lg: 1, xl: 1.4, "2xl": 1.8, "3xl": 2.2, 
 
 /** Derive at use, rather than freezing a parent's computed radius in an inherited alias. */
 export function radius(size: keyof typeof radiusScale): string {
-  return `var(--hp-radius-${size}, calc(${theme("radius")} * ${radiusScale[size]}))`;
+  return `var(--plus-radius-${size}, calc(${theme("radius")} * ${radiusScale[size]}))`;
 }
 
 /** Surface depth resolves at use; color-scheme follows explicit, nested theme scopes. */
@@ -51,5 +51,5 @@ const surfaceShadows = {
 } as const;
 
 export function surfaceShadow(role: keyof typeof surfaceShadows): string {
-  return `var(--hp-shadow-${role}, ${surfaceShadows[role]})`;
+  return `var(--plus-shadow-${role}, ${surfaceShadows[role]})`;
 }

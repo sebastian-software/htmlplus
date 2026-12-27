@@ -5,15 +5,15 @@ export const inputStyles = `
     display: block;
     width: 100%;
     min-width: 0;
-    height: var(--hp-control-height, 2.5rem);
+    height: var(--plus-control-height, 2.5rem);
     padding: .5rem .75rem;
     border: 1px solid ${theme("input")};
     border-radius: ${radius("md")};
     background: ${theme("background")};
     color: ${theme("foreground")};
     font: inherit;
-    font-size: var(--hp-font-size, .875rem);
-    line-height: var(--hp-line-height, 1.25rem);
+    font-size: var(--plus-font-size, .875rem);
+    line-height: var(--plus-line-height, 1.25rem);
     box-shadow: ${surfaceShadow("inset")};
     outline: none;
   }

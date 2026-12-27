@@ -5,7 +5,7 @@ export const dateInputStyle = `
   ${hostStyles}
   :host { min-width: 0; }
   :host([hidden]) { display: none; }
-  [part=control] { display: flex; align-items: center; min-height: var(--hp-control-height, 2.5rem); padding: .25rem .625rem; border: 1px solid ${theme("input")}; border-radius: ${radius("md")}; background: ${theme("background")}; box-shadow: ${surfaceShadow("inset")}; cursor: text; }
+  [part=control] { display: flex; align-items: center; min-height: var(--plus-control-height, 2.5rem); padding: .25rem .625rem; border: 1px solid ${theme("input")}; border-radius: ${radius("md")}; background: ${theme("background")}; box-shadow: ${surfaceShadow("inset")}; cursor: text; }
   [part=control]:focus-within { border-color: ${theme("ring")}; outline: 2px solid ${theme("ring")}; outline-offset: 2px; }
   [part=control][data-disabled] { opacity: .5; cursor: not-allowed; }
   :host([data-touched]:invalid) [part=control] { border-color: ${theme("destructive")}; }

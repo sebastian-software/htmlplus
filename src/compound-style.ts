@@ -1,9 +1,9 @@
 import { radius, surfaceShadow, theme } from "./theme.js";
 
 export const compoundStyle = `
-  [part=control] { display: flex; align-items: center; min-height: var(--hp-control-height, 2.5rem); border: 1px solid ${theme("input")}; border-radius: ${radius("md")}; background: ${theme("background")}; box-shadow: ${surfaceShadow("inset")}; }
+  [part=control] { display: flex; align-items: center; min-height: var(--plus-control-height, 2.5rem); border: 1px solid ${theme("input")}; border-radius: ${radius("md")}; background: ${theme("background")}; box-shadow: ${surfaceShadow("inset")}; }
   [part=control]:focus-within { border-color: ${theme("ring")}; }
-  input { flex: 1; width: 0; border: 0; box-shadow: none; background: transparent; height: calc(var(--hp-control-height, 2.5rem) - 2px); }
+  input { flex: 1; width: 0; border: 0; box-shadow: none; background: transparent; height: calc(var(--plus-control-height, 2.5rem) - 2px); }
   input:focus-visible { outline-offset: -2px; }
   button { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 2rem; height: 2rem; margin: .1875rem; padding: .375rem; border: 1px solid transparent; border-radius: ${radius("sm")}; background: transparent; color: ${theme("muted-foreground")}; font: inherit; cursor: pointer; }
   button:hover:not(:disabled) { background: ${theme("accent")}; color: ${theme("accent-foreground")}; }

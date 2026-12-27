@@ -3,7 +3,7 @@ import { theme, radius, surfaceShadow } from "./theme.js";
 
 export const tagsStyle = `
   ${hostStyles}
-  [part=control] { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; min-height: var(--hp-control-height, 2.5rem); padding: .375rem; border: 1px solid ${theme("input")}; border-radius: ${radius("md")}; background: ${theme("background")}; box-shadow: ${surfaceShadow("inset")}; }
+  [part=control] { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; min-height: var(--plus-control-height, 2.5rem); padding: .375rem; border: 1px solid ${theme("input")}; border-radius: ${radius("md")}; background: ${theme("background")}; box-shadow: ${surfaceShadow("inset")}; }
   :host(:focus-within) [part=control] { border-color: ${theme("ring")}; outline: 2px solid ${theme("ring")}; outline-offset: 2px; }
   [part=tokens] { display: contents; }
   [part=tag] { display: inline-flex; align-items: center; gap: .25rem; min-height: 1.625rem; max-width: 100%; padding: 0 0 0 .5rem; border: 1px solid transparent; border-radius: ${radius("sm")}; background: ${theme("secondary")}; color: ${theme("secondary-foreground")}; font-size: .75rem; font-weight: 500; line-height: 1rem; box-shadow: ${surfaceShadow("raised")}; cursor: default; }

@@ -343,7 +343,7 @@ test("new recipes support light/dark, local tokens, mobile, text scaling, and bo
       .locator("#password-field [part=visibility-trigger] svg")
       .evaluate((icon) => icon.getBoundingClientRect().width),
   ).toBe(32);
-  await page.locator("#formats-field").evaluate((control) => control.style.setProperty("--hp-primary", "#065f46"));
+  await page.locator("#formats-field").evaluate((control) => control.style.setProperty("--plus-primary", "#065f46"));
   await expect(page.locator("#formats-field [part~=selected-option]").first()).toHaveCSS(
     "background-color",
     "rgb(6, 95, 70)",

@@ -38,13 +38,13 @@ Read or set the native control's `.value`, `.defaultValue`, constraints, and val
 
 ## Theme and customize
 
-The base uses the same `--hp-*` colors, radius, typography, control height, and inset shadow as the custom controls. It includes placeholder, focus, disabled, invalid, and forced-colors styles. The optional presets and shadcn adapter work on the wrapper and its native child. See the [styling guide](STYLING.md) for the shared token contract.
+The base uses the same `--plus-*` colors, radius, typography, control height, and inset shadow as the custom controls. It includes placeholder, focus, disabled, invalid, and forced-colors styles. The optional presets and shadcn adapter work on the wrapper and its native child. See the [styling guide](STYLING.md) for the shared token contract.
 
 Use ordinary CSS selectors for details; there are no shadow parts for the native control:
 
 ```css
 hplus-field.quiet {
-  --hp-control-height: 2.75rem;
+  --plus-control-height: 2.75rem;
 }
 hplus-field.quiet > :is(input, textarea, select) {
   border-width: 0 0 2px;

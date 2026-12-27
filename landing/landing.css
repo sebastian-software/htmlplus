@@ -67,19 +67,19 @@ h1 span { display: block; }
   margin-block-start: clamp(2rem, 5vw, 3.5rem);
   border: 2px solid var(--dropout);
   background: var(--field);
-  --hp-foreground: var(--ink);
-  --hp-background: transparent;
-  --hp-input: var(--dropout);
-  --hp-ring: var(--ink);
-  --hp-primary: var(--ink);
-  --hp-primary-foreground: var(--field);
-  --hp-muted-foreground: var(--muted);
-  --hp-accent: var(--hover-wash);
-  --hp-accent-foreground: var(--text);
-  --hp-secondary: var(--hover-wash);
-  --hp-secondary-foreground: var(--ink);
-  --hp-control-height: 2.75rem;
-  --hp-radius: .125rem;
+  --plus-foreground: var(--ink);
+  --plus-background: transparent;
+  --plus-input: var(--dropout);
+  --plus-ring: var(--ink);
+  --plus-primary: var(--ink);
+  --plus-primary-foreground: var(--field);
+  --plus-muted-foreground: var(--muted);
+  --plus-accent: var(--hover-wash);
+  --plus-accent-foreground: var(--text);
+  --plus-secondary: var(--hover-wash);
+  --plus-secondary-foreground: var(--ink);
+  --plus-control-height: 2.75rem;
+  --plus-radius: .125rem;
 }
 .sheet-fields { display: flex; flex-direction: column; min-width: 0; }
 .box { padding: .625rem 1rem 1rem; border-block-end: 1px solid var(--dropout); }

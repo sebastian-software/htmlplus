@@ -36,7 +36,8 @@ User-visible changes to html+. No package has been published yet, so everything 
 
 ### Changed
 
-- The package is now `@plus/html`. Update imports from `htmlplus` to `@plus/html` and keep the same subpaths. Element names and CSS tokens stay the same.
+- The package is now `@plus/html`. Update imports from `htmlplus` to `@plus/html` and keep the same subpaths and element names.
+- Public CSS properties now share the `--plus-` prefix with `@plus/css`. Rename `--hp-*` declarations and references, including JavaScript property access. There are no legacy aliases. Classes such as `.hp-button` keep their names. See the [migration guide](docs/STYLING.md#shared-tokens-with-css-plus).
 
 - Installing and building html+ needs Node.js 24 or later, like the Naos 2.0 packages it depends on.
 - Moving the highlight in Select and Combobox updates only the two rows involved instead of the whole list.

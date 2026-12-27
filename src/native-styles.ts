@@ -19,11 +19,11 @@ export const nativeStyles = `
   ${nativeFieldStyles(false)}
   .hp-button {
     box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-    min-height: var(--hp-control-height, 2.5rem); padding: .5rem .75rem;
+    min-height: var(--plus-control-height, 2.5rem); padding: .5rem .75rem;
     border: 1px solid transparent; border-radius: ${radius("md")};
     background: ${theme("primary")}; color: ${theme("primary-foreground")};
-    font-family: var(--hp-font-family, ui-sans-serif, system-ui, sans-serif); font-size: var(--hp-font-size, .875rem);
-    line-height: var(--hp-line-height, 1.25rem); font-weight: 500; text-decoration: none; cursor: pointer;
+    font-family: var(--plus-font-family, ui-sans-serif, system-ui, sans-serif); font-size: var(--plus-font-size, .875rem);
+    line-height: var(--plus-line-height, 1.25rem); font-weight: 500; text-decoration: none; cursor: pointer;
     box-shadow: ${surfaceShadow("raised")};
   }
   .hp-button[data-variant=secondary] { background: ${theme("secondary")}; color: ${theme("secondary-foreground")}; border-color: ${theme("input")}; }
@@ -37,7 +37,7 @@ export const nativeStyles = `
   .hp-button:disabled { opacity: .5; cursor: default; box-shadow: none; }
   .hp-button[data-size=sm] { min-height: 2rem; padding: .25rem .625rem; }
   .hp-button[data-size=lg] { min-height: 3rem; padding: .75rem 1rem; }
-  .hp-button[data-size=icon] { width: var(--hp-control-height, 2.5rem); padding: .5rem; }
+  .hp-button[data-size=icon] { width: var(--plus-control-height, 2.5rem); padding: .5rem; }
   .hp-button svg { width: 1rem; height: 1rem; flex: none; }
   .hp-button[aria-busy=true]::before { content: ""; width: .875rem; height: .875rem; flex: none; border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%; animation: hp-spin .8s linear infinite; }
   .hp-button-group { display: inline-flex; isolation: isolate; vertical-align: middle; }

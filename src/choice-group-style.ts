@@ -14,7 +14,7 @@ export const choiceGroupStyle = `${hostStyles}
   [part=description] { display: block; color: ${theme("muted-foreground")}; font-size: .75rem; line-height: 1.125rem; }
   [part=description]:empty { display: none; }
   [part~=option][data-disabled] { opacity: .5; cursor: default; }
-  button[part~=option] { align-items: center; justify-content: center; min-height: var(--hp-control-height, 2.5rem); padding: .5rem .75rem; border: 1px solid ${theme("input")}; border-radius: ${radius("md")}; background: ${theme("background")}; color: inherit; font: inherit; box-shadow: ${surfaceShadow("raised")}; }
+  button[part~=option] { align-items: center; justify-content: center; min-height: var(--plus-control-height, 2.5rem); padding: .5rem .75rem; border: 1px solid ${theme("input")}; border-radius: ${radius("md")}; background: ${theme("background")}; color: inherit; font: inherit; box-shadow: ${surfaceShadow("raised")}; }
   button:hover:not(:disabled) { background: ${theme("accent")}; color: ${theme("accent-foreground")}; }
   button[data-state=on] { background: ${theme("primary")}; border-color: ${theme("primary")}; color: ${theme("primary-foreground")}; }
   button:active:not(:disabled) { box-shadow: ${surfaceShadow("pressed")}; }

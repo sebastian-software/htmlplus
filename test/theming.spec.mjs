@@ -39,7 +39,7 @@ test("public theme tokens inherit through every shadow root and allow nested and
   const before = await data(page);
   await page.addStyleTag({
     content:
-      ":root { --hp-foreground: #123456; --hp-background: #f1f5f9; --hp-radius: 20px; } #nested { --hp-background: #e0f2fe; --hp-radius: 10px; } #nested-iban { --hp-foreground: #0c4a6e; }",
+      ":root { --plus-foreground: #123456; --plus-background: #f1f5f9; --plus-radius: 20px; } #nested { --plus-background: #e0f2fe; --plus-radius: 10px; } #nested-iban { --plus-foreground: #0c4a6e; }",
   });
   for (const tag of [
     "iban",
@@ -74,7 +74,8 @@ test("public theme tokens inherit through every shadow root and allow nested and
   await expect(page.locator("#nested-iban input")).toHaveCSS("border-radius", "8px");
   await expect(page.locator("#nested-iban input")).toHaveCSS("color", "rgb(12, 74, 110)");
   await page.addStyleTag({
-    content: "#scope { --hp-shadow-inset: none; } #nested-iban { --hp-shadow-inset: inset 0 2px 3px rgb(0 0 0 / .2); }",
+    content:
+      "#scope { --plus-shadow-inset: none; } #nested-iban { --plus-shadow-inset: inset 0 2px 3px rgb(0 0 0 / .2); }",
   });
   await expect(page.locator("#scope > hplus-iban input")).toHaveCSS("box-shadow", "none");
   await expect(page.locator("#nested-iban input")).toHaveCSS("box-shadow", /inset/);
@@ -85,7 +86,7 @@ test("primary, accent, secondary, input, border, ring, and destructive retain di
   await bare(page);
   await page.addStyleTag({
     content:
-      "#scope { --hp-primary:#065f46; --hp-primary-foreground:#ecfdf5; --hp-accent:#fef3c7; --hp-accent-foreground:#78350f; --hp-secondary:#dbeafe; --hp-secondary-foreground:#1e3a8a; --hp-border:#9333ea; --hp-input:#0369a1; --hp-ring:#c2410c; --hp-destructive:#be123c; }",
+      "#scope { --plus-primary:#065f46; --plus-primary-foreground:#ecfdf5; --plus-accent:#fef3c7; --plus-accent-foreground:#78350f; --plus-secondary:#dbeafe; --plus-secondary-foreground:#1e3a8a; --plus-border:#9333ea; --plus-input:#0369a1; --plus-ring:#c2410c; --plus-destructive:#be123c; }",
   });
   const button = page.locator("hplus-toggle button");
   await expect(button).toHaveCSS("background-color", "rgb(6, 95, 70)");
@@ -132,17 +133,17 @@ test("shadcn adapter resolves nested generic themes locally and preserves prefix
   await expect(page.locator("#nested-iban input")).toHaveCSS("border-radius", "16px");
   await page.locator("#nested-iban").evaluate((host) => host.style.setProperty("--background", "#262626"));
   await expect(page.locator("#nested-iban input")).toHaveCSS("background-color", "rgb(38, 38, 38)");
-  await page.locator("#scope").evaluate((scope) => scope.style.setProperty("--hp-background", "#fefce8"));
+  await page.locator("#scope").evaluate((scope) => scope.style.setProperty("--plus-background", "#fefce8"));
   await expect(page.locator("#nested-iban input")).toHaveCSS("background-color", "rgb(254, 252, 232)");
-  await page.locator("#nested-iban").evaluate((host) => host.style.setProperty("--hp-background", "#f0fdf4"));
+  await page.locator("#nested-iban").evaluate((host) => host.style.setProperty("--plus-background", "#f0fdf4"));
   await expect(page.locator("#nested-iban input")).toHaveCSS("background-color", "rgb(240, 253, 244)");
   // Attaching the adapter directly to an element also works.
   await page.locator("#scope").evaluate((scope) => scope.classList.remove("hp-shadcn"));
   await page.locator("#nested-iban").evaluate((host) => {
     host.classList.add("hp-shadcn");
-    host.style.removeProperty("--hp-background");
+    host.style.removeProperty("--plus-background");
   });
-  await page.locator("#scope").evaluate((scope) => scope.style.removeProperty("--hp-background"));
+  await page.locator("#scope").evaluate((scope) => scope.style.removeProperty("--plus-background"));
   await expect(page.locator("#nested-iban input")).toHaveCSS("background-color", "rgb(38, 38, 38)");
 });
 
@@ -157,12 +158,12 @@ test("radius scales derive from local bases and allow zero and explicit size ove
   await expect(page.locator("#scope > hplus-iban input")).toHaveCSS("border-radius", "8px");
   await expect(page.locator("hplus-tabs [part=list]")).toHaveCSS("border-radius", "10px");
   await expect(page.locator("hplus-tabs [part~=tab]")).toHaveCSS("border-radius", "6px");
-  await page.locator("#scope").evaluate((scope) => scope.style.setProperty("--hp-radius", "20px"));
+  await page.locator("#scope").evaluate((scope) => scope.style.setProperty("--plus-radius", "20px"));
   await expect(page.locator("#scope > hplus-iban input")).toHaveCSS("border-radius", "16px");
   await expect(page.locator("hplus-tags [part=tag]")).toHaveCSS("border-radius", "12px");
-  await page.locator("#scope").evaluate((scope) => scope.style.setProperty("--hp-radius", "0px"));
+  await page.locator("#scope").evaluate((scope) => scope.style.setProperty("--plus-radius", "0px"));
   await expect(page.locator("hplus-tags [part=tag]")).toHaveCSS("border-radius", "0px");
-  await page.locator("hplus-tags").evaluate((host) => host.style.setProperty("--hp-radius-sm", "3px"));
+  await page.locator("hplus-tags").evaluate((host) => host.style.setProperty("--plus-radius-sm", "3px"));
   await expect(page.locator("hplus-tags [part=tag]")).toHaveCSS("border-radius", "3px");
   await expect(page.locator("hplus-tags [part=control]")).toHaveCSS("border-radius", "0px");
 });
