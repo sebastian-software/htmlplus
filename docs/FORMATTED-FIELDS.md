@@ -35,9 +35,9 @@ The default hints are `inputmode="numeric"` and `autocomplete="one-time-code"`. 
 
 ## Styling
 
-Both controls retain their built-in neutral base, inherited `--hp-*` tokens, Light/Dark themes, and Layered/Flat surfaces. The gallery supplies an underlined IBAN recipe and an underlined-slot OTP recipe using the displayed CSS.
+Both controls retain their built-in neutral base, inherited `--plus-*` tokens, Light/Dark themes, and Layered/Flat surfaces. The gallery supplies an underlined IBAN recipe and an underlined-slot OTP recipe using the displayed CSS.
 
-OTP exposes `control`, `slots`, `slot`, `filled-slot`, `active-slot`, `selected-slot`, and `input` parts. `--hp-otp-slot-size` controls preferred cell width (default `2.5rem`); `--hp-otp-gap` controls spacing (default `.5rem`); `--hp-otp-font-size` controls digit size (default `1.25rem`). Height follows `--hp-control-height`. The layout adapts to available width and root text size. Focus and selection remain distinct, and the decorative caret respects reduced motion and forced colors.
+OTP exposes `control`, `slots`, `slot`, `filled-slot`, `active-slot`, `selected-slot`, and `input` parts. `--plus-otp-slot-size` controls preferred cell width (default `2.5rem`); `--plus-otp-gap` controls spacing (default `.5rem`); `--plus-otp-font-size` controls digit size (default `1.25rem`). Height follows `--plus-control-height`. The layout adapts to available width and root text size. Focus and selection remain distinct, and the decorative caret respects reduced motion and forced colors.
 
 Use parts for cell borders, surfaces, and radius, and the tokens for dimensions. The native input's padding, letter spacing, and width are geometry owned by the presentation layer; overriding those directly can misalign its text and pointer selection with the cells.
 

@@ -12,16 +12,16 @@ export function nativeFieldStyles(shadow: boolean): string {
   return `
     ${editors()} {
       box-sizing: border-box; display: block; width: 100%; min-width: 0; margin: 0;
-      height: var(--hp-control-height, 2.5rem); padding: .5rem .75rem;
+      height: var(--plus-control-height, 2.5rem); padding: .5rem .75rem;
       border: 1px solid ${theme("input")}; border-radius: ${radius("md")};
       background-color: ${theme("background")}; color: ${theme("foreground")};
-      font-family: var(--hp-font-family, ui-sans-serif, system-ui, sans-serif);
-      font-size: var(--hp-font-size, .875rem); font-weight: 400;
-      line-height: var(--hp-line-height, 1.25rem); letter-spacing: normal;
+      font-family: var(--plus-font-family, ui-sans-serif, system-ui, sans-serif);
+      font-size: var(--plus-font-size, .875rem); font-weight: 400;
+      line-height: var(--plus-line-height, 1.25rem); letter-spacing: normal;
       box-shadow: ${surfaceShadow("inset")};
     }
-    ${select("textarea")} { height: auto; min-height: calc(2 * var(--hp-control-height, 2.5rem)); resize: vertical; }
-    ${select("select", "[multiple]")}, ${select("select", "[size]:not([size='1'])")} { height: auto; min-height: calc(2 * var(--hp-control-height, 2.5rem)); }
+    ${select("textarea")} { height: auto; min-height: calc(2 * var(--plus-control-height, 2.5rem)); resize: vertical; }
+    ${select("select", "[multiple]")}, ${select("select", "[size]:not([size='1'])")} { height: auto; min-height: calc(2 * var(--plus-control-height, 2.5rem)); }
     ${select(textInput)}::placeholder, ${select("textarea")}::placeholder { color: ${theme("muted-foreground")}; opacity: 1; }
     ${editors(":focus")} { border-color: ${theme("ring")}; }
     ${editors(":focus-visible")} { outline: 2px solid ${theme("ring")}; outline-offset: 2px; }

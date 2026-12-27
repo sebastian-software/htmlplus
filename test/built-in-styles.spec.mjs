@@ -97,7 +97,7 @@ test("default tags wrap long content and scale at 200 percent text size", async 
 test("public tokens and parts override the built-in base without an adapter class", async ({ page }) => {
   await page.addStyleTag({
     content:
-      "hplus-iban { --hp-control-height: 3rem; --hp-font-size: 1rem; --hp-radius: 0; } hplus-tags::part(remove-icon) { width: 1rem; height: 1rem; stroke-width: 3; }",
+      "hplus-iban { --plus-control-height: 3rem; --plus-font-size: 1rem; --plus-radius: 0; } hplus-tags::part(remove-icon) { width: 1rem; height: 1rem; stroke-width: 3; }",
   });
   expect(
     await page.locator("hplus-iban input").evaluate((input) => {

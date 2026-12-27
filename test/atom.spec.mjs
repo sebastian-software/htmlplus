@@ -136,7 +136,7 @@ test("a long label truncates on one line while the icon keeps its size", async (
 test("the label shares the surrounding baseline and the icon centers on the line", async ({ page }) => {
   await load(
     page,
-    `<p><span id="text">Text</span> <hplus-atom id="start">${icon()}Text</hplus-atom> <hplus-atom id="end" placement="end">${icon()}Text</hplus-atom> <hplus-atom id="plain">Text</hplus-atom> <hplus-atom id="big" style="--hp-atom-icon-size:32px">${icon()}Text</hplus-atom> <hplus-atom id="alone">${icon()}</hplus-atom></p>
+    `<p><span id="text">Text</span> <hplus-atom id="start">${icon()}Text</hplus-atom> <hplus-atom id="end" placement="end">${icon()}Text</hplus-atom> <hplus-atom id="plain">Text</hplus-atom> <hplus-atom id="big" style="--plus-atom-icon-size:32px">${icon()}Text</hplus-atom> <hplus-atom id="alone">${icon()}</hplus-atom></p>
      <button><hplus-atom id="button">${icon()}Text</hplus-atom></button>`,
   );
   const metrics = await page.evaluate(() => {
@@ -211,7 +211,7 @@ test("a standalone named icon is exposed as one image", async ({ page, browserNa
 test("an atom inherits its surroundings and follows its gap, size, and parts", async ({ page }) => {
   await load(
     page,
-    `<style>button{color:rgb(1,2,3);font:600 20px/30px sans-serif} .wide{--hp-atom-gap:20px;--hp-atom-icon-size:10px} .wide::part(label){text-decoration:underline}</style>
+    `<style>button{color:rgb(1,2,3);font:600 20px/30px sans-serif} .wide{--plus-atom-gap:20px;--plus-atom-icon-size:10px} .wide::part(label){text-decoration:underline}</style>
      <button><hplus-atom id="inherit">${icon()}Text</hplus-atom></button><hplus-atom class="wide" id="wide">${icon()}Text</hplus-atom><hplus-atom hidden id="hidden">Text</hplus-atom>`,
   );
   await expect(page.locator("#inherit")).toHaveCSS("color", "rgb(1, 2, 3)");

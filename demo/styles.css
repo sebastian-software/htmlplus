@@ -1,7 +1,7 @@
 @layer base, layout, components, themes;
 
 @layer base {
-  :root { --canvas:color-mix(in srgb, var(--hp-background) 98%, var(--hp-foreground)); --surface:var(--hp-card); --ink:var(--hp-foreground); --muted-foreground:var(--hp-muted-foreground); --border:var(--hp-border); --accent:var(--hp-primary); --accent-hover:color-mix(in srgb,var(--hp-primary) 85%,var(--hp-background)); --accent-soft:var(--hp-muted); --focus:var(--hp-ring); --success:#31755d; --danger:var(--hp-destructive); --inspector:#171717; --inspector-ink:#fafafa; --inspector-muted:#a3a3a3; --radius:var(--hp-radius); --font:ui-sans-serif,system-ui,sans-serif; --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace; --hp-font-family:var(--font); }
+  :root { --canvas:color-mix(in srgb, var(--plus-background) 98%, var(--plus-foreground)); --surface:var(--plus-card); --ink:var(--plus-foreground); --muted-foreground:var(--plus-muted-foreground); --border:var(--plus-border); --accent:var(--plus-primary); --accent-hover:color-mix(in srgb,var(--plus-primary) 85%,var(--plus-background)); --accent-soft:var(--plus-muted); --focus:var(--plus-ring); --success:#31755d; --danger:var(--plus-destructive); --inspector:#171717; --inspector-ink:#fafafa; --inspector-muted:#a3a3a3; --radius:var(--plus-radius); --font:ui-sans-serif,system-ui,sans-serif; --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace; --plus-font-family:var(--font); }
   * { box-sizing:border-box; }
   html { scroll-behavior:smooth; scroll-padding-top:28px; }
   body { margin:0; background:var(--canvas); color:var(--ink); font:15px/1.55 var(--font); -webkit-font-smoothing:antialiased; }
@@ -16,7 +16,7 @@
   code,pre { font-family:var(--mono); }
   [hidden] { display:none !important; }
   .visually-hidden,.skip-link:not(:focus) { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
-  .skip-link:focus { position:fixed; z-index:10; top:12px; left:12px; padding:10px 16px; border-radius:6px; background:var(--accent); color:var(--hp-primary-foreground); }
+  .skip-link:focus { position:fixed; z-index:10; top:12px; left:12px; padding:10px 16px; border-radius:6px; background:var(--accent); color:var(--plus-primary-foreground); }
 }
 
 @layer layout {
@@ -106,7 +106,7 @@
   .explanation h2 { font-size:22px; line-height:1.35; letter-spacing:-.6px; font-weight:600; max-width:360px; margin-bottom:13px; }
   .explanation p { font-size:13px; color:var(--muted-foreground); max-width:440px; }
   .explanation .scope-note { margin-top:16px; font-size:11px; }
-  .markup-example { background:var(--hp-muted); border-radius:10px; padding:19px 22px; min-width:0; align-self:start; }
+  .markup-example { background:var(--plus-muted); border-radius:10px; padding:19px 22px; min-width:0; align-self:start; }
   .markup-title { color:var(--foreground); font-size:10px; margin-bottom:12px; }
   .markup-example pre { margin:0; font-size:11px; line-height:1.85; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--ink); }
   .noscript-note { padding:20px; color:var(--danger); }
@@ -163,7 +163,7 @@
 
 /* Ordinary fields and action buttons share the component surface roles. */
 @layer components {
-  .theme-picker select { box-shadow: var(--hp-shadow-raised, inset 0 1px 1px light-dark(rgb(255 255 255 / .14), rgb(255 255 255 / .08)), inset 0 -1px 0 light-dark(rgb(0 0 0 / .1), rgb(0 0 0 / .3)), inset 0 -6px 8px -6px light-dark(rgb(0 0 0 / .14), rgb(255 255 255 / .06)), 0 1px 2px light-dark(rgb(0 0 0 / .08), rgb(0 0 0 / .25))); }
+  .theme-picker select { box-shadow: var(--plus-shadow-raised, inset 0 1px 1px light-dark(rgb(255 255 255 / .14), rgb(255 255 255 / .08)), inset 0 -1px 0 light-dark(rgb(0 0 0 / .1), rgb(0 0 0 / .3)), inset 0 -6px 8px -6px light-dark(rgb(0 0 0 / .14), rgb(255 255 255 / .06)), 0 1px 2px light-dark(rgb(0 0 0 / .08), rgb(0 0 0 / .25))); }
   @media (forced-colors: active) { .native-field input, .theme-picker select { box-shadow: none; } }
 }
 

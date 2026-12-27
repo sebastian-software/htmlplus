@@ -60,7 +60,9 @@ import "@plus/html/switch";
 
 Each entry is safe to import during server rendering, where it does nothing. Without a bundler, use the prebuilt modules in `browser/`, such as `<script type="module" src="/htmlplus/browser/elements/iban.js"></script>`. Keep that folder together with its `chunks/`, and keep `THIRD_PARTY_NOTICES.txt` with the distributed modules.
 
-Each element has a built-in neutral base, so no stylesheet is required. Customize it with inherited `--hp-*` tokens, CSS parts, and ordinary CSS on wrapped native fields. Optional `themes.css` adds Light/Dark palettes, `shadcn.css` connects an existing shadcn theme, and `native.css` styles `hplus-field`, `<button class="hp-button">`, and `.hp-button-group` without JavaScript. See the [styling guide](docs/STYLING.md).
+Each element has a built-in neutral base, so no stylesheet is required. Customize it with inherited `--plus-*` tokens, CSS parts, and ordinary CSS on wrapped native fields. Optional `themes.css` adds Light/Dark palettes, `shadcn.css` connects an existing shadcn theme, and `native.css` styles `hplus-field`, `<button class="hp-button">`, and `.hp-button-group` without JavaScript. See the [styling guide](docs/STYLING.md).
+
+If you also use `@plus/css`, set `--plus-ring` on a shared ancestor to coordinate visible focus. [Migrating an earlier theme](docs/STYLING.md#shared-tokens-with-css-plus) requires changing the public custom property prefix from `--hp-` to `--plus-`.
 
 ## Elements
 
@@ -166,7 +168,7 @@ Before upgrade, an element has no shadow root or layout, and child `<option>` el
 ```css
 :is(hplus-iban, hplus-select, hplus-combobox, hplus-listbox):not(:defined) {
   display: block;
-  min-height: var(--hp-control-height, 2.5rem);
+  min-height: var(--plus-control-height, 2.5rem);
 }
 :is(hplus-select, hplus-combobox, hplus-listbox, hplus-segmented, hplus-radio-group, hplus-toggle-group):not(:defined) > option {
   display: none;

@@ -295,7 +295,7 @@ test("invalid-field revelation and nested shadcn popup themes preserve native fo
   await expect(page.locator("#date [part=content]")).toHaveCSS("background-color", "rgb(254, 243, 199)");
   await expect(page.locator("#date [part=content]")).toHaveCSS("color", "rgb(120, 53, 15)");
   await page.keyboard.press("Escape");
-  await page.locator("#date").evaluate((host) => host.style.setProperty("--hp-popover", "#eff6ff"));
+  await page.locator("#date").evaluate((host) => host.style.setProperty("--plus-popover", "#eff6ff"));
   await open(page);
   await expect(page.locator("#date [part=content]")).toHaveCSS("background-color", "rgb(239, 246, 255)");
   expect(await entries(page)).toEqual([["date", "2028-02-29"]]);

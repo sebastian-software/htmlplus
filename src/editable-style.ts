@@ -16,7 +16,7 @@ export const editableStyle = `
   button:disabled { opacity: .5; }
   button:is(:disabled, [aria-disabled=true]) { cursor: default; }
   /* The preview keeps the editor's box, so switching does not move the page. */
-  [part=preview] { display: flex; align-items: center; gap: .5rem; flex: 1; min-width: 0; min-height: var(--hp-control-height, 2.5rem); padding: .5rem .75rem; text-align: start; touch-action: manipulation; }
+  [part=preview] { display: flex; align-items: center; gap: .5rem; flex: 1; min-width: 0; min-height: var(--plus-control-height, 2.5rem); padding: .5rem .75rem; text-align: start; touch-action: manipulation; }
   [part=preview-text] { min-width: 0; overflow-wrap: anywhere; }
   [data-empty] [part=preview-text] { color: ${theme("muted-foreground")}; }
   [part=actions] { flex: none; }

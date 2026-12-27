@@ -13,7 +13,7 @@ Use `htmlplus` for the repository, file downloads, and the repository-subpath de
 
 ## Consequences
 
-- Update the prototype's identity consistently while preserving the native form and CSS contracts. Public CSS tokens keep the accepted `--hp-` prefix; [ADR-0002](0002-css-styling-contract.md) owns that contract.
+- Public CSS tokens share the `--plus-` prefix with `@plus/css`. [ADR-0002](0002-css-styling-contract.md) owns the styling contract. The `hp-` class names and `hplus-` elements remain stable.
 - The rename from `h6-` is a breaking change with no aliases. Nothing is published, so no compatibility layer is needed.
 - The project owner selected the shared `@plus` npm scope for `@plus/html` and `@plus/css`. The unscoped names `htmlplus` and `hplus` belong to other projects. Using a single package keeps all elements on the same version while [per-element imports](0012-package-entry-points.md) let applications register only what they use.
 - The static export uses relative asset URLs, with the project site at its root and the playground under `/demo/`. `/htmlplus/` is the local repository-subpath compatibility fixture; custom-domain hosting can serve the same artifact at `/`.
@@ -39,3 +39,5 @@ Use `htmlplus` for the repository, file downloads, and the repository-subpath de
 - 2026-11-04: Considered the `@hplus/` scope while the package name was open.
 
 - 2026-12-27: Selected `@plus/html` for the package and retained `htmlplus` for the repository and site path.
+
+- 2026-12-27 — Adopted the shared CSS property prefix in ADR-0002. The package and element names stay the same.

@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Created: 2026-10-24
-- Updated: 2026-12-24
+- Updated: 2026-12-27
 - Lifecycle: living
 - Scope: Select, Combobox, and Listbox; Date Picker reuses the popup strategy under ADR-0009
 
@@ -30,7 +30,7 @@ Listbox is the same field without a popup. Options, selection, highlighting, pag
 - **Virtual lists** are opt-in through `virtual`. Windowing loads on demand from `@naos-ui/virtual`, keeps a bounded number of rows, and measures them. The highlighted row stays in the document while it is scrolled away, because `aria-activedescendant` refers to it.
 - **Paging** stays with the application: the element reports `loadmore` once per set of options, and the application answers with items, `loading`, and `hasMore`. The element never fetches, in line with [ADR-0007](0007-component-application-boundary.md).
 
-All controls include neutral styling, `--hp-*` themes, shadcn adapter coverage, a Base and styled recipe, and live FormData examples. Popover colors now have real component consumers rather than only reserved palette entries.
+All controls include neutral styling, `--plus-*` themes, shadcn adapter coverage, a Base and styled recipe, and live FormData examples. Popover colors now have real component consumers rather than only reserved palette entries.
 
 ## Alternatives and consequences
 
@@ -88,3 +88,5 @@ Revisit on changes to SDK listbox behavior, Popover API behavior, focus/dismissa
 - 2026-12-24: Moved the validation message of Select and Listbox to an empty anchor in WebKit, which stopped drawing their content on Linux.
 
 - 2026-12-24: Moved the anchor rule to ADR-0001, because every control whose focus target has children needs it.
+
+- 2026-12-27 — Updated the inherited popup token names to match the shared namespace in ADR-0002.

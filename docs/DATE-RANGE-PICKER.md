@@ -32,7 +32,7 @@ The host exposes `name`, `form`, `labels`, `disabled`, `readOnly`, `required`, `
 
 ## Themes and parts
 
-The neutral base is built in. Inherited `--hp-*` variables, prefixed Light/Dark presets, all playground palettes, and the shadcn adapter apply without structural overrides. Primary tokens mark selected boundaries, accent tokens mark the span, and ring tokens show keyboard focus and a dashed provisional preview. Grid selection semantics reflect committed dates, excluding the preview. Popup surface/text use the popover token pair. `:state(selected)` means both canonical dates are present; `:state(open)` follows the calendar.
+The neutral base is built in. Inherited `--plus-*` variables, prefixed Light/Dark presets, all playground palettes, and the shadcn adapter apply without structural overrides. Primary tokens mark selected boundaries, accent tokens mark the span, and ring tokens show keyboard focus and a dashed provisional preview. Grid selection semantics reflect committed dates, excluding the preview. Popup surface/text use the popover token pair. `:state(selected)` means both canonical dates are present; `:state(open)` follows the calendar.
 
 Shared calendar parts are `root`, `control`, `input`, `trigger`, `clear-button`, `positioner`, `content`, `navigation`, `prev-button`, `view-button`, `next-button`, `view`, `day-view`, `month-view`, `year-view`, `grid`, `weekday`, `day`, `selected-day`, `today`, `month`, and `year`. Boundary-specific parts are `start-field`, `end-field`, `start-input`, `end-input`, `start-label`, and `end-label`. `range-start` and `range-end` mark selected boundaries; `in-range` includes the selected or previewed span; `preview-day` distinguishes provisional highlighting.
 

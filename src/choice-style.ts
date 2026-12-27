@@ -9,14 +9,14 @@ export const choiceStyle = `
   [part=root] { position: relative; }
   button, input { font: inherit; color: inherit; }
   button { cursor: pointer; }
-  [part=control] { display: flex; align-items: center; min-height: var(--hp-control-height, 2.5rem); border: 1px solid ${theme("input")}; border-radius: ${radius("md")}; background: ${theme("background")}; box-shadow: ${surfaceShadow("inset")}; }
+  [part=control] { display: flex; align-items: center; min-height: var(--plus-control-height, 2.5rem); border: 1px solid ${theme("input")}; border-radius: ${radius("md")}; background: ${theme("background")}; box-shadow: ${surfaceShadow("inset")}; }
   :host(hplus-select) [part=control] { box-shadow: ${surfaceShadow("raised")}; }
   [part=control]:focus-within { border-color: ${theme("ring")}; }
   [part=trigger], [part=input] { min-width: 0; border: 0; border-radius: inherit; background: transparent; outline: none; }
-  [part=trigger] { display: flex; align-items: center; gap: .5rem; justify-content: space-between; flex: 1; min-height: calc(var(--hp-control-height, 2.5rem) - 2px); padding: .5rem .75rem; text-align: start; }
+  [part=trigger] { display: flex; align-items: center; gap: .5rem; justify-content: space-between; flex: 1; min-height: calc(var(--plus-control-height, 2.5rem) - 2px); padding: .5rem .75rem; text-align: start; }
   [part=value-text] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   [part=trigger][data-placeholder-shown] [part=value-text], input::placeholder { color: ${theme("muted-foreground")}; opacity: 1; }
-  [part=input] { flex: 1; width: 100%; height: calc(var(--hp-control-height, 2.5rem) - 2px); padding: .5rem .75rem; }
+  [part=input] { flex: 1; width: 100%; height: calc(var(--plus-control-height, 2.5rem) - 2px); padding: .5rem .75rem; }
   [part=trigger].input-trigger, [part=clear-button] { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 2rem; height: 2rem; min-height: 0; padding: .375rem; margin-inline-end: .1875rem; border: 1px solid transparent; border-radius: ${radius("sm")}; background: transparent; color: ${theme("muted-foreground")}; }
   [part=trigger].input-trigger:hover, [part=clear-button]:hover { background: ${theme("accent")}; color: ${theme("accent-foreground")}; }
   button:focus-visible, input:focus-visible { outline: 2px solid ${theme("ring")}; outline-offset: 2px; }

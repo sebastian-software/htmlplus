@@ -346,7 +346,7 @@ test("the preview has the editor's height and long text wraps", async ({ page })
 for (const scheme of ["hp-light", "hp-dark"]) {
   test(`${scheme} has no detectable accessibility violations in any state`, async ({ page }) => {
     await load(page, 'name="title" required aria-describedby="hint"', {
-      after: `<p id="hint">Shown in the header</p><link rel="stylesheet" href="/dist/themes.css"><link rel="stylesheet" href="/dist/native.css"><style>body { background: var(--hp-background); color: var(--hp-foreground); }</style>`,
+      after: `<p id="hint">Shown in the header</p><link rel="stylesheet" href="/dist/themes.css"><link rel="stylesheet" href="/dist/native.css"><style>body { background: var(--plus-background); color: var(--plus-foreground); }</style>`,
     });
     await page.addScriptTag({ path: axePath });
     await page.evaluate((scheme) => document.documentElement.classList.add(scheme), scheme);
