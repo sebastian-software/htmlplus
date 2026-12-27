@@ -155,11 +155,11 @@ html+ has no framework adapters. React 19 is tested through a real Vite app that
 
 ## Use with React 19
 
-React 19 passes props and events to custom elements natively, so no wrapper is needed. Add the JSX types with `"types": ["htmlplus/react"]` in `tsconfig.json`, and import each element once.
+React 19 passes props and events to custom elements natively, so no wrapper is needed. Add the JSX types with `"types": ["@plus/html/react"]` in `tsconfig.json`, and import each element once.
 
 ```tsx
 import { useState } from "react";
-import "htmlplus/iban";
+import "@plus/html/iban";
 
 export function Account() {
   const [iban, setIban] = useState("");

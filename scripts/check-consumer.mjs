@@ -31,8 +31,8 @@ rmSync(packed, { recursive: true });
 run("npx", ["tsc", "--noEmit"], consumer);
 
 // Every entry must be importable where no DOM exists, such as during server rendering.
-const entries = readdirSync(join(root, "src/elements")).map((name) => `htmlplus/${name.replace(/\.ts$/, "")}`);
-const imports = ["htmlplus", ...entries, "htmlplus/react"].map((name) => `await import(${JSON.stringify(name)});`);
+const entries = readdirSync(join(root, "src/elements")).map((name) => `@plus/html/${name.replace(/\.ts$/, "")}`);
+const imports = ["@plus/html", ...entries, "@plus/html/react"].map((name) => `await import(${JSON.stringify(name)});`);
 run(process.execPath, ["--input-type=module", "-e", imports.join("\n")], consumer);
 
 run("npx", ["vite", "build"], consumer);
@@ -52,8 +52,8 @@ const includesSdk = scripts.some((name) =>
 );
 if (includesSdk) throw new Error("The standalone switch includes UI SDK modules.");
 if (size > singleElementLimit) {
-  console.error(`htmlplus/switch alone is ${size} bytes gzipped. Limit: ${singleElementLimit}.`);
+  console.error(`@plus/html/switch alone is ${size} bytes gzipped. Limit: ${singleElementLimit}.`);
   process.exit(1);
 }
 writeFileSync(join(consumer, "dist-switch/size.txt"), String(size));
-console.log(`Consumer app works; htmlplus/switch adds ${size.toLocaleString("en-US")} bytes gzipped in Vite.`);
+console.log(`Consumer app works; @plus/html/switch adds ${size.toLocaleString("en-US")} bytes gzipped in Vite.`);

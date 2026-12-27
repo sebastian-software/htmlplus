@@ -1,15 +1,15 @@
 import { type FormEvent, useCallback, useEffect, useState } from "react";
-import "htmlplus/combobox";
-import "htmlplus/date-picker";
-import "htmlplus/duration";
-import "htmlplus/iban";
-import "htmlplus/interval";
-import "htmlplus/number-input";
-import "htmlplus/select";
-import "htmlplus/slider";
-import "htmlplus/switch";
-import "htmlplus/tags";
-import "htmlplus/toggle-group";
+import "@plus/html/combobox";
+import "@plus/html/date-picker";
+import "@plus/html/duration";
+import "@plus/html/iban";
+import "@plus/html/interval";
+import "@plus/html/number-input";
+import "@plus/html/select";
+import "@plus/html/slider";
+import "@plus/html/switch";
+import "@plus/html/tags";
+import "@plus/html/toggle-group";
 
 const initial = {
   iban: "DE89370400440532013000",

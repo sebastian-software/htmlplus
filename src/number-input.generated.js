@@ -1,4 +1,4 @@
-// Generated from src/number-input.wc.tsx by npm run compile:components (sha256: 41aa5b6c4889b9a4aa4f6314a8629e4ddd55600413b77893c9b41644d48b7b7b).
+// Generated from src/number-input.wc.tsx by npm run compile:components (sha256: 6bfbd7144e173f3ee549a1c5f7be8f65e2579b38dee4704425c804d560c93396).
 import { K as __naosKernel, connect as __naosConnect, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, hostApi as __naosHostApi, flushSync as __naosFlushSync, markAllDirty as __naosMarkAllDirty, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
 import { formField, presentValidity, saveState, validateField, resetField, restoreField } from "./naos-form.js";
 import { hostStyles } from "./styles.js";

@@ -1,4 +1,4 @@
-// Generated from src/toggle.wc.tsx by npm run compile:components (sha256: 3a1ba971adcb9e6b71897bbaf4a80e3501df290347b29a1b6b8d3d4c93627200).
+// Generated from src/toggle.wc.tsx by npm run compile:components (sha256: 6cf18897594a65364a67f2e5e981514bca110e841b357936885d984f0556f2f6).
 import { K as __naosKernel, connect as __naosConnect, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, hostApi as __naosHostApi, flushSync as __naosFlushSync, markAllDirty as __naosMarkAllDirty, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
 import { formField, presentValidity, validateField, resetField } from "./naos-form.js";
 import { toggleStyle } from "./toggle-style.js";

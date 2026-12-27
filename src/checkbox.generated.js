@@ -1,4 +1,4 @@
-// Generated from src/checkbox.wc.tsx by npm run compile:components (sha256: 94a25d29eaac1308d1bb5fc6fccb63e0964484a38aca1f5c2a3998c074a008a5).
+// Generated from src/checkbox.wc.tsx by npm run compile:components (sha256: 0c9c9e4c59631e5d8f57d19c44f72bd883f2ab80bdef8fe9276f4722e30a881f).
 import { K as __naosKernel, connect as __naosConnect, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, hostApi as __naosHostApi, hydrationMarkers as __naosHydrationMarkers, hydrationElement as __naosHydrationElement, flushSync as __naosFlushSync, markAllDirty as __naosMarkAllDirty, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
 import { formField, presentValidity, validateField, resetField, restoreField } from "./naos-form.js";
 import { checkboxStyle } from "./checkbox-style.js";

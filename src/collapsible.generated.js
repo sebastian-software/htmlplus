@@ -1,4 +1,4 @@
-// Generated from src/collapsible.wc.tsx by npm run compile:components (sha256: f48d181e521f4c01b7dfc976ff14ae1dc16e80f74aa1aaa13bbf6669ea0bf083).
+// Generated from src/collapsible.wc.tsx by npm run compile:components (sha256: e4f5ba5ac4cf091499df932f4c658f465e4bd6bf9bf99d8e3402f8dd6d2dc735).
 import { K as __naosKernel, connect as __naosConnect, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, connectedMove as __naosConnectedMove, createTemplate as __naosCreateTemplate, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
 import { collapsibleStyle } from "./collapsible-style.js";
 var __naosComponentStyles = __naosLazySheet([collapsibleStyle]);

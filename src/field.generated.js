@@ -1,4 +1,4 @@
-// Generated from src/field.wc.tsx by npm run compile:components (sha256: 775335502ee8b9252c40d5ecc6ca62f7e4d27c661decf1de5c3aa8d2aa6ead75).
+// Generated from src/field.wc.tsx by npm run compile:components (sha256: 5a829eecd33a18bb17740d8dcea6f49618f863a67329278acc40322182a6af3d).
 import { K as __naosKernel, connect as __naosConnect, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, connectedMove as __naosConnectedMove, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
 import { fieldStyle } from "./field-style.js";
 var __naosComponentStyles = __naosLazySheet([fieldStyle]);

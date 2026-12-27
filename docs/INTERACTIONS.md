@@ -1,6 +1,6 @@
 # Toggle, Accordion, Tabs, Collapsible, and Toolbar
 
-Toggle, Accordion, and Tabs use the Vercel UI SDK. Collapsible is a native button and Toolbar only moves focus, so neither needs SDK code. Their public surface is ordinary custom elements and DOM events. Import `htmlplus` to register the catalog or load one entry, such as `htmlplus/tabs`.
+Toggle, Accordion, and Tabs use the Vercel UI SDK. Collapsible is a native button and Toolbar only moves focus, so neither needs SDK code. Their public surface is ordinary custom elements and DOM events. Import `@plus/html` to register the catalog or load one entry, such as `@plus/html/tabs`.
 
 ## Toggle: a form field with a pressed state
 

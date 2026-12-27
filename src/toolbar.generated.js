@@ -1,4 +1,4 @@
-// Generated from src/toolbar.wc.tsx by npm run compile:components (sha256: 84bbaeacd9d14f23398a7762386a9fdf743fc8787aeee1891952d8a5c1b1f652).
+// Generated from src/toolbar.wc.tsx by npm run compile:components (sha256: ac4bf82776b9ff5e3b41a686dd5c4107e68711e9aed2b2a100c598e0fa289f2f).
 import { K as __naosKernel, connect as __naosConnect, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, connectedMove as __naosConnectedMove, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
 import { toolbarStyle } from "./toolbar-style.js";
 var __naosComponentStyles = __naosLazySheet([toolbarStyle]);

@@ -13,8 +13,8 @@ User-visible changes to html+. No package has been published yet, so everything 
 - `data-description` on the options of Select and Combobox.
 - `hplus-file-upload`: a native file picker and dropzone that submits real `File` entries, with `accept`, count, and size rules, a `filereject` event, and `formatFileSize`. See the [File Upload guide](docs/FILE-UPLOAD.md).
 - `hplus-editable`: text that switches to a native input in place, with save and cancel, `submit-mode`, `activation-mode`, and an `editingchange` event. See [Editable](docs/EVERYDAY-CONTROLS.md#editable).
-- One import per element, such as `htmlplus/iban`, that registers just that element. `htmlplus` registers all of them, and every entry is safe to import during server rendering.
-- A packable npm structure with separate modules for bundlers, a prebuilt `browser/` folder, and JSX types for React 19 in `htmlplus/react`.
+- One import per element, such as `@plus/html/iban`, that registers just that element. `@plus/html` registers all of them, and every entry is safe to import during server rendering.
+- A packable npm structure with separate modules for bundlers, a prebuilt `browser/` folder, and JSX types for React 19 in `@plus/html/react`.
 - [Element sizes](docs/SIZES.md), generated per element.
 - Project site at the root of the Pages deployment. The playground and styling gallery moved to `/demo/`.
 - Generated [element reference](docs/ELEMENTS.md) and `custom-elements.json` manifest.
@@ -36,6 +36,8 @@ User-visible changes to html+. No package has been published yet, so everything 
 
 ### Changed
 
+- The package is now `@plus/html`. Update imports from `htmlplus` to `@plus/html` and keep the same subpaths. Element names and CSS tokens stay the same.
+
 - Installing and building html+ needs Node.js 24 or later, like the Naos 2.0 packages it depends on.
 - Moving the highlight in Select and Combobox updates only the two rows involved instead of the whole list.
 - Components are compiled with the published Naos 2.0 packages. Its runtime adds about 1.6 KB gzipped to the smallest entries; see [element sizes](docs/SIZES.md).
@@ -46,7 +48,7 @@ User-visible changes to html+. No package has been published yet, so everything 
 
 - Elements use the `hplus-` prefix instead of `h6-`, such as `<hplus-select>`, and classes use `HPlus` instead of `H6`, such as `HPlusSelect`. There are no aliases for the old names.
 - Assigning the value a focused editor already holds no longer rewrites its text, so controlled frameworks keep the caret, undo, and drafts.
-- Modules no longer expose unregistered classes at `dist/src/<name>.js` as an API. Import `htmlplus/<name>`.
+- Modules no longer expose unregistered classes at `dist/src/<name>.js` as an API. Import `@plus/html/<name>`.
 - Enter in a text editor now submits the form like a native field.
 - Number Input no longer accepts group separators; they produce an invalid draft.
 - `aria-invalid` and error styling now appear on every control only after a blur or a failed submission.

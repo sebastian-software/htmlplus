@@ -1,4 +1,4 @@
-// Generated from src/avatar.wc.tsx by npm run compile:components (sha256: dee21b18b5c3633df6b001f190b917c5e780dda17993312378af0cd4d020a6c7).
+// Generated from src/avatar.wc.tsx by npm run compile:components (sha256: 170751c2212680e94da3b16af3894fc7d154b76527a4d6f5a05a96477b623f91).
 import { K as __naosKernel, connect as __naosConnect, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, connectedMove as __naosConnectedMove, createTemplate as __naosCreateTemplate, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
 import { avatarStyle } from "./avatar-style.js";
 var __naosComponentStyles = __naosLazySheet([avatarStyle]);

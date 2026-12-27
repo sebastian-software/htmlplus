@@ -1,4 +1,4 @@
-// Generated from src/switch.wc.tsx by npm run compile:components (sha256: 3e984ff8bf7ceb29859034796949f1124b3f0a7f7f29e69687a3bc29fb110523).
+// Generated from src/switch.wc.tsx by npm run compile:components (sha256: 4867a2bf1c457d486cec07727110c79eb0c10264d3e91ae9ffb4b7609863e8de).
 import { K as __naosKernel, connect as __naosConnect, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, attrChanged as __naosAttrChanged, hostApi as __naosHostApi, flushSync as __naosFlushSync, markAllDirty as __naosMarkAllDirty, flushPropChange as __naosFlushPropChange, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
 import { presentValidity, validateField } from "./naos-form.js";
 import { switchStyle } from "./switch-style.js";

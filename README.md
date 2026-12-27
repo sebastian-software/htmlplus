@@ -4,13 +4,13 @@
 
 html+ provides framework-independent form controls and core UI primitives. Components handle interaction, value formats, and form participation. Your application supplies the data, business rules, and workflows. [ADR-0007](docs/adr/0007-component-application-boundary.md) records that boundary: an IBAN field checks format and check digits, while the application verifies the account and starts the payment.
 
-**Status:** prototype. Element APIs may still change before a release. There is no npm package: `npm i htmlplus` installs an unrelated third-party package. The name `htmlplus.dev` is reserved and not live yet.
+**Prototype.** Element APIs may still change before a release. The package is named `@plus/html` and has not been published to npm. The unscoped `htmlplus` package belongs to a different project. The name `htmlplus.dev` is reserved and not live yet.
 
 **Try it:** [project site](https://sebastian-software.github.io/htmlplus/) · [form playground](https://sebastian-software.github.io/htmlplus/demo/) · [styling gallery](https://sebastian-software.github.io/htmlplus/demo/styling.html)
 
 ## Install today
 
-No package is published yet, so build a tarball from a clone. Requires Node.js 24 or later and npm.
+Build a local tarball with Node.js 24 or later and npm.
 
 ```sh
 git clone https://github.com/sebastian-software/htmlplus.git
@@ -19,7 +19,11 @@ npm ci
 npm pack
 ```
 
-Then install `htmlplus-0.1.0.tgz` in your project. A Git dependency does not work, because the built files are ignored in Git. The name `htmlplus` in these examples is a placeholder until the [package name](docs/PLAN.md#open-decisions) is decided.
+From your application directory, install the tarball. Adjust the path to your checkout. The built files are excluded from Git, so a direct Git dependency would omit them.
+
+```sh
+npm install ../htmlplus/plus-html-0.1.0.tgz
+```
 
 To explore the source instead, run `npm run dev`. The project site is at <http://127.0.0.1:4173/>, the playground at <http://127.0.0.1:4173/demo/>, and the gallery at <http://127.0.0.1:4173/demo/styling.html>. Refresh the page after source changes.
 
@@ -28,9 +32,9 @@ To explore the source instead, run `npm run dev`. The project site is at <http:/
 Import an element once and use it in ordinary markup. Importing registers it, so there is nothing else to call.
 
 ```js
-import "htmlplus/iban";
-import "htmlplus/tags";
-import "htmlplus/switch";
+import "@plus/html/iban";
+import "@plus/html/tags";
+import "@plus/html/switch";
 ```
 
 ```html
@@ -49,10 +53,10 @@ import "htmlplus/switch";
 
 | Import | What it does |
 | --- | --- |
-| `htmlplus/<name>`, such as `htmlplus/date-picker` | Registers that element and exports its class |
-| `htmlplus` | Registers all thirty-three elements and exports their classes |
-| `htmlplus/react` | JSX types for React 19 |
-| `htmlplus/native.css`, `themes.css`, `shadcn.css` | The optional stylesheets |
+| `@plus/html/<name>`, such as `@plus/html/date-picker` | Registers that element and exports its class |
+| `@plus/html` | Registers all thirty-three elements and exports their classes |
+| `@plus/html/react` | JSX types for React 19 |
+| `@plus/html/native.css`, `@plus/html/themes.css`, `@plus/html/shadcn.css` | The optional stylesheets |
 
 Each entry is safe to import during server rendering, where it does nothing. Without a bundler, use the prebuilt modules in `browser/`, such as `<script type="module" src="/htmlplus/browser/elements/iban.js"></script>`. Keep that folder together with its `chunks/`, and keep `THIRD_PARTY_NOTICES.txt` with the distributed modules.
 

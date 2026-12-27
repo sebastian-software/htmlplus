@@ -1,4 +1,4 @@
-// Generated from src/tags.wc.tsx by npm run compile:components (sha256: d1c834664b99841cb99770c3c274f6c724e4878b249c7ae282bf74f9cbb9ccbf).
+// Generated from src/tags.wc.tsx by npm run compile:components (sha256: a4887f689e7d9e0f661071f0b2af0a612e260a7c96f19567d2f6362d094458c5).
 import { K as __naosKernel, connect as __naosConnect, createKernel as __naosCreateKernel, disconnect as __naosDisconnect, attrChanged as __naosAttrChanged, defineProps as __naosDefineProps, hostApi as __naosHostApi, runEffect as __naosRunEffect, delegateRows as __naosDelegateRows, ROW as __naosRow, reconcileKeyedList as __naosReconcileKeyedList, setAttr as __naosSetAttr, childText as __naosChildText, hydrationMarkers as __naosHydrationMarkers, hydrationElement as __naosHydrationElement, flushSync as __naosFlushSync, markAllDirty as __naosMarkAllDirty, lazySheet as __naosLazySheet } from "./naos-runtime.generated.js";
 import { presentValidity } from "./naos-form.js";
 import {
