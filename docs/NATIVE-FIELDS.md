@@ -54,7 +54,7 @@ hplus-field.quiet > :is(input, textarea, select) {
 }
 ```
 
-The wrapper's shadow root contains a slot and scoped default styles. A slotted control remains in light DOM, so application CSS can still target it. Normal application declarations take precedence over the component's normal slotted defaults. This provides an editable base, not isolation from an application's existing global input styles.
+The wrapper's shadow root contains a slot and scoped default styles. A slotted control remains in light DOM, so application CSS can still target it. Normal application declarations take precedence over the component's normal slotted defaults. When using CSS Plus, [load `@plus/html/native.css` after the reset](STYLING.md#light-dom-and-page-resets) to preserve editor padding, borders and focus styles. Ordinary application CSS can still customize an individual control.
 
 Shadow DOM itself does not remove user-agent styling. Native editors inside a shadow root still have browser defaults; selectors from the page usually cannot reach those internals, while inherited properties and custom properties can cross the boundary. html+ sets the properties needed for its base explicitly rather than applying `all: unset` or a document-wide reset.
 

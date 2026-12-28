@@ -8,6 +8,7 @@
   },
   "description": "Native-feeling form controls and a live FormData playground.",
   "sideEffects": [
+    "./styles/*.css",
     "./lib/index.js",
     "./lib/elements/*.js",
     "./browser/**/*.js",

@@ -26,6 +26,21 @@ Without a theme, html+ keeps its neutral ring and CSS Plus uses the browser acce
 
 Check contrast against the surface outside the control. See [ADR-0002](adr/0002-css-styling-contract.md) for the namespace and fallback order.
 
+## Light DOM and page resets
+
+As of CSS Plus 0.1.0-alpha.14, a paragraph in a panel, a list in a tab and other caller-supplied HTML receive the page reset. The same applies to a field's native editor. Normal page rules take precedence over normal shadow `::slotted()` styles, including when a page rule has zero specificity.
+
+When combining the packages, load the native styles in the tree containing those children. Place the `hp-native` layer after `cssplus.reset` in your layer order. Without a predeclared order, import the files in this sequence.
+
+```js
+import "@plus/css/reset.css";
+import "@plus/html/native.css";
+```
+
+Continue to import the JavaScript for the components you use. The stylesheet preserves the base appearance of wrapped inputs, textareas and selects even without JavaScript. After registration it also preserves the spacing around a direct Toolbar separator and the height of an Atom image in the icon slot. A plain button still follows page rules. Use `class="hp-button"` for html+ button styling.
+
+Ordinary unlayered application styles can override these defaults. If a widget relies entirely on its slotted styles, CSS Plus also accepts `data-reset-skip` on a specific child or host. The host option excludes that entire light DOM subtree from CSS Plus. No component adds the attribute automatically. See [ADR-0002](adr/0002-css-styling-contract.md#light-dom-and-page-resets).
+
 ## Reduced motion
 
 The built-in effects run only when the browser matches `prefers-reduced-motion: no-preference`. Controls remain functional with static feedback. Apply the same pattern to [custom styles](adr/0014-reduced-motion.md). For example, give a disclosure indicator a longer transition while keeping its final rotation under component control.

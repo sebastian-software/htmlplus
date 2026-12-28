@@ -31,6 +31,8 @@ User-visible changes to html+. No package has been published yet, so everything 
 
 ### Fixed
 
+- [Native styles after a page reset](docs/STYLING.md#light-dom-and-page-resets) preserve Toolbar separator margins and Atom image sizing. Bundlers can retain stylesheet imports for their side effects.
+
 - The Accordion arrow now follows the expanded state of its trigger. Previously it stayed closed when its section opened.
 
 - In WebKit on Linux, controls lost their content after a failed submission or `reportValidity()`: the value text of Select, the text or icons of Editable, File Upload, Rating, Toggle, and Toggle Group, and all of Switch. Segmented, Radio Group, and Toggle Group also disappeared when no option was enabled.

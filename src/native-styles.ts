@@ -1,4 +1,6 @@
 import { theme, radius, surfaceShadow } from "./theme.js";
+import { atomIconSize } from "./atom-style.js";
+import { dividerSpace } from "./toolbar-style.js";
 import { nativeFieldStyles } from "./native-field-styles.js";
 
 /** Squares the corners between neighbors and overlaps their borders. A toggle's button sits behind its part. */
@@ -17,6 +19,10 @@ export const nativeStyles = `
   hplus-field { display: block; min-width: 0; }
   hplus-field[hidden] { display: none; }
   ${nativeFieldStyles(false)}
+  /* Document resets outrank ::slotted(). Restore only the affected slot geometry. */
+  :where(hplus-toolbar:defined) > hr { margin: 0 ${dividerSpace}; }
+  :where(hplus-toolbar:defined[orientation=vertical]) > hr { margin: ${dividerSpace} 0; }
+  :where(hplus-atom:defined) > img[slot=icon] { block-size: ${atomIconSize}; }
   .hp-button {
     box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
     min-height: var(--plus-control-height, 2.5rem); padding: .5rem .75rem;
