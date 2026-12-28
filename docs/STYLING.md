@@ -129,9 +129,33 @@ Set public tokens on `:root`, a wrapper, or an individual host. More local decla
 
 Typography and density are html+ extensions: `--plus-font-family`, `--plus-font-size`, `--plus-line-height`, and `--plus-control-height`. The last controls text/numeric editor height, minimum tag-control height, and minimum toggle/tab-list height and horizontal slider control height. Keep these values compatible when changing density. These extensions are not a claim about shadcn's base theme schema. Toolbar adds `--plus-toolbar-gap`, and Atom adds `--plus-atom-gap` and `--plus-atom-icon-size`.
 
+## Color scheme opt-in
+
+Loading `@plus/html`, `@plus/html/native.css` or `@plus/html/themes.css` preserves the page's color scheme. An application that supports both schemes can declare them early in the document head, before stylesheets.
+
+```html
+<meta name="color-scheme" content="light dark">
+```
+
+Alternatively set `color-scheme: light dark` on `:root` or limit it to a subtree. A fixed dark application can use `dark` alone. The declaration controls browser UI and the choice made by `light-dark()`. Supply the matching colors for your own surfaces and component tokens. This example covers a small form.
+
+```css
+.checkout {
+  color-scheme: light dark;
+  --plus-background: light-dark(#fff, #171717);
+  --plus-foreground: light-dark(#171717, #fafafa);
+  --plus-input: light-dark(#737373, #a3a3a3);
+  --plus-ring: light-dark(#005e50, #8ee8d7);
+  background: var(--plus-background);
+  color: var(--plus-foreground);
+}
+```
+
+Check any additional roles your components use. Without explicit tokens, the built-in neutral foreground and background remain in effect. Use [fixed presets](#light-and-dark-presets) to keep a particular appearance even when the system preference changes. See [ADR-0015](adr/0015-color-scheme.md).
+
 ## Light and dark presets
 
-The optional [themes.css](../demo/themes.css) defines complete `.hp-light` and `.hp-dark` palettes. After `npm run build`, it is also available as `dist/themes.css`. Apply a class to the document or a nested wrapper; the dark preset also sets `color-scheme: dark` for native controls. Dark mode is explicit rather than inferred from an operating-system preference. Applications own that preference logic.
+The optional [themes.css](../demo/themes.css) defines complete `.hp-light` and `.hp-dark` palettes. After `npm run build`, it is also available as `dist/themes.css`. Apply a class to the document or a nested wrapper. Each preset selects the corresponding browser scheme for native controls in its scope. The application decides when to switch classes.
 
 ```html
 <link rel="stylesheet" href="./dist/themes.css">

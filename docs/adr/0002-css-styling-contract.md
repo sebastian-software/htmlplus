@@ -3,7 +3,7 @@
 - Status: accepted
 - Scope: initial prototype
 - Created: 2026-10-22
-- Updated: 2026-12-27
+- Updated: 2026-12-28
 - Lifecycle: living
 
 ## Context and decision
@@ -23,6 +23,8 @@ Adopt shadcn/ui's semantic token suffixes and meanings for the color palette and
 Retain complete neutral component fallbacks. Add optional prefixed light/dark presets and a separate shadcn adapter, with neither React nor Tailwind required. The adapter resolves generic application tokens on each current html+ host through private fallbacks; explicit inherited or local `--plus-*` properties take precedence. It supplies no palette or structural rules. Bridge only the base radius to avoid freezing ancestor-derived sizes. The full palette reserves card, chart, and sidebar roles without implying that current elements consume them. Select and Combobox consume the popover roles.
 
 This replaces the old ad hoc `--h6-*` CSS roles before release rather than preserving conflicting aliases, particularly the old use of accent for primary actions. Element names and class exports are unchanged. Token compatibility is a documented snapshot, not a promise of identical component geometry or automatic adoption of upstream schema changes.
+
+The [color scheme decision](0015-color-scheme.md) defines how document opt-in, inherited schemes and explicitly selected palettes interact.
 
 ## Surface depth decision
 
@@ -101,3 +103,5 @@ Shadow DOM does not remove user-agent styling. Set the properties needed for the
 - 2026-12-24: Added the Listbox recipe and shadcn mapping. Listbox uses the background and input tokens because it is not a popup.
 
 - 2026-12-27 — Replaced public `--hp-*` properties with `--plus-*` so CSS Plus and html+ can consume the same role directly. Kept component defaults and private fallbacks.
+
+- 2026-12-28 — Linked the explicit color scheme decision to distinguish browser settings from palette tokens.
