@@ -39,4 +39,4 @@ The last column is the share of minified bytes from files in this repository. Th
 | `hplus-combobox` | 88.0 KB | 32.0 KB | 54% |
 | `hplus-date-picker` | 100.8 KB | 36.3 KB | 42% |
 | `hplus-date-range-picker` | 102.7 KB | 36.9 KB | 43% |
-| All elements | 467.0 KB | 140.1 KB | 60% |
+| All elements | 466.9 KB | 140.1 KB | 60% |

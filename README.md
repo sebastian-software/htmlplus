@@ -60,7 +60,7 @@ import "@plus/html/switch";
 
 Each entry is safe to import during server rendering, where it does nothing. Without a bundler, use the prebuilt modules in `browser/`, such as `<script type="module" src="/htmlplus/browser/elements/iban.js"></script>`. Keep that folder together with its `chunks/`, and keep `THIRD_PARTY_NOTICES.txt` with the distributed modules.
 
-Each element has a built-in neutral base, so no stylesheet is required. Customize it with inherited `--plus-*` tokens, CSS parts, and ordinary CSS on wrapped native fields. Optional `themes.css` adds Light/Dark palettes, `shadcn.css` connects an existing shadcn theme, and `native.css` styles `hplus-field`, `<button class="hp-button">`, and `.hp-button-group` without JavaScript. See the [styling guide](docs/STYLING.md).
+Each element includes a neutral base. When the page resets native light DOM, [load `@plus/html/native.css` after the reset](docs/STYLING.md#light-dom-and-page-resets) to keep the appearance of assigned controls, toolbar separators and image icons. Customize it with inherited `--plus-*` tokens, CSS parts, and ordinary CSS on wrapped native fields. Optional `themes.css` adds Light/Dark palettes, `shadcn.css` connects an existing shadcn theme, and `native.css` styles `hplus-field`, `<button class="hp-button">`, and `.hp-button-group` without JavaScript. See the [styling guide](docs/STYLING.md).
 
 If you also use `@plus/css`, set `--plus-ring` on a shared ancestor to coordinate visible focus. [Migrating an earlier theme](docs/STYLING.md#shared-tokens-with-css-plus) requires changing the public custom property prefix from `--hp-` to `--plus-`.
 

@@ -1,3 +1,5 @@
+export const atomIconSize = "var(--plus-atom-icon-size, round(1.15em, 1px))";
+
 /** Typography and color stay inherited: an atom takes on the button, tab, or sentence around it. */
 export const atomStyle = `
   :host { display: inline-flex; box-sizing: border-box; min-inline-size: 0; max-inline-size: 100%; vertical-align: baseline; }
@@ -7,7 +9,7 @@ export const atomStyle = `
   /* A zero-width strut gives the icon the text's own baseline, which centers any icon size on the line. */
   [part=icon]::before { content: "\\200b"; }
   [part=label] { flex: 0 1 auto; min-inline-size: 0; max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  ::slotted(:is(svg, img)[slot=icon]) { display: block; flex: none; inline-size: var(--plus-atom-icon-size, round(1.15em, 1px)); block-size: var(--plus-atom-icon-size, round(1.15em, 1px)); }
+  ::slotted(:is(svg, img)[slot=icon]) { display: block; flex: none; inline-size: ${atomIconSize}; block-size: ${atomIconSize}; }
   :host([placement=end]) [part=root] { flex-direction: row-reverse; }
   :host(:is([placement=top], [placement=bottom])) { vertical-align: middle; }
   :host([placement=top]) [part=root] { flex-direction: column; align-items: center; }

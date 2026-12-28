@@ -9,7 +9,7 @@ When a decision changes, edit the same record, update its date and change notes,
 | Record | Status | Subject |
 | --- | --- | --- |
 | [0001](0001-native-form-contract.md) | accepted | Ordinary HTML forms and native submission ownership, including presentation-only companions |
-| [0002](0002-css-styling-contract.md) | accepted | Shared `--plus-` tokens, surface depth, shadcn adapter, shadow parts, and opt-in native-field styling |
+| [0002](0002-css-styling-contract.md) | accepted | Shared `--plus-` tokens, surface depth, shadcn adapter, shadow parts, and light DOM styling with page resets |
 | [0003](0003-specialized-native-inputs.md) | accepted | Separate canonical submission, preserve native edit history, and format IBAN/OTP presentation |
 | [0004](0004-composite-value-contracts.md) | accepted | Explicit units, boundary names, single or repeated selection identifiers, and file entries |
 | [0005](0005-headless-interaction-logic.md) | accepted | Naos-authored HTML+ elements and shared Vercel UI SDK interaction primitives |

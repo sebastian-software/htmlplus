@@ -12,6 +12,16 @@ The controls should fit existing visual systems while remaining usable on first 
 
 This gives consumers stable styling surfaces while allowing internal markup to evolve. A fully opaque theme API would restrict integration; treating all internal markup as public would make maintenance costly.
 
+## Light DOM and page resets
+
+Let the page reset caller-supplied HTML, including default and named slot assignments. A paragraph in a panel should start with the same margins as a paragraph on the page. Shadow internals retain their own styles. Slot inheritance and local overrides still apply.
+
+Some assigned elements participate in component layout. Normal declarations from the containing tree outrank normal `::slotted()` declarations even when the document rule has zero specificity in a layer. With CSS Plus alone this removes the padding and border on a wrapped editor, the margin on a toolbar separator and the square block size of an image icon. A component registration by itself cannot restore these values.
+
+Use the optional `hp-native` layer in [native.css](../../src/native-styles.ts) after the page reset to provide targeted rules in the same tree. Native Field reuses the full editor rules, including before upgrade. For a registered Toolbar and Atom, restore the affected geometry only on the direct child. Reuse the values from the shadow styles. Keep generic content and unwrapped controls under page control. Applications can override these defaults with ordinary unlayered CSS. Avoid automatic opt-out attributes, global style injection and important declarations.
+
+The [light DOM browser test](../../test/light-dom.spec.mjs) exercises a layered reset, live orientation changes, non-square images, application overrides and form state. See the [integration instructions](../STYLING.md#light-dom-and-page-resets).
+
 ## Semantic theme decision
 
 Share the public `--plus-` namespace with `@plus/css`. This applies to colors, radii, typography, control sizing, shadows and component-specific public properties. Both packages interpret `--plus-ring` as the visible focus color. An application can set it once on a common ancestor, including in an explicitly themed subtree. Keep each package usable alone. CSS Plus uses `AccentColor` by default and html+ retains its neutral palette and optional shadcn adapter.
@@ -105,3 +115,5 @@ Shadow DOM does not remove user-agent styling. Set the properties needed for the
 - 2026-12-27 — Replaced public `--hp-*` properties with `--plus-*` so CSS Plus and html+ can consume the same role directly. Kept component defaults and private fallbacks.
 
 - 2026-12-28 — Linked the explicit color scheme decision to distinguish browser settings from palette tokens.
+
+- 2026-12-28 — Adopted the shared light DOM baseline. Extended the native stylesheet to keep toolbar and atom geometry under a layered page reset.
