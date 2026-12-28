@@ -26,6 +26,24 @@ Without a theme, html+ keeps its neutral ring and CSS Plus uses the browser acce
 
 Check contrast against the surface outside the control. See [ADR-0002](adr/0002-css-styling-contract.md) for the namespace and fallback order.
 
+## Reduced motion
+
+The built-in effects run only when the browser matches `prefers-reduced-motion: no-preference`. Controls remain functional with static feedback. Apply the same pattern to [custom styles](adr/0014-reduced-motion.md). For example, give a disclosure indicator a longer transition while keeping its final rotation under component control.
+
+```css
+hplus-collapsible::part(indicator) {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  hplus-collapsible::part(indicator) {
+    transition: transform 240ms ease-out;
+  }
+}
+```
+
+A preference change can cancel a transition. Update state and focus independently of animation events.
+
 ## Built-in base
 
 Every component includes its neutral light base in shadow DOM. No external stylesheet, theme class, React, or Tailwind is required. Defaults are fallbacks at the point of use, not public declarations on `:host`, so a parent theme can flow into every component.
@@ -111,9 +129,33 @@ Set public tokens on `:root`, a wrapper, or an individual host. More local decla
 
 Typography and density are html+ extensions: `--plus-font-family`, `--plus-font-size`, `--plus-line-height`, and `--plus-control-height`. The last controls text/numeric editor height, minimum tag-control height, and minimum toggle/tab-list height and horizontal slider control height. Keep these values compatible when changing density. These extensions are not a claim about shadcn's base theme schema. Toolbar adds `--plus-toolbar-gap`, and Atom adds `--plus-atom-gap` and `--plus-atom-icon-size`.
 
+## Color scheme opt-in
+
+Loading `@plus/html`, `@plus/html/native.css` or `@plus/html/themes.css` preserves the page's color scheme. An application that supports both schemes can declare them early in the document head, before stylesheets.
+
+```html
+<meta name="color-scheme" content="light dark">
+```
+
+Alternatively set `color-scheme: light dark` on `:root` or limit it to a subtree. A fixed dark application can use `dark` alone. The declaration controls browser UI and the choice made by `light-dark()`. Supply the matching colors for your own surfaces and component tokens. This example covers a small form.
+
+```css
+.checkout {
+  color-scheme: light dark;
+  --plus-background: light-dark(#fff, #171717);
+  --plus-foreground: light-dark(#171717, #fafafa);
+  --plus-input: light-dark(#737373, #a3a3a3);
+  --plus-ring: light-dark(#005e50, #8ee8d7);
+  background: var(--plus-background);
+  color: var(--plus-foreground);
+}
+```
+
+Check any additional roles your components use. Without explicit tokens, the built-in neutral foreground and background remain in effect. Use [fixed presets](#light-and-dark-presets) to keep a particular appearance even when the system preference changes. See [ADR-0015](adr/0015-color-scheme.md).
+
 ## Light and dark presets
 
-The optional [themes.css](../demo/themes.css) defines complete `.hp-light` and `.hp-dark` palettes. After `npm run build`, it is also available as `dist/themes.css`. Apply a class to the document or a nested wrapper; the dark preset also sets `color-scheme: dark` for native controls. Dark mode is explicit rather than inferred from an operating-system preference. Applications own that preference logic.
+The optional [themes.css](../demo/themes.css) defines complete `.hp-light` and `.hp-dark` palettes. After `npm run build`, it is also available as `dist/themes.css`. Apply a class to the document or a nested wrapper. Each preset selects the corresponding browser scheme for native controls in its scope. The application decides when to switch classes.
 
 ```html
 <link rel="stylesheet" href="./dist/themes.css">

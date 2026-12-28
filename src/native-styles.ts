@@ -39,7 +39,7 @@ export const nativeStyles = `
   .hp-button[data-size=lg] { min-height: 3rem; padding: .75rem 1rem; }
   .hp-button[data-size=icon] { width: var(--plus-control-height, 2.5rem); padding: .5rem; }
   .hp-button svg { width: 1rem; height: 1rem; flex: none; }
-  .hp-button[aria-busy=true]::before { content: ""; width: .875rem; height: .875rem; flex: none; border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%; animation: hp-spin .8s linear infinite; }
+  .hp-button[aria-busy=true]::before { content: ""; width: .875rem; height: .875rem; flex: none; border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%; }
   .hp-button-group { display: inline-flex; isolation: isolate; vertical-align: middle; }
   .hp-button-group[data-orientation=vertical] { flex-direction: column; }
   .hp-button-group > :is(.hp-button, hplus-toggle) { position: relative; }
@@ -49,7 +49,7 @@ export const nativeStyles = `
 ${joinedButtons(":not([data-orientation=vertical])", "inline", ["start-end", "end-end"], ["start-start", "end-start"])}
 ${joinedButtons("[data-orientation=vertical]", "block", ["end-start", "end-end"], ["start-start", "start-end"])}
   @keyframes hp-spin { to { transform: rotate(1turn); } }
-  @media (prefers-reduced-motion: reduce) { .hp-button[aria-busy=true]::before { animation: none; } }
+  @media (prefers-reduced-motion: no-preference) { .hp-button[aria-busy=true]::before { animation: hp-spin .8s linear infinite; } }
   @media (forced-colors: active) { .hp-button { box-shadow: none; border: 1px solid ButtonText; } .hp-button:disabled { color: GrayText; border-color: GrayText; } }
 }
 `;
