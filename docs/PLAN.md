@@ -1,6 +1,6 @@
 # Project plan
 
-Updated: 2026-12-27.
+Updated: 2026-12-28.
 
 This file holds status, open decisions, and next steps. Rationale belongs in the [living ADRs](adr/README.md), element behavior in the guides, terminology in the [glossary](../GLOSSARY.md), and user-visible changes in the [changelog](../CHANGELOG.md). Git keeps the earlier delivery notes.
 
@@ -9,6 +9,8 @@ This file holds status, open decisions, and next steps. Rationale belongs in the
 html+ is a prototype with thirty-three elements, a native Button family, a live playground and styling gallery, and a project site deployed to GitHub Pages. The [element table](../README.md#elements) lists the catalog. The [package name](adr/0006-project-identity.md) is `@plus/html`, with [one entry per element](adr/0012-package-entry-points.md). The package remains unpublished. CI gates deployment on Chromium, Firefox, and WebKit.
 
 The [styling contract](adr/0002-css-styling-contract.md) shares the `--plus-` namespace with `@plus/css`. Both packages consume `--plus-ring` independently. The [migration guide](STYLING.md#shared-tokens-with-css-plus) covers existing themes.
+
+The [color scheme decision](adr/0015-color-scheme.md) preserves document defaults and lets the application opt in through HTML, CSS or scoped presets. Tests cover live changes, nested overrides and the native stylesheet.
 
 The [motion policy](adr/0014-reduced-motion.md) is implemented in the six controls with effects and in the playground. Browser tests cover both preferences and changes during interaction.
 
